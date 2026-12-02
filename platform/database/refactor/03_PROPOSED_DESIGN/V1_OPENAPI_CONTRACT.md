@@ -31,7 +31,8 @@ generado son el inventario exhaustivo.
 
 | Paso | Método y ruta | Operación | Request | Response | Caché |
 | --- | --- | --- | --- | --- | --- |
-| Iniciar autenticación Studio | `GET /studio/v1/auth/start` | `OP-IDN-025` | sin body | `302` hacia WorkOS + cookie temporal de `state` | `no-store` |
+| Iniciar autenticación Studio | `GET /studio/v1/auth/start` | `OP-IDN-025` | sin body; query opcional `reauthenticate` o `method=google` | `302` hacia WorkOS + cookie temporal de `state` | `no-store` |
+| Iniciar autenticación Studio con correo | `POST /studio/v1/auth/start` | `OP-IDN-025` | `Origin` exacto + formulario con `email` | `303` hacia WorkOS con `login_hint` + cookie temporal de `state`; `403` desde otro origen | `no-store` |
 | Completar autenticación Studio | `GET /studio/v1/auth/callback` | `OP-IDN-026` | query `code`, `state` | `303` a Studio + cookie opaca; `303` to the landing with `?access=expired` and no cookie when the `state` expired | `no-store` |
 | Consultar sesión Studio | `GET /studio/v1/session` | `OP-IDN-027` | `cookieAuth` | `StudioSession` | `private, no-store` |
 | Cerrar sesión Studio | `POST /studio/v1/auth/logout` | `OP-IDN-028` | `Origin` exacto + cookie opcional + `reason` (`manual`, `inactivity` o `recovery`) | `303` hacia logout alojado | `no-store` |

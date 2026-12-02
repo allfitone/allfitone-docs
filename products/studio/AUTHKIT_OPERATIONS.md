@@ -17,6 +17,7 @@ reuse the Space or Backoffice application credentials.
 | Setting               | Required value                              |
 | --------------------- | ------------------------------------------- |
 | Authentication method | Email and password enabled                  |
+| Social sign-in        | Google OAuth enabled                        |
 | Fallback locale       | Spanish                                     |
 | Redirect URI          | `{API_PUBLIC_URL}/studio/v1/auth/callback`  |
 | Sign-out redirect     | The trusted `STUDIO_WEB_URL`                |
@@ -60,6 +61,27 @@ normal membership router. The token remains tab-scoped through sign-in, account
 switching, and personal activation. Logging out to switch accounts must not
 clear it; completing a decision or observing a terminal invitation must clear
 it. The token is never forwarded to WorkOS.
+
+## Sign-in screen
+
+A browser without a Studio session enters through `/{lang}/sign-in`, not
+straight from the landing to WorkOS. The screen only chooses how the hosted
+flow opens; WorkOS still proves who signs in, and creating an account and
+signing in remain one flow.
+
+- **Email.** The form posts the address to `POST /studio/v1/auth/start`. The
+  API accepts it only from Studio's exact origin and passes a well-formed
+  address to WorkOS as `login_hint`, which pre-fills the hosted screen. The
+  address never appears in a Studio or API URL, so CloudFront, ALB and browser
+  history never keep it. WorkOS receives it in its authorize URL; that transfer
+  is covered by the provider DPA, which remains an open item.
+- **Google.** **Continuar con Google** opens
+  `GET /studio/v1/auth/start?method=google`, which sends WorkOS
+  `provider=GoogleOAuth` and skips the hosted screen. The button carries
+  Google's official G from `@allfitone/react/third-party` and follows Google's
+  branding guidelines.
+- **Step-up.** `reauthenticate=true` always keeps the hosted screen, even with
+  `method=google`, because only there does WorkOS honour `max_age=0`.
 
 ## Safe logout recovery
 
@@ -163,6 +185,10 @@ configuration or Studio authentication changes:
 21. Repeat with an account that has no active person. Complete personal
     activation, confirm activation did not accept the invitation, then accept
     it explicitly and verify the token is cleared.
+22. On `/es/sign-in`, submit an address and confirm the hosted screen opens
+    with it pre-filled and that neither the Studio nor the API URL contains it.
+    Then choose **Continuar con Google** and confirm Google opens directly and
+    the callback returns to Studio.
 
 Do not record test addresses, names, tokens, session identifiers, or provider
 responses in screenshots, logs, or release evidence.
