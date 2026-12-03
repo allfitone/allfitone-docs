@@ -32,7 +32,10 @@ generado son el inventario exhaustivo.
 | Paso | Método y ruta | Operación | Request | Response | Caché |
 | --- | --- | --- | --- | --- | --- |
 | Iniciar autenticación Studio | `GET /studio/v1/auth/start` | `OP-IDN-025` | sin body; query opcional `reauthenticate` o `method=google` | `302` hacia WorkOS + cookie temporal de `state` | `no-store` |
-| Iniciar autenticación Studio con correo | `POST /studio/v1/auth/start` | `OP-IDN-025` | `Origin` exacto + formulario con `email` | `303` hacia WorkOS con `login_hint` + cookie temporal de `state`; `403` desde otro origen | `no-store` |
+| Sign in to Studio with a password | `POST /studio/v1/auth/sessions` | `OP-IDN-076` | exact `Origin` + email and password | `204` + opaque cookie; `401` for any wrong credential; `403` from another origin | `no-store` |
+| Create a Studio account | `POST /studio/v1/auth/registrations` | `OP-IDN-077` | exact `Origin` + email and password | `202` always; `400` only for a weak password or malformed address | `no-store` |
+| Verify the Studio code | `POST /studio/v1/auth/registrations/verification` | `OP-IDN-078` | exact `Origin` + email, password and six-digit code | `204` + opaque cookie; `401` otherwise | `no-store` |
+| Request Studio password recovery | `POST /studio/v1/auth/password-resets` | `OP-IDN-079` | exact `Origin` + email | `202` always | `no-store` |
 | Completar autenticación Studio | `GET /studio/v1/auth/callback` | `OP-IDN-026` | query `code`, `state` | `303` a Studio + cookie opaca; `303` to the landing with `?access=expired` and no cookie when the `state` expired | `no-store` |
 | Consultar sesión Studio | `GET /studio/v1/session` | `OP-IDN-027` | `cookieAuth` | `StudioSession` | `private, no-store` |
 | Cerrar sesión Studio | `POST /studio/v1/auth/logout` | `OP-IDN-028` | `Origin` exacto + cookie opcional + `reason` (`manual`, `inactivity` o `recovery`) | `303` hacia logout alojado | `no-store` |

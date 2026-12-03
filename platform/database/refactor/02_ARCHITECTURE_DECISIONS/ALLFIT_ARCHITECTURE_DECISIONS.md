@@ -59,6 +59,7 @@
 | ADR-049 | Allfit One sends its email through Amazon SES |
 | ADR-050 | The Allfit Space waitlist is a domain of its own, and forgets who never joins |
 | ADR-053 | The assistant is one domain for Space and Studio, and a model sees only what its person agreed to |
+| ADR-055 | Studio signs people in and up on its own screens |
 
 Cada sección conserva su contexto, decisión, invariantes, consecuencias y pruebas. Las nuevas decisiones de arquitectura de esta refactorización deben añadirse a este mismo documento.
 
@@ -7775,3 +7776,117 @@ Named when each slice is built. By class, the first slice owes at least:
   replacing, withdrawing and giving back, and `T-ITL-INT-01` to `T-ITL-INT-08` for one consent
   in force, history that cannot be rewritten and two commands at the same instant.
 - An eval for each summary, with cases a capability must refuse.
+
+---
+
+## ADR-055 — Studio signs people in and up on its own screens
+
+**Status:** accepted for V1. The owner approved the screens on 3 December 2026 (TECH-364,
+prototype 77) and decided the same day that Studio may create a credential only for the
+person who asks for it (decision 3).<br>
+**Date:** 3 December 2026<br>
+**Modifies:** ADR-002, for Studio's web flow; `HU-STUDIO-001`, criterion 6; the glossary entry
+«Cuenta de acceso», question 3; `products/studio/AUTHKIT_OPERATIONS.md`.
+
+### Context
+
+Studio entered through the WorkOS AuthKit hosted screen. It sent the person to a page in
+English, titled with the ecosystem rather than Studio, and offering providers Studio does not
+offer. Space already signs in and up on its own screens through the API (`OP-IDN-038` to
+`OP-IDN-040`), and Backoffice signs in with a password and asks for recovery without the hosted
+screen. The port in `packages/auth-provider` already offers everything Studio needs:
+`register`, `verifyEmail`, `authenticateWithPassword` and `requestPasswordReset`, each scoped to a
+surface.
+
+The obstacle was a rule, not the code. `HU-STUDIO-001`, criterion 6, said Studio never uses the
+provider's administrative sign-up, and `register` creates the credential through WorkOS
+`createUser`. Every other statement of that rule — ADR-001, ADR-002, the glossary and the
+invitation operation — is about an **invitee**: Studio must never create the account of someone
+it invited. Space already uses the same call for a person creating her own account.
+
+### Decision
+
+**1. Studio has four screens of its own:** sign in, create an account, enter the code, and recover
+the password. WorkOS proves who signs in; no WorkOS screen is shown for these four steps.
+
+**2. Four routes on `/studio/v1/auth`, all `A0`, all answering `Cache-Control: no-store`, all
+refusing any `Origin` other than Studio's exact one with `403` before calling the provider:**
+
+| Route | What it does | Answer |
+| --- | --- | --- |
+| `POST /auth/sessions` | Email and password against the Studio Application | `204` and the opaque `allfit_studio_session` cookie; `401` otherwise |
+| `POST /auth/registrations` | Creates the credential and sends a six-digit code | `202` always |
+| `POST /auth/registrations/verification` | Redeems the code, then signs in | `204` and the cookie; `401` otherwise |
+| `POST /auth/password-resets` | Asks WorkOS to send the recovery link | `202` always |
+
+A password sign-in and a verified code open the session exactly as the callback does: the token
+is verified for the Studio surface, the local account is resolved and the opaque session is
+created. Only `sub` and `sid` are used, as ADR-002 requires. Personal activation, membership
+routing and the pending-invitation token are unchanged.
+
+**3. Studio creates a credential only for the person who asks for it.** The provider's
+user-creation call is allowed when, and only when, the person typing the address and password
+is creating her own account and then proves the mailbox with the code. Studio never creates a
+credential, a person or an account for an invitee or for anyone else. This is the same rule Space
+follows, and it replaces the wording of `HU-STUDIO-001`, criterion 6.
+
+**4. Nothing an answer says reveals who is registered.**
+
+- Sign-in answers one `401` for a wrong password, an unknown address and an address not yet
+  verified. The adapter already maps WorkOS `email_verification_required` to
+  `invalid_credentials`.
+- Creating an account answers the same `202` whether or not the address had an account. An
+  unverified address gets its code again.
+- Recovery answers the same `202` whether or not the address exists.
+- Only a weak password is reported precisely, because it concerns the secret the person just
+  chose. The password rule is Space's: at least 8 characters with a lower-case letter, an
+  upper-case letter and a digit, in one module both surfaces read.
+
+**5. Recovery works as in Backoffice.** WorkOS sends the link and renders the page where the new
+password is set. The signed `password_reset.succeeded` webhook keeps revoking every earlier local
+session.
+
+**6. Google keeps its direct path.** `GET /studio/v1/auth/start?method=google` sends WorkOS
+`provider=GoogleOAuth`, so Google opens without the hosted screen, and the callback is unchanged.
+
+**7. Step-up does not change in this delivery.** `GET /studio/v1/auth/start?reauthenticate=true`
+keeps the hosted flow with `max_age=0`. Moving it to Studio's own password screen waits until a
+password sign-in is proven to carry `auth_time`.
+
+**8. What the earlier design of the sign-in screen added goes away before it ships.**
+`POST /studio/v1/auth/start` and the `loginHint` of the port were never released and are removed.
+
+### Invariants
+
+1. A Studio session is only ever opened by a token verified for the Studio surface.
+2. No answer of the four routes differs between an address that has an account and one that does
+   not, except for a weak password.
+3. No route creates `PERSON`, `ACCESS_ACCOUNT`, organization or membership.
+4. The credential is created only for the person submitting her own address and password.
+5. Every route refuses a foreign `Origin` before the provider is called.
+6. Passwords, codes, tokens and addresses are never logged or returned.
+
+### Consequences
+
+- The browser posts credentials to the API, so the API now handles Studio passwords as it already
+  does for Space and Backoffice.
+- The WorkOS hosted screen remains only for step-up. Its language and providers matter only
+  there.
+- Verifying a code needs an attempt limit, as `OP-IDN-039` already requires: six digits fall to
+  brute force in minutes.
+
+### Open questions
+
+- Whether a password sign-in carries `auth_time`, which decides decision 7.
+- The WorkOS data processing agreement under Law 1581, open since ADR-002.
+
+### Tests
+
+- `API`: each route against the contract; a foreign `Origin` refused with `403` before the
+  provider is called; `no-store` on every answer; the cookie issued on sign-in and on a verified
+  code.
+- Indistinguishability: wrong password, unknown and unverified address give the same `401`;
+  existing and new address give the same `202` on registration and on recovery.
+- A Space token or a Space password sign-in never opens a Studio session.
+- Sandbox release gate in `AUTHKIT_OPERATIONS.md`: create an account, redeem the code, complete
+  personal activation; sign in; wrong password; recover; Google.

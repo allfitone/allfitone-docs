@@ -738,7 +738,6 @@ Regla que gobierna todo el dominio: **un usuario WorkOS no es una persona**. Nin
 | **Reglas** | No crea `PERSON`, `ACCESS_ACCOUNT` ni sesión de producto |
 | **Falla cerrada** | Configuración incompleta o proveedor no disponible: no redirige a un destino alternativo |
 | **As implemented, step-up (STUDIO-54..56)** | `GET /studio/v1/auth/start?reauthenticate=true` asks WorkOS for `max_age=0` (`maxAgeSeconds: 0` in the `auth-provider` port), so WorkOS asks for the credentials again whatever session it holds. Studio uses it when an operation answers `403 reauthentication-required`; the new sign-in counts as recent for ten minutes. Without the parameter, nothing changes |
-| **As implemented, sign-in screen (TECH-364)** | Studio's `/{lang}/sign-in` screen opens the same hosted flow in two ways. `POST /studio/v1/auth/start` (`startStudioAuthenticationWithEmail`) takes the typed address in a form body, refuses any `Origin` other than Studio's with `403` before a flow starts, and answers `303`. A well-formed address (trimmed, lower-cased, at most 254 characters) reaches WorkOS as `login_hint`; anything else is dropped, never echoed. The address never travels in a Studio or API URL, so no access log or browser history keeps it; `GET` ignores an `email` query. WorkOS still receives it in its own authorize URL, which falls under the provider DPA that is still open. `GET /studio/v1/auth/start?method=google` sends WorkOS `provider=GoogleOAuth` and skips the hosted screen; any other value is ignored, and a step-up keeps the hosted screen. Neither path creates an account or asks whether the person is signing in or signing up |
 
 #### `OP-IDN-026` — Completar callback y crear sesión Studio
 
@@ -792,6 +791,71 @@ Regla que gobierna todo el dominio: **un usuario WorkOS no es una persona**. Nin
 | **Evento de dominio** | Ninguno |
 | **Reglas** | Cookie host-only, `Path=/studio/v1`, sin `Max-Age`; su borrado usa el mismo path |
 | **Falla cerrada** | Origen distinto: `403 forbidden` sin tocar la sesión |
+
+#### `OP-IDN-076` — Sign in to Studio with a password
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando |
+| **Superficie** | `POST /studio/v1/auth/sessions` |
+| **Actor** | `A0` that becomes `A1` or `A2` once WorkOS verifies |
+| **Filtros obligatorios** | Exact Studio `Origin`, checked before the provider is called; any other answers `403`. `Cache-Control: no-store`. Email and password, authenticated against the Studio Application |
+| **Transacción** | The same as `OP-IDN-026` after the code exchange: the token is verified for the Studio surface, one `ACCESS_ACCOUNT` is resolved or created and the `ACCESS_SESSION` is created by `(surface, sid)`. The WorkOS call happens outside PostgreSQL |
+| **Idempotencia** | Does not apply: every sign-in opens its own session |
+| **Paginación y orden** | Does not apply |
+| **Offline / concurrencia** | Fails closed. Several Studio sessions of the same account are valid |
+| **Información sensible** | Credentials and tokens. None is logged or returned; the answer is `204` with the opaque cookie |
+| **Evento de dominio** | Ninguno |
+| **Reglas** | **A failed attempt does not say whether the email or the password failed** (`HU-STUDIO-001`, criterion 2). An unverified address answers the same `401` as an unknown one. Attempts are limited. Never creates `PERSON` (ADR-055) |
+| **Falla cerrada** | Without valid credentials no session is created; a provider outage answers `503` |
+
+#### `OP-IDN-077` — Create a Studio account and send the verification code
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando |
+| **Superficie** | `POST /studio/v1/auth/registrations` |
+| **Actor** | `A0` |
+| **Filtros obligatorios** | Exact Studio `Origin`, checked before the provider is called; any other answers `403`. `Cache-Control: no-store`. A well-formed address and a password of at least 8 characters with a lower-case letter, an upper-case letter and a digit, the rule `OP-IDN-038` uses |
+| **Transacción** | None in PostgreSQL. Creates the credential at the provider for the person submitting the form and asks for the code. Creates no `PERSON`, profile or `ACCESS_ACCOUNT` |
+| **Idempotencia** | No `Idempotency-Key`: nothing is stored on our side. A retry for an unverified address sends the code again |
+| **Paginación y orden** | Does not apply |
+| **Offline / concurrencia** | Fails closed |
+| **Información sensible** | Email and password. The password is never logged or returned |
+| **Evento de dominio** | Ninguno |
+| **Reglas** | **The answer cannot reveal whether the address already has an account**: `202` either way, never `201` or `409`. Only a weak password is reported precisely. Studio creates the credential only for the person who asks for it, never for an invitee (ADR-055, decision 3) |
+| **Falla cerrada** | Provider unavailable: `503`, nothing created |
+
+#### `OP-IDN-078` — Verify the code and open the first Studio session
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando |
+| **Superficie** | `POST /studio/v1/auth/registrations/verification` |
+| **Actor** | `A0` → `A1` |
+| **Filtros obligatorios** | Exact Studio `Origin`, checked before the provider is called; any other answers `403`. `Cache-Control: no-store`. Email, password and a current six-digit code for that address |
+| **Transacción** | Marks the address verified at the provider and signs in, then opens the session as `OP-IDN-076` does. Still creates no `PERSON`: personal activation follows |
+| **Idempotencia** | The code is consumed when redeemed; reusing it fails as invalid |
+| **Paginación y orden** | Does not apply |
+| **Offline / concurrencia** | Fails closed |
+| **Información sensible** | Code, credentials and tokens. None is logged; the answer is `204` with the opaque cookie |
+| **Evento de dominio** | Ninguno |
+| **Reglas** | One `401` for a wrong code, a wrong password and an unknown address. **Attempt limit required**: six digits fall to brute force in minutes |
+| **Falla cerrada** | Any doubt leaves the address unverified and opens no session |
+
+#### `OP-IDN-079` — Request password recovery from Studio
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando |
+| **Superficie** | `POST /studio/v1/auth/password-resets` |
+| **Actor** | `A0` |
+| **Filtros obligatorios** | Exact Studio `Origin`, checked before the provider is called; any other answers `403`. `Cache-Control: no-store` |
+| **Transacción** | None local. WorkOS sends the email and hosts the page where the new password is set. The signed `password_reset.succeeded` webhook later revokes every earlier Studio session in one transaction |
+| **Idempotencia** | Always `202`; the webhook receipt deduplicates by event |
+| **Información sensible** | The API discards the reset URL and token and reveals neither whether the account exists nor the provider's health |
+| **Reglas** | The same answer whether or not the address is registered (`HU-STUDIO-003`, criterion 2) |
+| **Falla cerrada** | Without a valid webhook no local revocation is applied |
 
 #### `OP-IDN-029` — Declarar una credencial profesional
 
