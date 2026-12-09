@@ -225,7 +225,7 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 3. Si no pertenezco a ninguna organización, elijo entre crear mi propio espacio profesional o un equipo o centro; también puedo continuar más adelante mediante una invitación.
 4. Mi sesión de Allfit Studio es independiente de la de la aplicación personal. Si soy coach y además entreno, son dos accesos distintos.
 5. Si creo la cuenta desde Studio y todavía no tengo una persona vinculada, completo personalmente la acreditación adulta, las aceptaciones legales y mis datos identificativos básicos antes de acceder a cualquier operación profesional.
-6. Studio nunca completa ese registro en nombre de otra persona ni usa el alta administrativa del proveedor de identidad.
+6. Studio nunca completa ese registro en nombre de otra persona. Solo crea la credencial de quien escribe su propio correo y contraseña y luego confirma su correo con un código; nunca la de un invitado ni la de nadie más (ADR-055).
 7. Tras completar el registro, una membresía activa entra directamente al workspace y varias membresías presentan un selector de organización.
 
 ### HU-STUDIO-002 — Cerrar sesión
