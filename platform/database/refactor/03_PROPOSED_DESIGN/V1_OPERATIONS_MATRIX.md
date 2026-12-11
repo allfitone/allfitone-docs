@@ -3576,7 +3576,7 @@ Reglas que gobiernan todo el dominio:
 | **Offline / concurrencia** | Admite `draft_local`: el dispositivo puede iniciar sin conexión y sincronizar después con el mismo `Command-Id`. La numeración de intentos se serializa en el servidor |
 | **Información sensible** | Entrenamiento de la persona |
 | **Evento de dominio** | `execution.attempt_started.v1` |
-| **Reglas** | Una persona **no puede ejecutar una asignación ajena**. Los intentos son históricos y no se borran para "limpiar" el historial. **Repetir una sesión hecha es legítimo** y crea otro intento; el primero válido sigue siendo el primario y es el que cuenta para la adherencia de la semana, de modo que repetir no infla el conteo |
+| **Reglas** | Una persona **no puede ejecutar una asignación ajena**. Los intentos son históricos y no se borran para "limpiar" el historial. **Repetir una sesión hecha es legítimo** y crea otro intento; el primero válido sigue siendo el primario y es el que cuenta para la adherencia de la semana, de modo que repetir no infla el conteo. **Un solo intento abierto por sesión planificada**: mientras uno está `in_progress` o `paused`, un inicio con otro `Command-Id` responde ese intento en lugar de abrir otro, y su recibo apunta a él. Un segundo toque desde una pantalla que todavía no sabía del primero abría dos sesiones del mismo día (TECH-384). Completado o abandonado, el siguiente inicio abre un intento nuevo |
 | **Falla cerrada** | Asignación desacoplada y pausada, rechazo |
 
 #### `OP-EXE-002` — Reanudar el intento activo
