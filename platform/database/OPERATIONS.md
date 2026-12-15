@@ -57,6 +57,13 @@ While staging is deferred, the `Deploy database` workflow only accepts a manual
 environment approval and repeats the full local database gate before linking to
 the remote project. A run with no pending migrations is a safe no-op.
 
+Nothing dispatches it when a pull request merges, so the `Migrations reminder`
+workflow (`.github/workflows/migrations-reminder.yml` in `allfitone`) keeps the gap
+visible (TECH-383). A pull request that adds migrations gets one comment naming them
+and the dispatch that has to follow the merge. Every push to `main` lists, in its run
+summary and as a warning, the migrations `main` has that the last successful
+`Deploy database (AWS)` run did not carry. It reminds and never deploys.
+
 When staging is provisioned, restore automatic staging deployment after
 successful `main` CI without weakening the manual production approval.
 
