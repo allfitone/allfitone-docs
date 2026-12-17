@@ -38,7 +38,9 @@ values and does not persist linked-project metadata in Git.
 
 Runtime applications use separate secret configuration:
 
-- `DATABASE_URL`: Supavisor transaction-pooler URL for the `allfit_api` role.
+- `DATABASE_URL`: connection URL for the `allfit_api` role. Production connects
+  to the RDS instance directly, without a pooler (a proxy that shares database
+  connections between clients); see [Runtime connections](#runtime-connections).
 - `SESSION_ENCRYPTION_KEY`: independently generated 32-byte base64 key.
 - `WORKOS_WEBHOOK_SECRET`: server-only signing secret for the environment-level
   Identity webhook. Use a distinct value in every WorkOS environment.
@@ -110,6 +112,32 @@ topology changes.
 Alert on migration failures, connection-pool saturation, long-running queries,
 lock waits, deadlocks, storage growth and backup failures. Query logs redact
 parameters containing credentials, tokens, health data or identifiers.
+
+## Runtime connections
+
+Each API task opens two clients against `DATABASE_URL`
+(`apps/api/src/platform/db/index.ts` in `allfitone/allfitone`):
+
+| Client | Connections | Used by |
+| --- | --- | --- |
+| Business | 5 | Every request |
+| Probe | 1 | `GET /health` only |
+
+The probe has a connection of its own so a busy pool does not read as an
+unreachable database. When the two shared one pool, the Hoy screen filled it and
+`/health` answered 503, which put the only API task at risk of a restart
+(TECH-394).
+
+Every connection starts with `statement_timeout = 20s`, a little above the 15 s
+Space waits for an answer, so a statement whose caller gave up stops holding a
+connection. A pooler placed in front of RDS must pass that startup parameter
+through, or the API cannot connect. The worker keeps its own pool of three
+connections and sets no statement limit.
+
+The tighter limits in the
+[degradation matrix](refactor/03_PROPOSED_DESIGN/V1_DEGRADATION_AND_RECOVERY_MATRIX.md#62-conexiones-y-timeouts)
+(3 s for reads, 10 s for commands) are still a proposal. Adopting them needs the
+slowest reads measured in production first.
 
 ## Access-audit partition maintenance
 
