@@ -1441,6 +1441,10 @@ Regla que gobierna todo el dominio: **una membresía no concede acceso al Fitnes
 | `OP-ORG-020` | Resolver el contexto de entrada de Studio | Consulta | `A1`, `A2` |
 | `OP-ORG-021` | Reenviar la invitación de propiedad | Comando | `A10` |
 | `OP-ORG-022` | Cancelar una organización que nadie reclamó | Comando | `A10` |
+| `OP-ORG-023` | Fijar el cupo de invitados de un gimnasio | Comando | `A10` |
+| `OP-ORG-024` | Suspender un gimnasio | Comando | `A10` |
+| `OP-ORG-025` | Reactivar un gimnasio suspendido | Comando | `A10` |
+| `OP-ORG-026` | Activar una organización creada en Studio | Comando | `A10` |
 
 ---
 
@@ -1452,13 +1456,13 @@ Regla que gobierna todo el dominio: **una membresía no concede acceso al Fitnes
 | **Superficie** | `POST /studio/v1/organizations` |
 | **Actor** | `A2` — cualquier persona activa |
 | **Filtros obligatorios** | Persona activa. El tipo solicitado pertenece al catálogo gobernado de `ORGANIZATION_TYPE` |
-| **Transacción** | `organizations.create_organization(...)` crea `ORGANIZATION`, la membresía inicial, el rol `owner` y los eventos; solo confirma si el constraint diferible verifica exactamente un `owner` activo |
+| **Transacción** | `organizations.create_organization(...)` crea `ORGANIZATION`, la membresía inicial, el rol `owner` y los eventos; solo confirma si el constraint diferible verifica exactamente un `owner` activo. Desde TECH-403 también escribe la fila de `organizations.organization_activations` que la deja esperando a Allfit |
 | **Idempotencia** | `Idempotency-Key`. Un reintento devuelve la organización creada, nunca una segunda |
 | **Paginación y orden** | No aplica |
 | **Offline / concurrencia** | Falla cerrada |
 | **Información sensible** | Datos de la parte responsable. Ningún dato fitness |
 | **Evento de dominio** | `organization.created.v1`, `organization.membership_created.v1` |
-| **Reglas** | El onboarding `solo_professional` crea una organización de tipo `professional_practice`: es una **frontera operativa**, no necesariamente una persona jurídica. No existe una bandera permanente de "independiente": la misma organización incorpora equipo después sin cambiar de identidad. Toda organización activa conserva exactamente un `owner` activo |
+| **Reglas** | El onboarding `solo_professional` crea una organización de tipo `professional_practice`: es una **frontera operativa**, no necesariamente una persona jurídica. No existe una bandera permanente de "independiente": la misma organización incorpora equipo después sin cambiar de identidad. Toda organización activa conserva exactamente un `owner` activo. **Nace esperando a Allfit** (TECH-403): arma catálogo, programas, sedes y equipo, pero no invita clientes —y por eso no da Pro ni pide datos— hasta `OP-ORG-026` |
 | **Falla cerrada** | Sin persona activa o con tipo fuera del catálogo, rechazo |
 
 #### `OP-ORG-002` — Actualizar datos de la organización
@@ -1926,6 +1930,24 @@ Added with `HU-BO-016` criteria 6 and 7, in the same migration as `OP-ORG-024`.
 | **Evento de dominio** | `organization.reactivated.v1` |
 | **Reglas** | Subtractive: it closes only the blocks of this suspension, found by its event and never by person or organization, and restores no copy of anything. A subscription suspended for non-payment during the period keeps denying, because its block is a different row. Nothing revoked, ended, cancelled, started or expired during the suspension comes back, and the days missed stay missed |
 
+#### `OP-ORG-026` — Activar una organización creada en Studio
+
+Added with TECH-403. Built in migrations `20261219170000_a_studio_organization_waits_for_allfit.sql` and `20261219170100_the_backoffice_sees_who_waits.sql`.
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando |
+| **Superficie** | `POST /backoffice/v1/organizations/{organizationId}/activation` (`activateBackofficeOrganization`), no body, `200 OrganizationActivation` |
+| **Actor** | `A10` with the base role, `manage_organization_lifecycle`, AAL2 and the duty in force |
+| **Filtros obligatorios** | The organization exists; anything else converges |
+| **Transacción** | `organizations.activate_organization(...)` sets `activated_at`, the person and the duty on the organization's waiting row in `organizations.organization_activations`, which is never rewritten or deleted afterwards |
+| **Idempotencia** | `Idempotency-Key` and `Command-Id`. Activating one that is not waiting, because it was activated already or never waited, changes nothing and answers the same |
+| **Paginación y orden** | Not applicable |
+| **Offline / concurrencia** | `no-store`. The organization row is locked first, then the waiting row |
+| **Información sensible** | Ninguna |
+| **Evento de dominio** | None: the event contracts are closed, nothing consumes one, and the row keeps who and when |
+| **Reglas** | Only an organization created from Studio (`OP-ORG-001`) waits; the ones Allfit creates in Backoffice (`OP-ORG-018`) and every organization older than TECH-403 never did. While it waits, guards on `identity.invitation_intents` (kind `service_relationship`) and `relationships.service_relationships` refuse with `AF423`, so it gains no client: no Pro and no data, which only a client relationship brings. It still builds its catalogue, programs, sites and team. Backoffice sees the waiting ones in the attention panel (`awaiting_activation`), the directory (`status=awaiting_activation`) and the organization file (`activation`) |
+
 #### `OP-REL-001` — Invitar a una persona como cliente
 
 | Campo | Valor |
@@ -1933,7 +1955,7 @@ Added with `HU-BO-016` criteria 6 and 7, in the same migration as `OP-ORG-024`.
 | **Tipo** | Comando |
 | **Superficie** | `POST /studio/v1/organizations/{orgId}/invitations` con intención `service_relationship` y, opcionalmente, `program_assignment` |
 | **Actor** | `A3`–`A6` con capacidad de invitar |
-| **Filtros obligatorios** | Membresía vigente. Destino email o celular, nunca `person_id`. Cada opción usa una definición de los siete scopes V1 publicada, nivel permitido y propósito declarado. Si incluye intención de programa, la versión referenciada debe estar publicada y pertenecer a `{orgId}` y debe ofrecer `relationship_training` con nivel compatible |
+| **Filtros obligatorios** | Membresía vigente. Destino email o celular, nunca `person_id`. Cada opción usa una definición de los siete scopes V1 publicada, nivel permitido y propósito declarado. Si incluye intención de programa, la versión referenciada debe estar publicada y pertenecer a `{orgId}` y debe ofrecer `relationship_training` con nivel compatible. La organización no espera activación (`OP-ORG-026`): si espera, `409 organization-not-operating` (`AF423`) y no se crea nada |
 | **Transacción** | Crear `INVITATION`, sus `INVITATION_INTENT`, las `INVITATION_SCOPE_OPTION` de la relación y los snapshots exactos que se presentarán; encolar el envío |
 | **Idempotencia** | `Idempotency-Key`. Reinvitar al mismo contacto con las mismas intenciones reutiliza la invitación vigente |
 | **Paginación y orden** | No aplica |
