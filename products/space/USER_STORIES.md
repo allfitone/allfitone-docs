@@ -870,6 +870,8 @@ Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera 
 5. Si un dato está retenido por una obligación, se me informa como suspendido, con el motivo y hasta cuándo.
 6. El plazo objetivo de resolución es de 30 días.
 
+> **Alcance de la primera entrega (`TECH-398`).** Solo la cuenta completa, y de inmediato tras confirmar dos veces. Se eliminan salud, cuerpo, nutrición y entrenamiento; se anonimiza mi identidad; se conservan de forma restringida, sin mi identidad y por 10 años, los pagos y lo que los sostiene y la prueba de lo que autoricé. No puedo borrarla mientras sea dueña de una organización. Las categorías sueltas quedan para una entrega siguiente.
+
 ### HU-SP-036 — Seguir el estado de mi solicitud de eliminación
 
 **Como** persona que pidió la eliminación de sus datos
