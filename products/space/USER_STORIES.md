@@ -1332,6 +1332,7 @@ y no por la persona— y se retiró a su vez tres días después, cuando quedó 
 13. En una superserie también corre el descanso de cada ejercicio, y mientras corre me dice cuál sigue de la cadena.
 14. **Puedo cambiar el descanso de un ejercicio desde la sesión**, y el cambio es de hoy: la rutina sigue con el suyo.
 15. Si salgo de la aplicación o bloqueo el teléfono, me avisa cuando el descanso termina. Si no di permiso para avisos, la cuenta atrás sigue igual dentro de la sesión.
+16. *Añadido el 18 de diciembre de 2026 (TECH-400).* **Lo que marco no se pierde aunque se corte la red o se cierre la aplicación.** Cada cambio queda primero en el teléfono y se envía solo, uno tras otro, reintentando cada vez más espaciado hasta que llega, sin pedirme nada. Si el servidor tiene una versión de la sesión que el teléfono no conocía, gana la del teléfono, que es lo último que marqué; solo deja de intentarlo si la sesión ya se cerró en otro lado. Lo pendiente se borra del teléfono al terminar o descartar la sesión, y al cerrar sesión, después del aviso de `HU-SP-003`.
 
 ### HU-SP-056 — Cerrar la sesión
 
