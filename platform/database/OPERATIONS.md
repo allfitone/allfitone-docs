@@ -134,6 +134,12 @@ connection. A pooler placed in front of RDS must pass that startup parameter
 through, or the API cannot connect. The worker keeps its own pool of three
 connections and sets no statement limit.
 
+Space writes are limited to sixty a minute per account (`POST`, `PUT`, `PATCH`,
+`DELETE` under `/space/v1`), so one account with a script cannot hold the
+connections everybody shares (TECH-405). The API counts them in memory by the
+verified token's subject and answers `429 rate-limited` with `Retry-After`; with
+more than one API task the bound holds per task. Reads are not counted.
+
 The tighter limits in the
 [degradation matrix](refactor/03_PROPOSED_DESIGN/V1_DEGRADATION_AND_RECOVERY_MATRIX.md#62-conexiones-y-timeouts)
 (3 s for reads, 10 s for commands) are still a proposal. Adopting them needs the

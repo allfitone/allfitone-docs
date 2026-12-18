@@ -5307,6 +5307,7 @@ Regla que gobierna todo el dominio: **la persona escribe su registro; el profesi
 | **Evento de dominio** | Ninguno |
 | **Reglas** | El modelo solo aporta nombre, unidades, gramos, confianza y dónde está cada alimento en la foto; los nutrientes salen del catálogo. Nombres que no son texto llano se descartan. Un ítem con poca confianza, sin alimento del catálogo o que es un plato completo junto a sus partes se marca para revisión. Un solo modelo por versión exacta, sin respaldo automático (`ADR-041`) |
 | **Falla cerrada** | Sin consentimiento, `403 consent-required`; foto inválida, `422`; proveedor caído, respuesta inválida o nada reconocible, `503 upstream-unavailable`, sin resultado parcial inventado |
+| **Implemented (quota, TECH-405)** | At most thirty recognitions per account in any 24 hours. After the photo is sanitised and before it goes to the model, `nutrition.claim_recognition(person)` claims one and answers `0`, or claims nothing and answers the seconds until the oldest leaves the window; the API then answers `429 rate-limited` with `Retry-After` and the photo is not sent. `nutrition.meal_recognitions` keeps only the person and the time, one window per account (migration `20261219160000_thirty_meal_recognitions_a_day.sql`). Tests: `T-NUT-QUOTA-01`, `T-NUT-API-UNIT-33`, `T-NUT-API-18` |
 
 #### `OP-NUT-017` — Consultar y aceptar el consentimiento de reconocimiento
 
