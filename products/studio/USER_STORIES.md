@@ -344,6 +344,7 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 4. Si trabajo solo, mi organización es mi propia práctica: sirve como frontera de operación y no implica tener una empresa constituida.
 5. No existe una marca permanente de "independiente": esta misma organización puede incorporar equipo después sin cambiar de identidad ni migrar nada.
 6. Reintentar no crea una segunda organización.
+7. *Añadido el 18 de diciembre de 2026 (TECH-403).* **Mi organización nace esperando a Allfit One.** Puedo armar mi catálogo, mis programas, mis sedes y mi equipo desde el primer día, pero no puedo invitar clientes hasta que Allfit One la active desde Backoffice: un cliente recibe Pro por mí y me comparte sus datos, y por eso alguien de Allfit revisa primero que la organización sea real. Si intento invitar antes, Studio me dice que la están revisando.
 
 ### HU-STUDIO-008 — Actualizar los datos de la organización
 
