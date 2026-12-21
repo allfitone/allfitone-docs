@@ -871,6 +871,8 @@ Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera 
 6. El plazo objetivo de resolución es de 30 días.
 
 > **Alcance de la primera entrega (`TECH-398`).** Solo la cuenta completa, y de inmediato tras confirmar dos veces. Se eliminan salud, cuerpo, nutrición y entrenamiento; se anonimiza mi identidad; se conservan de forma restringida, sin mi identidad y por 10 años, los pagos y lo que los sostiene y la prueba de lo que autoricé. No puedo borrarla mientras sea dueña de una organización. Si pago Pro en App Store o Google Play, antes de confirmar se me avisa que la tienda sigue cobrando hasta que lo cancele allí; el aviso no impide borrarla. Las categorías sueltas quedan para una entrega siguiente.
+>
+> **Desde `TECH-410`**, mi cuenta borrada no vuelve a abrirse con mi usuario mientras el proveedor de identidad lo borra: la API responde `403 account-closed`, y una sesión que siguiera abierta en otro teléfono se cierra con el aviso de cuenta borrada.
 
 ### HU-SP-036 — Seguir el estado de mi solicitud de eliminación
 
