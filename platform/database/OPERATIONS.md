@@ -113,6 +113,20 @@ Alert on migration failures, connection-pool saturation, long-running queries,
 lock waits, deadlocks, storage growth and backup failures. Query logs redact
 parameters containing credentials, tokens, health data or identifiers.
 
+**The worker.** Two CloudWatch alarms publish to the email alarms' topic
+(`allfitone-email-alerts`, confirmed by the people in `budget_alert_emails`):
+
+- `allfitone-production-worker-batches-failing`: half the batches or more failed for
+  10 minutes, so notices, invitations and account erasures are not moving. The worker
+  log (`/allfitone-production/worker`) says why.
+- `allfitone-production-worker-job-unconfigured`: a job is switched on without its
+  settings. It stays off, the other jobs run, and the worker log names the job and the
+  setting. It sends no OK: the line is logged once per start.
+
+Until 2026-12-21 one missing setting stopped every job. From 2026-12-12 at the latest,
+client invitations were switched on without `CLIENT_INVITATION_PUBLIC_BASE_URL`, every
+batch answered 500, and nothing in the outbox moved for nine days without anyone hearing.
+
 ## Runtime connections
 
 Each API task opens two clients against `DATABASE_URL`
@@ -394,7 +408,14 @@ Los gates son independientes:
 - `CLIENT_INVITATION_PUBLIC_BASE_URL`: base del enlace, obligatoria cuando el gate
   anterior está encendido. Es **propia**, no la de Studio: el worker construye
   `…/client-invitations#token=…`, y `/invitations` de Studio responde una invitación de
-  equipo, no una de cliente.
+  equipo, no una de cliente. Si falta, la invitación de cliente queda apagada, el log del
+  worker lo dice y salta la alarma `allfitone-production-worker-job-unconfigured`; las
+  demás tareas siguen. Hasta el 2026-12-21 las detenía todas.
+
+**Estado en producción (2026-12-21):** apagado. Se encendió sin el paso 3 y detuvo el
+worker del 12 al 21 de diciembre; se apagó como dice el rollback. Los pasos 3 a 6 siguen
+pendientes, y el 4 importa más ahora: las invitaciones emitidas desde entonces esperan en
+la cola.
 
 Emitir, resolver, decidir y reenviar permanecen disponibles con la entrega apagada. Lo
 único que no ocurre es el correo.
