@@ -123,9 +123,12 @@ parameters containing credentials, tokens, health data or identifiers.
   settings. It stays off, the other jobs run, and the worker log names the job and the
   setting. It sends no OK: the line is logged once per start.
 
-Until 2026-12-21 one missing setting stopped every job. From 2026-12-12 at the latest,
-client invitations were switched on without `CLIENT_INVITATION_PUBLIC_BASE_URL`, every
-batch answered 500, and nothing in the outbox moved for nine days without anyone hearing.
+Until 2026-12-21 one missing setting stopped every job. On 2026-11-24 at 23:44 UTC a
+new version of the secret switched client invitations on without
+`CLIENT_INVITATION_PUBLIC_BASE_URL`, which Terraform never passed to the worker anyway.
+From the next deploy, 2026-11-25 at about 01:45 UTC, every batch answered 500, and
+nothing in the outbox moved for 26 days without anyone hearing. CloudTrail dates the
+change; the worker log keeps 14 days, so it only shows the failures from 2026-12-07.
 
 ## Runtime connections
 
@@ -406,16 +409,22 @@ Los gates son independientes:
 - `CLIENT_INVITATION_DELIVERY_ENABLED`: reclamación y entrega de la invitación de
   cliente. Requiere el anterior;
 - `CLIENT_INVITATION_PUBLIC_BASE_URL`: base del enlace, obligatoria cuando el gate
-  anterior está encendido. Es **propia**, no la de Studio: el worker construye
+  anterior está encendido. No es secreta: Terraform la pasa al worker como variable
+  propia (`infra/production/main.tf`), `https://space.allfit.one/`, armada con el host
+  de space-web. Es **propia**, no la de Studio: el worker construye
   `…/client-invitations#token=…`, y `/invitations` de Studio responde una invitación de
   equipo, no una de cliente. Si falta, la invitación de cliente queda apagada, el log del
   worker lo dice y salta la alarma `allfitone-production-worker-job-unconfigured`; las
   demás tareas siguen. Hasta el 2026-12-21 las detenía todas.
 
 **Estado en producción (2026-12-21):** apagado. Se encendió sin el paso 3 y detuvo el
-worker del 12 al 21 de diciembre; se apagó como dice el rollback. Los pasos 3 a 6 siguen
-pendientes, y el 4 importa más ahora: las invitaciones emitidas desde entonces esperan en
-la cola.
+worker del 25 de noviembre al 21 de diciembre; se apagó como dice el rollback. El paso 2
+está hecho: la página `/{lang}/client-invitations` de space-web (`TECH-360`) responde
+en producción, y `/client-invitations` redirige a `/es/…` conservando el token. El paso 3
+queda hecho cuando se aplique el Terraform que pasa la dirección y se despliegue el
+worker. Los pasos 4 a 6 siguen pendientes, y el 4 importa más ahora: ningún correo de
+invitación de cliente se ha entregado nunca, así que todas las emitidas esperan en la
+cola.
 
 Emitir, resolver, decidir y reenviar permanecen disponibles con la entrega apagada. Lo
 único que no ocurre es el correo.
