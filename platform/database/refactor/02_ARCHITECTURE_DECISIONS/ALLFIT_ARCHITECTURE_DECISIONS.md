@@ -8022,7 +8022,7 @@ password sign-in is proven to carry `auth_time`.
 **Status:** accepted. The owner closed its thirteen decisions on 19 December 2026 and ordered
 phase 0 on 22 December 2026. Phases 1 to 5 each wait for the exit of the one before and, where
 «What still depends on someone» says so, for a person. Built so far: the events of decision 2
-(allfitone#400).<br>
+(allfitone#400) and the actor of decision 1, with its first read (allfitone#401).<br>
 **Date:** 22 December 2026<br>
 **Complements:** ADR-053, which keeps the domain, the consent and the weekly summary.<br>
 **Modifies:** ADR-041 and ADR-045 (fallback between models and where a task's model is set) and
@@ -8070,6 +8070,11 @@ language and units per person, account erasure, and Studio's home, which already
 - Every read repeats five checks: an open run, the consent in force, the category shared with the
   recipient, the limits of size and dates, and its line in the access log.
 - `privacy.access_events` accepts a person or a run (`actor_run_id`) as its author, never both.
+- As built: a transaction declares `app.actor_kind = 'assistant'` and `app.actor_run_id`.
+  `access_control.can_access` answers the assistant for the relationship of its run, only for
+  `read` and only while the recipient attends her, so the policies Studio reads through are the
+  ones that serve it. A run that is over, or a person without consent, raises `42501`. What is
+  not shared answers `not_available` and leaves a `denied` line in her log.
 - **It never shows someone what they could not open themselves.** For a professional, a run reads
   only what the person shares in that relationship and enters through the same screening of hidden
   sessions Studio uses (ADR-020). For the person, it reads what is hers.

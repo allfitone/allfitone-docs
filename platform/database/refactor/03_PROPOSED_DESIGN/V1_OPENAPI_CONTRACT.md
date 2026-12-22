@@ -236,8 +236,11 @@ allfitone#204, merged and deployed on 9 November 2026.
   and `503`.
   - `MyAccessEvent` carries `occurred_at`, `actor {kind, display_name}`, a nullable
     `organization {id, display_name}`, a nullable `attendance`, `access_mode` (`live`,
-    `frozen`, `break_glass`, `support_metadata`), `scope_code`, `scope_version`, `resource`
-    and `result`. It does not expose the event id.
+    `frozen`, `break_glass`, `support_metadata`), `scope_code`, `scope_version`, `resource`,
+    `result` and `purpose`. It does not expose the event id.
+  - The assistant is `actor {kind: assistant, display_name: null}`, and `purpose` says what it
+    read for: `assistant_for_person` or `assistant_for_professional`. It is null for a read by
+    a person. In `AccessEvent`, the auditor's, `actor_person_id` is null for the assistant.
   - `MyAccessEventPage` is `{data, page {has_more, next_cursor}}`.
 - **Studio's cancel reason (`OP-EXE-020`).** `ProposedCorrection.cancel_reason` is now
   `ProposedCorrectionCancelReason`: `target_changed`, `session_unavailable`,

@@ -50,7 +50,9 @@ unique and descriptions are ASCII `lower_snake_case`.
 
 ## Security and data integrity
 
-- `allfit_api` is the only runtime database role. Clients never connect directly.
+- `allfit_api` is the only runtime database role that acts for people. Clients never connect
+  directly. `allfit_assistant` (ADR-057) is the role of the assistant: it holds no privilege
+  over any table or command and executes only the `intelligence` reads granted to it by name.
 - Business invariants belong in constraints, RLS, constraint triggers and narrow
   database functions, not only in application code.
 - Every table containing business or personal data enables and forces RLS.
