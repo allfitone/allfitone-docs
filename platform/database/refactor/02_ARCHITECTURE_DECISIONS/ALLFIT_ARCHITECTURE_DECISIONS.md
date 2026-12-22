@@ -8022,7 +8022,8 @@ password sign-in is proven to carry `auth_time`.
 **Status:** accepted. The owner closed its thirteen decisions on 19 December 2026 and ordered
 phase 0 on 22 December 2026. Phases 1 to 5 each wait for the exit of the one before and, where
 «What still depends on someone» says so, for a person. Built so far: the events of decision 2
-(allfitone#400) and the actor of decision 1, with its first read (allfitone#401).<br>
+(allfitone#400), the actor of decision 1, with its first read (allfitone#401), and the inbox of
+decision 2 (allfitone#404).<br>
 **Date:** 22 December 2026<br>
 **Complements:** ADR-053, which keeps the domain, the consent and the weekly summary.<br>
 **Modifies:** ADR-041 and ADR-045 (fallback between models and where a task's model is set) and
@@ -8094,6 +8095,12 @@ language and units per person, account erasure, and Studio's home, which already
   `intelligence.inbox`, only for a person whose consent is in force. For anyone else no row exists.
 - Work is claimed one person at a time, ten minutes after her last event, so what she corrects is
   evaluated once. Five attempts and then `dead`, with an alarm.
+- As built, the claim lives on her row of `intelligence.subject_state`, so two copies of the
+  service never hold her at once, and it ends by itself after five minutes. There is no `NOTIFY`:
+  nothing is due before ten minutes. `intelligence.inbox_health` counts what is late and what
+  died; the service raises the alarm.
+- Withdrawing the consent or closing the account empties her inbox, with a legal hold or without
+  it: it is work to do, not evidence. While the exposure is `off` nothing is copied or claimed.
 - The clock runs inside the service: every hour, what stopped happening and what expired; every
   five minutes, runs whose lease ended; every day, the census, the outcomes and the purges.
 - EventBridge and SQS are stage 2, behind the thresholds of decision 13.
