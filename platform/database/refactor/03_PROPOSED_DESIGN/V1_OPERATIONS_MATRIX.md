@@ -2397,6 +2397,7 @@ Reglas que gobiernan todo el dominio:
 | **Falla cerrada** | Si una categoría no tiene política versionada aplicable, el caso no se cierra y se escala |
 | **Implemented (whole account, TECH-398)** | `identity.erase_my_account(person, key, command, hash)`, migration `20261219180000_a_person_erases_her_account.sql`. Immediate, in one transaction. Policies v1 (`CO`, trigger `owner_request`), decided by Kevin on 2026-12-18: `health`, `body`, `nutrition` and `training` → `delete`; `identity_pii` → `anonymize`; `operational` and `audit` → `retain_restricted` for 10 years. The person row stays as a shell with no name, contact, username or sex and no access account; what is retained (payments, relationships, memberships, consent evidence, the access log) points at it and is not rewritten. One case (`origin = 'request'`) with one `account_category` item per classification; a category under a live hold is `suspended`, its data intact, and the case stays open. Gym relationships end through `OP-REL` `end_my_relationship` and memberships through `resign_membership`. Photos go through the existing purge queues. **Refused** with `AF412`: an active owner of an organization (`detail = organization_owner`) and a person with a platform role (`platform_staff`). Guards and row security on deleted data yield to a DELETE, never an UPDATE, only in the transaction that wrote `privacy.account_erasures`, which only this command writes. The provider user is deleted through the outbox (`identity.account_erased.v1`), by the worker since allfitone#389; Space asks through `POST /space/v1/erasure-requests` since allfitone#390. **Not built yet:** category scope, and the sweep that deletes what is retained when its ten years end. Tests: `T-PRV-ERASE-01`, `T-PRV-ERASE-02`, `T-PRV-ERASE-03` |
 | **As built since TECH-410** | Migration `20261221120000_an_erased_account_does_not_come_back.sql`. Until the worker deletes the provider user, that user can still sign in, and `identity.resolve_or_create_access_account` used to open a new, empty account for it: an erased account came back in production on 2026-12-19, while the worker was down, and a second phone with a token still valid does it without an outage. `identity.close_access` now writes the provider user to `identity.erased_provider_subjects` (provider and subject, never the person, kept for good: decided on 2026-12-21), and the resolution refuses it with `AF432`, checked after its insert so that an erasure committing meanwhile is seen. The API answers `403 account-closed` on every Space route that resolves the actor, on the onboarding routes, and on the Studio sign-in. The migration filled the list from the erasures' outbox events and deleted the empty accounts they had left, with their sessions, factors, receipts and onboarding attempts. Tests: `T-PRV-ERASE-01`, `T-IDN-UNIT-10..13`, `T-PLN-API-191` |
+| **As built with the weekly summary** | allfitone#271, migration `20261222120000_a_person_asks_for_the_summary_of_her_week.sql`. The command calls `intelligence.erase_person`, which deletes her weekly summaries unless `training` or `nutrition` is under a live hold: a summary retells both. Her runs stay as figures and her AI consent as evidence. An answer the model gives after the erasure is not kept. Tests: `T-PRV-ERASE-04` |
 
 #### `OP-PRV-009` — Aplicar un hold legal
 
@@ -5434,14 +5435,24 @@ never a technical name. Rules that govern the whole domain:
   person holds; the version a capability requires travels with the code that decides where
   her data goes.
 - **A consent is never deleted.** It ends, once, as `replaced` or `withdrawn`.
+- **A run is recorded; what it sent is not.** `intelligence.runs` keeps who asked, the
+  contract version, the exact model, the tokens and how it ended; never a context, a prompt
+  or an answer. A run only ends, once.
+- **Everything that can refuse does so before anything is read**: the plan, the consent in
+  force and the ceiling, in that order, in the transaction that would read.
+- **No transaction is open while a model is asked.** Asking is two transactions with the
+  model between them.
 - A capability's own operations are written by the pull request that builds it. Today the
-  domain has the consent and nothing that asks a model.
+  domain has the consent and the weekly summary of Space.
 
 | ID | Operation | Type | Actor |
 | --- | --- | --- | --- |
 | `OP-ITL-001` | Give my consent to the assistant | Command | `A2` |
 | `OP-ITL-002` | Withdraw my consent to the assistant | Command | `A2` |
 | `OP-ITL-003` | Read my consent to the assistant | Query | `A2` |
+| `OP-ITL-004` | Ask for the summary of my week | Command | `A2` |
+| `OP-ITL-005` | List my weekly summaries | Query | `A2` |
+| `OP-ITL-006` | Delete one of my weekly summaries | Command | `A2` |
 
 ---
 
@@ -5495,6 +5506,57 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | None |
 | **Rules** | Answers the text in force (`current_version`, null while there is none), the text she holds and since when, and when she last withdrew it while she holds none |
 | **Fails closed** | For anyone but the person herself the function answers nothing |
+
+#### `OP-ITL-004` — Ask for the summary of my week
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `POST /space/v1/intelligence/weekly-summaries`, with the Monday of the week, the zone of the device and the language |
+| **Actor** | `A2`, with Allfit Pro and the AI consent in force |
+| **Required filters** | Own person. The current week or the one before, Monday to Sunday in the zone sent |
+| **Transaction** | Two, with the model between them. `intelligence.begin_weekly_summary` decides, reads and opens the run under the person's advisory lock; `intelligence.finish_weekly_summary` closes it and keeps the summary. None is open while the model is asked |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`. The run's id is the `Command-Id`: a request sent again answers what its run became and asks no model twice |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. Two requests at once for the last place under the ceiling: one takes it, the other is over the ceiling. The same request sent again while the model is asked waits (`409`) |
+| **Sensitive information** | The request carries none. The model is shown the context contract `weekly-summary/1` and nothing else: training and nutrition of two weeks and the active nutrition goal, with no identity, notes, body measures or health context. Neither the context nor the answer is logged |
+| **Domain event** | None |
+| **Rules** | One summary is kept a week; asking again replaces it. A week with nothing logged asks no model and answers so. A provisional ceiling of four runs a calendar week (ADR-053, decision 10); a failed or refused run takes no place. The summary records the exact model and which of her data it was written from. Reads go through `execution.read_my_sessions_between`, `nutrition.read_daily_summaries` and `nutrition.read_my_goals`, as herself. Story `HU-SP-126` |
+| **Fails closed** | Without Pro, `403 plan-limit-reached` naming `weekly_summary` (`AF402`). Without the consent in force, `403 consent-required` (`AF432`). Over the ceiling, `429` with `renews_at`. A week that is neither, or an unknown zone, `422`. No model configured, a model that does not answer, or an answer that may not be shown, `503`, and nothing is kept. Sent again after its summary was deleted, `410`. Another person, `403` |
+
+#### `OP-ITL-005` — List my weekly summaries
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /space/v1/intelligence/weekly-summaries` |
+| **Actor** | `A2` |
+| **Required filters** | Own person |
+| **Transaction** | `intelligence.list_weekly_summaries` |
+| **Idempotency** | N/A |
+| **Pagination and order** | The latest week first. Opaque cursor; 20 by default, 50 at most |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | Her own summaries. No organisation and no professional reads them: they belong to no scope she shares |
+| **Domain event** | None |
+| **Rules** | Needs neither Pro nor the consent: what she has stays hers. Story `HU-SP-127` |
+| **Fails closed** | For anyone but the person herself the function answers an empty page |
+
+#### `OP-ITL-006` — Delete one of my weekly summaries
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `DELETE /space/v1/intelligence/weekly-summaries/{weekStartsOn}`, without a body |
+| **Actor** | `A2` |
+| **Required filters** | Own person |
+| **Transaction** | `intelligence.delete_weekly_summary` |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; the request hash covers the method and the path |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | None |
+| **Domain event** | None |
+| **Rules** | Only the summary goes: no session and no meal is touched, and the run that wrote it stays. Never limited by a plan or by the consent. Story `HU-SP-127` |
+| **Fails closed** | No summary for that week, or another person's, `404` |
 
 ## 8. Catálogo de eventos de dominio
 
