@@ -1,13 +1,15 @@
 # Allfit Studio AuthKit Operations
 
 **Applies to:** `HU-STUDIO-001 — Sign in`, `HU-STUDIO-002 — Sign out`, `HU-STUDIO-003 — Password recovery`, `HU-STUDIO-085 — Consult team invitation`, `HU-STUDIO-086 — Decide team invitation`
-**Authentication surface:** WorkOS AuthKit Hosted UI
+**Authentication surface:** Studio's own screens through the API (ADR-055); WorkOS AuthKit Hosted UI only for step-up
 **Application:** Allfit Studio
 
-Studio delegates sign-up, email verification, email-and-password sign-in, and
-password recovery to the WorkOS hosted UI. Studio owns the opaque application
-session, personal activation, membership routing, and all authorization after
-the provider redirects back.
+Studio signs people in and up on its own screens (ADR-055). The API calls
+WorkOS with the Studio Application for sign-up, email verification,
+email-and-password sign-in and password recovery; WorkOS proves who signs in and
+sends the verification code and the recovery link. Google opens directly, and
+only step-up still uses the hosted UI. Studio owns the opaque application
+session, personal activation, membership routing, and all authorization.
 
 ## Application configuration
 
@@ -17,6 +19,7 @@ reuse the Space or Backoffice application credentials.
 | Setting               | Required value                              |
 | --------------------- | ------------------------------------------- |
 | Authentication method | Email and password enabled                  |
+| Social sign-in        | Google OAuth enabled                        |
 | Fallback locale       | Spanish                                     |
 | Redirect URI          | `{API_PUBLIC_URL}/studio/v1/auth/callback`  |
 | Sign-out redirect     | The trusted `STUDIO_WEB_URL`                |
@@ -61,6 +64,40 @@ switching, and personal activation. Logging out to switch accounts must not
 clear it; completing a decision or observing a terminal invitation must clear
 it. The token is never forwarded to WorkOS.
 
+## Sign-in screen
+
+A browser without a Studio session enters through `/{lang}/sign-in`. Studio
+draws every screen of the way in; the routes below are the only ones it calls.
+Each is anonymous, answers `Cache-Control: no-store`, and refuses any `Origin`
+other than Studio's exact one with `403` before the provider is called.
+
+- **Sign in.** `POST /studio/v1/auth/sessions` takes email and password and
+  answers `204` with the opaque `allfit_studio_session` cookie. A wrong
+  password, an unknown address and an address not yet verified all answer the
+  same `401`.
+- **Create an account.** `POST /studio/v1/auth/registrations` creates the
+  credential for the person typing her own address and password, and WorkOS
+  emails a six-digit code. It answers `202` whether or not the address already
+  had an account; an unverified address gets its code again. Only a weak
+  password is reported precisely: at least 8 characters with a lower-case
+  letter, an upper-case letter and a digit, as in Space.
+- **Enter the code.** `POST /studio/v1/auth/registrations/verification` marks
+  the address verified, signs in and answers `204` with the cookie. A wrong
+  code, password or address answers one `401`. Attempts are limited.
+- **Recover the password.** `POST /studio/v1/auth/password-resets` answers
+  `202` whether or not the address exists; see below.
+- **Google.** **Continuar con Google** opens
+  `GET /studio/v1/auth/start?method=google`, which sends WorkOS
+  `provider=GoogleOAuth` and skips the hosted screen. The button carries
+  Google's official G from `@allfitone/react/third-party` and follows Google's
+  branding guidelines.
+- **Step-up.** `GET /studio/v1/auth/start?reauthenticate=true` keeps the hosted
+  screen, because only there does WorkOS honour `max_age=0`.
+
+No route creates a person, an access account, an organization or a membership.
+Studio never creates a credential for an invitee or for anyone other than the
+person submitting the form.
+
 ## Safe logout recovery
 
 Studio records a locally ended session with an optional closed reason of
@@ -84,10 +121,11 @@ browser Back must preserve a tab-scoped pending invitation token.
 
 ## Password recovery and webhook
 
-WorkOS sends the recovery email and renders the request and password-change
-screens. Allfit does not expose password-reset request or confirmation endpoints.
-The hosted response must remain indistinguishable whether or not the address is
-registered.
+Studio asks for recovery on its own screen through
+`POST /studio/v1/auth/password-resets`, as Backoffice does. WorkOS sends the
+recovery email and renders the page where the new password is set. The API
+discards the reset URL and token, and the `202` is the same whether or not the
+address is registered.
 
 Create one environment-level WorkOS endpoint at
 `{API_PUBLIC_URL}/webhooks/workos`, copy its signing secret to
@@ -111,15 +149,17 @@ event ID. The receipt stores no raw payload, email or subject.
 Run this checklist against the WorkOS sandbox before promoting either AuthKit
 configuration or Studio authentication changes:
 
-1. Register a new address with a password, complete email verification, and
-   confirm the callback returns to Studio.
+1. On `/es/sign-up`, register a new address with a password, enter the
+   six-digit code, and confirm Studio opens personal activation without asking
+   for the password again.
 2. Complete adult eligibility, identity, and both versioned legal acceptances;
    confirm no professional operation is available before completion.
 3. Sign in with an existing address and password.
-4. Submit an unknown address and submit a known address with a wrong password.
-   The visible response must be indistinguishable. Treat any difference as a
-   release blocker and do not replace the hosted UI without a new architecture
-   decision.
+4. Sign in with an unknown address, with a known address and a wrong password,
+   and with an address not yet verified. Register an address that already has an
+   account. Request recovery for an unknown address. Each response must be
+   indistinguishable from its counterpart; treat any difference as a release
+   blocker.
 5. Confirm a Space session does not authenticate `/studio/v1/session`.
 6. Confirm logout revokes the local Studio session, clears its cookie, reaches
    hosted logout, and returns to the configured Studio URL.
@@ -148,8 +188,8 @@ configuration or Studio authentication changes:
 16. Add one active membership externally and use **Check again**; Studio must
     enter that workspace. Repeat with multiple memberships and confirm the
     organization selector appears.
-17. Open two independent Studio sessions, request password recovery through
-    AuthKit, and complete the change. The next request from both prior sessions
+17. Open two independent Studio sessions, request password recovery from
+    Studio's recovery screen, and complete the change on the WorkOS page. The next request from both prior sessions
     must return `401`.
 18. Sign in again after the password change and confirm that this newer session
     remains valid. Replay the same webhook delivery and confirm no additional
@@ -163,6 +203,9 @@ configuration or Studio authentication changes:
 21. Repeat with an account that has no active person. Complete personal
     activation, confirm activation did not accept the invitation, then accept
     it explicitly and verify the token is cleared.
+22. On `/es/sign-in`, choose **Continuar con Google** and confirm Google opens
+    directly and the callback returns to Studio. Post each of the four routes
+    from another origin and confirm `403` with no provider call.
 
 Do not record test addresses, names, tokens, session identifiers, or provider
 responses in screenshots, logs, or release evidence.

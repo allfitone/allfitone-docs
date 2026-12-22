@@ -283,6 +283,8 @@ Regla que gobierna todo el dominio: **un usuario WorkOS no es una persona**. Nin
 | `OP-IDN-060` | Open one body photo a client shows this gym | Consulta | `A3`, `A7` |
 | `OP-IDN-061` | Show one of my body photos to one gym | Comando idempotente | `A2` |
 | `OP-IDN-062` | Stop showing a body photo to a gym | Comando idempotente | `A2` |
+| `OP-IDN-068` | Read what I chose for how Studio looks | Consulta | `A2` |
+| `OP-IDN-069` | Keep what I chose for how Studio looks | Comando idempotente | `A2` |
 
 > **`OP-IDN-045` a `OP-IDN-048` estuvieron asignados dos veces, y ya no.** Space los usa
 > para el sexo biológico, las zonas de énfasis, saltarse un paso y cerrar sesión. Las
@@ -306,6 +308,11 @@ Regla que gobierna todo el dominio: **un usuario WorkOS no es una persona**. Nin
 > no receipt, so no receipt is ambiguous today, but the body photo operations
 > (`OP-IDN-056` to `OP-IDN-058` in the contract) have no card here yet. `OP-IDN-059` to
 > `OP-IDN-062` were checked free in both the OpenAPI and this matrix.
+>
+> **`OP-IDN-063` to `OP-IDN-067` are taken in the OpenAPI and have no card here yet.** They
+> name five Space operations: `correctSpaceName`, `correctSpaceBiologicalSex`,
+> `declareSpaceAvailableEquipment`, `changeSpacePassword` and `correctSpaceHealthContext`.
+> `OP-IDN-068` and `OP-IDN-069` were checked free in both before they were taken.
 
 ---
 
@@ -784,6 +791,71 @@ Regla que gobierna todo el dominio: **un usuario WorkOS no es una persona**. Nin
 | **Evento de dominio** | Ninguno |
 | **Reglas** | Cookie host-only, `Path=/studio/v1`, sin `Max-Age`; su borrado usa el mismo path |
 | **Falla cerrada** | Origen distinto: `403 forbidden` sin tocar la sesión |
+
+#### `OP-IDN-076` — Sign in to Studio with a password
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando |
+| **Superficie** | `POST /studio/v1/auth/sessions` |
+| **Actor** | `A0` that becomes `A1` or `A2` once WorkOS verifies |
+| **Filtros obligatorios** | Exact Studio `Origin`, checked before the provider is called; any other answers `403`. `Cache-Control: no-store`. Email and password, authenticated against the Studio Application |
+| **Transacción** | The same as `OP-IDN-026` after the code exchange: the token is verified for the Studio surface, one `ACCESS_ACCOUNT` is resolved or created and the `ACCESS_SESSION` is created by `(surface, sid)`. The WorkOS call happens outside PostgreSQL |
+| **Idempotencia** | Does not apply: every sign-in opens its own session |
+| **Paginación y orden** | Does not apply |
+| **Offline / concurrencia** | Fails closed. Several Studio sessions of the same account are valid |
+| **Información sensible** | Credentials and tokens. None is logged or returned; the answer is `204` with the opaque cookie |
+| **Evento de dominio** | Ninguno |
+| **Reglas** | **A failed attempt does not say whether the email or the password failed** (`HU-STUDIO-001`, criterion 2). An unverified address answers the same `401` as an unknown one. Attempts are limited. Never creates `PERSON` (ADR-055) |
+| **Falla cerrada** | Without valid credentials no session is created; a provider outage answers `503` |
+
+#### `OP-IDN-077` — Create a Studio account and send the verification code
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando |
+| **Superficie** | `POST /studio/v1/auth/registrations` |
+| **Actor** | `A0` |
+| **Filtros obligatorios** | Exact Studio `Origin`, checked before the provider is called; any other answers `403`. `Cache-Control: no-store`. A well-formed address and a password of at least 8 characters with a lower-case letter, an upper-case letter and a digit, the rule `OP-IDN-038` uses |
+| **Transacción** | None in PostgreSQL. Creates the credential at the provider for the person submitting the form and asks for the code. Creates no `PERSON`, profile or `ACCESS_ACCOUNT` |
+| **Idempotencia** | No `Idempotency-Key`: nothing is stored on our side. A retry for an unverified address sends the code again |
+| **Paginación y orden** | Does not apply |
+| **Offline / concurrencia** | Fails closed |
+| **Información sensible** | Email and password. The password is never logged or returned |
+| **Evento de dominio** | Ninguno |
+| **Reglas** | **The answer cannot reveal whether the address already has an account**: `202` either way, never `201` or `409`. Only a weak password is reported precisely. Studio creates the credential only for the person who asks for it, never for an invitee (ADR-055, decision 3) |
+| **Falla cerrada** | Provider unavailable: `503`, nothing created |
+
+#### `OP-IDN-078` — Verify the code and open the first Studio session
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando |
+| **Superficie** | `POST /studio/v1/auth/registrations/verification` |
+| **Actor** | `A0` → `A1` |
+| **Filtros obligatorios** | Exact Studio `Origin`, checked before the provider is called; any other answers `403`. `Cache-Control: no-store`. Email, password and a current six-digit code for that address |
+| **Transacción** | Marks the address verified at the provider and signs in, then opens the session as `OP-IDN-076` does. Still creates no `PERSON`: personal activation follows |
+| **Idempotencia** | The code is consumed when redeemed; reusing it fails as invalid |
+| **Paginación y orden** | Does not apply |
+| **Offline / concurrencia** | Fails closed |
+| **Información sensible** | Code, credentials and tokens. None is logged; the answer is `204` with the opaque cookie |
+| **Evento de dominio** | Ninguno |
+| **Reglas** | One `401` for a wrong code, a wrong password and an unknown address. **Attempt limit required**: six digits fall to brute force in minutes |
+| **Falla cerrada** | Any doubt leaves the address unverified and opens no session |
+
+#### `OP-IDN-079` — Request password recovery from Studio
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando |
+| **Superficie** | `POST /studio/v1/auth/password-resets` |
+| **Actor** | `A0` |
+| **Filtros obligatorios** | Exact Studio `Origin`, checked before the provider is called; any other answers `403`. `Cache-Control: no-store` |
+| **Transacción** | None local. WorkOS sends the email and hosts the page where the new password is set. The signed `password_reset.succeeded` webhook later revokes every earlier Studio session in one transaction |
+| **Idempotencia** | Always `202`; the webhook receipt deduplicates by event |
+| **Información sensible** | The API discards the reset URL and token and reveals neither whether the account exists nor the provider's health |
+| **Reglas** | The same answer whether or not the address is registered (`HU-STUDIO-003`, criterion 2) |
+| **Falla cerrada** | Without a valid webhook no local revocation is applied |
 
 #### `OP-IDN-029` — Declarar una credencial profesional
 
@@ -1303,6 +1375,42 @@ Regla que gobierna todo el dominio: **un usuario WorkOS no es una persona**. Nin
 | **Falla cerrada** | No share: `404` |
 | **Implemented (STUDIO-45)** | Migration `20261109110000_a_coach_reads_what_a_client_shares_about_herself.sql`. `GET /space/v1/body-photos` gains `shared_with: [{relationship_id, organization_name, shared_at}]`, live shares only. Tests: `T-IDN-PHOTO-SHARE-01` |
 
+#### `OP-IDN-068` — Read what I chose for how Studio looks
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Consulta |
+| **Superficie** | `GET /studio/v1/me/preferences` |
+| **Actor** | `A2`, in Studio. Any member, whatever her role |
+| **Filtros obligatorios** | The person the session resolves to, and only her (`42501` → `403`). The product is the function's: `studio`, never a parameter |
+| **Transacción** | `identity.read_studio_preferences(person)`, one read |
+| **Idempotencia** | No aplica |
+| **Paginación y orden** | No aplica |
+| **Offline / concurrencia** | The screen keeps the last answer in the browser, so the first frame is right before this is asked |
+| **Información sensible** | None: a theme says nothing about her health or her training, and nobody but her reads it. No `ACCESS_EVENT` |
+| **Evento de dominio** | None |
+| **Reglas** | `HU-STUDIO-092`. Answers `StudioPreferences { theme }`; `theme` is `null` until she chooses. The server invents no default: Studio shows its own, so changing that default later rewrites nobody's choice |
+| **Falla cerrada** | No session: `401`. Registration incomplete or account closed: `403`, as `OP-IDN-017` |
+| **Implemented (allfitone, `feat/studio-theme-preference`)** | Migration `20261212090000_a_person_keeps_her_theme_for_studio.sql`. Tests: `T-IDN-STUDIO-PREFERENCES-01` (`T-IDN-PHY-24..27`, `T-IDN-RLS-25..33`, `T-IDN-INT-41..46`, `T-IDN-IDEM-19..20`), `identity/infrastructure/studio-preferences.test.ts` (`T-IDN-UNIT-01..03`), `identity/handlers/studio-preferences.test.ts` (`T-IDN-API-01..14`) |
+
+#### `OP-IDN-069` — Keep what I chose for how Studio looks
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando idempotente |
+| **Superficie** | `PUT /studio/v1/me/preferences` with body `StudioPreferencesPut { theme }`, `theme` one of `dark`, `light` |
+| **Actor** | `A2`, in Studio |
+| **Filtros obligatorios** | Same as `OP-IDN-068`. A theme outside the list is refused before anything is written (`22023` → `422`) |
+| **Transacción** | `identity.put_studio_preferences(person, theme, idempotency_key, command_id, request_hash)`. One upsert on `identity.surface_preferences`, keyed by person and product |
+| **Idempotencia** | `Idempotency-Key` and `Command-Id`; the request hash is the theme. A replay answers what she keeps now and says it is a replay; the same key with another theme is `409` |
+| **Paginación y orden** | No aplica |
+| **Offline / concurrencia** | Two commands at once are settled by the primary key: one row, the last theme. Choosing the theme she already has writes nothing |
+| **Información sensible** | None |
+| **Evento de dominio** | None. Nothing outside the database needs to hear of it, so the command enqueues nothing |
+| **Reglas** | `HU-STUDIO-092`. Answers `200` with `StudioPreferences`. The choice is per person and per product: what she keeps for another product does not move |
+| **Falla cerrada** | Another origin than Studio's: `403`. A body outside the contract: `422`. A command without its two identifiers: `400` |
+| **Implemented (allfitone, `feat/studio-theme-preference`)** | Same migration and tests as `OP-IDN-068` |
+
 ### 7.2 Organizaciones
 
 Dueño de `ORGANIZATION`, `ORGANIZATION_TYPE`, `ORGANIZATION_SITE`, `ORGANIZATION_MEMBERSHIP`, `MEMBERSHIP_ROLE`, `ORGANIZATION_ROLE`, `ORGANIZATION_CAPABILITY`, `ROLE_CAPABILITY` y sus eventos.
@@ -1333,6 +1441,10 @@ Regla que gobierna todo el dominio: **una membresía no concede acceso al Fitnes
 | `OP-ORG-020` | Resolver el contexto de entrada de Studio | Consulta | `A1`, `A2` |
 | `OP-ORG-021` | Reenviar la invitación de propiedad | Comando | `A10` |
 | `OP-ORG-022` | Cancelar una organización que nadie reclamó | Comando | `A10` |
+| `OP-ORG-023` | Fijar el cupo de invitados de un gimnasio | Comando | `A10` |
+| `OP-ORG-024` | Suspender un gimnasio | Comando | `A10` |
+| `OP-ORG-025` | Reactivar un gimnasio suspendido | Comando | `A10` |
+| `OP-ORG-026` | Activar una organización creada en Studio | Comando | `A10` |
 
 ---
 
@@ -1344,13 +1456,13 @@ Regla que gobierna todo el dominio: **una membresía no concede acceso al Fitnes
 | **Superficie** | `POST /studio/v1/organizations` |
 | **Actor** | `A2` — cualquier persona activa |
 | **Filtros obligatorios** | Persona activa. El tipo solicitado pertenece al catálogo gobernado de `ORGANIZATION_TYPE` |
-| **Transacción** | `organizations.create_organization(...)` crea `ORGANIZATION`, la membresía inicial, el rol `owner` y los eventos; solo confirma si el constraint diferible verifica exactamente un `owner` activo |
+| **Transacción** | `organizations.create_organization(...)` crea `ORGANIZATION`, la membresía inicial, el rol `owner` y los eventos; solo confirma si el constraint diferible verifica exactamente un `owner` activo. Desde TECH-403 también escribe la fila de `organizations.organization_activations` que la deja esperando a Allfit |
 | **Idempotencia** | `Idempotency-Key`. Un reintento devuelve la organización creada, nunca una segunda |
 | **Paginación y orden** | No aplica |
 | **Offline / concurrencia** | Falla cerrada |
 | **Información sensible** | Datos de la parte responsable. Ningún dato fitness |
 | **Evento de dominio** | `organization.created.v1`, `organization.membership_created.v1` |
-| **Reglas** | El onboarding `solo_professional` crea una organización de tipo `professional_practice`: es una **frontera operativa**, no necesariamente una persona jurídica. No existe una bandera permanente de "independiente": la misma organización incorpora equipo después sin cambiar de identidad. Toda organización activa conserva exactamente un `owner` activo |
+| **Reglas** | El onboarding `solo_professional` crea una organización de tipo `professional_practice`: es una **frontera operativa**, no necesariamente una persona jurídica. No existe una bandera permanente de "independiente": la misma organización incorpora equipo después sin cambiar de identidad. Toda organización activa conserva exactamente un `owner` activo. **Nace esperando a Allfit** (TECH-403): arma catálogo, programas, sedes y equipo, pero no invita clientes —y por eso no da Pro ni pide datos— hasta `OP-ORG-026` |
 | **Falla cerrada** | Sin persona activa o con tipo fuera del catálogo, rechazo |
 
 #### `OP-ORG-002` — Actualizar datos de la organización
@@ -1818,6 +1930,24 @@ Added with `HU-BO-016` criteria 6 and 7, in the same migration as `OP-ORG-024`.
 | **Evento de dominio** | `organization.reactivated.v1` |
 | **Reglas** | Subtractive: it closes only the blocks of this suspension, found by its event and never by person or organization, and restores no copy of anything. A subscription suspended for non-payment during the period keeps denying, because its block is a different row. Nothing revoked, ended, cancelled, started or expired during the suspension comes back, and the days missed stay missed |
 
+#### `OP-ORG-026` — Activar una organización creada en Studio
+
+Added with TECH-403. Built in migrations `20261219170000_a_studio_organization_waits_for_allfit.sql` and `20261219170100_the_backoffice_sees_who_waits.sql`.
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando |
+| **Superficie** | `POST /backoffice/v1/organizations/{organizationId}/activation` (`activateBackofficeOrganization`), no body, `200 OrganizationActivation` |
+| **Actor** | `A10` with the base role, `manage_organization_lifecycle`, AAL2 and the duty in force |
+| **Filtros obligatorios** | The organization exists; anything else converges |
+| **Transacción** | `organizations.activate_organization(...)` sets `activated_at`, the person and the duty on the organization's waiting row in `organizations.organization_activations`, which is never rewritten or deleted afterwards |
+| **Idempotencia** | `Idempotency-Key` and `Command-Id`. Activating one that is not waiting, because it was activated already or never waited, changes nothing and answers the same |
+| **Paginación y orden** | Not applicable |
+| **Offline / concurrencia** | `no-store`. The organization row is locked first, then the waiting row |
+| **Información sensible** | Ninguna |
+| **Evento de dominio** | None: the event contracts are closed, nothing consumes one, and the row keeps who and when |
+| **Reglas** | Only an organization created from Studio (`OP-ORG-001`) waits; the ones Allfit creates in Backoffice (`OP-ORG-018`) and every organization older than TECH-403 never did. While it waits, guards on `identity.invitation_intents` (kind `service_relationship`) and `relationships.service_relationships` refuse with `AF423`, so it gains no client: no Pro and no data, which only a client relationship brings. It still builds its catalogue, programs, sites and team. Backoffice sees the waiting ones in the attention panel (`awaiting_activation`), the directory (`status=awaiting_activation`) and the organization file (`activation`) |
+
 #### `OP-REL-001` — Invitar a una persona como cliente
 
 | Campo | Valor |
@@ -1825,7 +1955,7 @@ Added with `HU-BO-016` criteria 6 and 7, in the same migration as `OP-ORG-024`.
 | **Tipo** | Comando |
 | **Superficie** | `POST /studio/v1/organizations/{orgId}/invitations` con intención `service_relationship` y, opcionalmente, `program_assignment` |
 | **Actor** | `A3`–`A6` con capacidad de invitar |
-| **Filtros obligatorios** | Membresía vigente. Destino email o celular, nunca `person_id`. Cada opción usa una definición de los siete scopes V1 publicada, nivel permitido y propósito declarado. Si incluye intención de programa, la versión referenciada debe estar publicada y pertenecer a `{orgId}` y debe ofrecer `relationship_training` con nivel compatible |
+| **Filtros obligatorios** | Membresía vigente. Destino email o celular, nunca `person_id`. Cada opción usa una definición de los siete scopes V1 publicada, nivel permitido y propósito declarado. Si incluye intención de programa, la versión referenciada debe estar publicada y pertenecer a `{orgId}` y debe ofrecer `relationship_training` con nivel compatible. La organización no espera activación (`OP-ORG-026`): si espera, `409 organization-not-operating` (`AF423`) y no se crea nada |
 | **Transacción** | Crear `INVITATION`, sus `INVITATION_INTENT`, las `INVITATION_SCOPE_OPTION` de la relación y los snapshots exactos que se presentarán; encolar el envío |
 | **Idempotencia** | `Idempotency-Key`. Reinvitar al mismo contacto con las mismas intenciones reutiliza la invitación vigente |
 | **Paginación y orden** | No aplica |
@@ -2143,15 +2273,16 @@ Added with `HU-BO-016` criteria 6 and 7, in the same migration as `OP-ORG-024`.
 | **Surface** | `GET /studio/v1/organizations/{orgId}/today` (`getStudioToday`) |
 | **Actor** | `A3`–`A6`; each notice by its own capability |
 | **Mandatory filters** | A live membership in an active `{orgId}` holding at least one of `invite_clients`, `assign_professionals`, `terminate_relationships`, `invite`, `manage_memberships`, `view_directory` or `observe_training`. Row policies still apply underneath |
-| **Transaction** | One read. The `training` notice writes one `ACCESS_EVENT` per client it evaluates |
+| **Transaction** | One read. The `training` notice writes one `ACCESS_EVENT` per client it evaluates; `training_adherence` is worked out in that same look and writes none of its own |
 | **Idempotency** | N/A |
 | **Pagination and order** | None. Each notice counts everything it covers and lists at most five |
 | **Offline / concurrency** | `private, no-store` |
-| **Sensitive information** | Names, masked contacts, the state of links and requests. For `training`, whether a client left sessions of her last closed week unlogged and what she finished in the last 48 hours |
+| **Sensitive information** | Names, masked contacts, the state of links and requests. For `training`, whether a client left sessions of her last closed week unlogged and what she finished in the last 48 hours. `training_adherence` carries sums over the clients evaluated and eight weeks, never a name or a figure of one person; with a single client the sum is hers, which the coach may already read in her card |
 | **Domain event** | None |
-| **Rules** | `HU-STUDIO-081`. A notice the caller cannot act on is absent, not empty. Each carries a link to the operation that resolves it. `empty` is true when no notice other than `team` has a count. A refused or revoked category never appears as something to ask for again (criterion 7). Failed charges join when `E-STUDIO-13` exists |
+| **Rules** | `HU-STUDIO-081`. A notice the caller cannot act on is absent, not empty. Each carries a link to the operation that resolves it. `empty` is true when no notice other than `team` has a count. A refused or revoked category never appears as something to ask for again (criterion 7). Failed charges join when `E-STUDIO-13` exists. `indicators` are states (criterion 8): one the caller's roles do not open is absent, and none of them changes `empty` |
 | **Fail closed** | No capability at all is `403`; the training part never runs without a request id to record under |
 | **Implemented (STUDIO-74)** | `relationships.read_studio_today(person, organization)`, migration `20261118120000_a_studio_member_sees_what_needs_attention_today.sql` (pull request allfitone#204, merged and deployed on 9 November 2026); `cookieAuth`, exact Studio `Origin`, `200 StudioToday {organization_id, generated_at, empty, notices}`. **Notices:** `client_invitations` (`invite_clients`; client invitations awaiting an answer or lapsed in the last seven days, newest first, contact masked, only the caller's own without `view_directory`; `count`, `awaiting`, `lapsed`); `unassigned_relationships` (`assign_professionals`; live, no holder in effect, a cover does not count; oldest first); `termination_requests` (`terminate_relationships`; pending, oldest first); `team_invitations` (`invite`; as for clients, with `proposed_role_code`); `team` (`manage_memberships`; members with a role in force, `by_role`); `new_relationships` (`view_directory`; live, begun in the last seven days, newest first); `training` (`observe_training`). **Links** (`TODAY_LINKS` in `client-card.ts`): `listStudioOrganizationClients` with `status=invited` or `status=active`, `assignRelationshipHolder`, `terminateRelationship`, `listStudioTeamInvitations`, `listStudioOrganizationMemberships` and, for training, `getStudioClientCard`. **Training:** `relationships.today_training(organization, now)` visits each active relationship where `access_control.can_access(relationship, 'relationship_training', 'read')` holds, so only clients the caller attends who share that category. For each it writes one `privacy.access_events` row (`live`, `allowed`, resource `relationships.studio_today`, purpose `studio_attention_today`, her grant and its version), opens `session_screening` for that relationship, counts the planned sessions of her last closed week (Monday to Sunday in each session's timezone, ADR-032) in assignments with an open management period of the relationship, cancelled and paused ones excluded, logged only with a completed, non-annulled execution, and counts what she completed inside the relationship in the last 48 hours, never an autonomous session; then closes the scope. She is listed when something is unlogged or recent, the most unlogged first, with `closed_week {week_starts_on, planned, not_logged}` (null when nothing was due) and `recent_results {count, last_ended_at}`. A client listed or not is recorded alike; a client without an active grant is neither. **Errors:** no live membership, or none of the seven capabilities, `42501` → `403`; with `observe_training` and no `app.request_id`, `22023` (the API always sends one). Tests: `T-REL-TODAY-01` (24), `T-REL-TODAY-02` (17), `T-REL-TODAY-API-01..03`, `relationships/infrastructure/card-and-today.test.ts` |
+| **Indicators (allfitone#286)** | Migration `20261211090000_today_also_says_how_the_gym_is_doing.sql` replaces `relationships.read_studio_today(person, organization)` without changing its signature; `StudioToday` gains the optional `indicators`, which a database that predates the migration omits. **`training_adherence`** (`observe_training`): `relationships.today_training(organization, now)` now returns one row per client evaluated, listed in the notice or not, with `closed_through` (the last week closed where her programs run) and `weeks` (planned and logged for each closed week of the last ten); the notice lists the rows with something unlogged or recent, exactly as before. `relationships.today_adherence(evaluated, now)` sums those weeks over the clients and answers `{clients, weeks[8] {week_starts_on, planned, logged}}`, oldest first, ending at the latest week closed for every client evaluated, or at the last one closed in UTC when there is nobody to say. A week with nothing due says 0 and 0. Logged is what the screening scope shows as a completed, non-annulled execution, so a session she hid from the relationship is not logged. No access event beyond the one per client the notice writes. **`relationship_changes`** (`view_directory`, and the viewer's timezone in `app.viewer_timezone`, which the API sets from `?timezone=`): `relationships.today_relationship_changes(organization, timezone, now)` counts the relationships whose `started_at` or `ended_at` falls in each of the last six months of that timezone, `{months[6] {month, started, ended}}`, this month last; absent without a timezone. **`professional_load`** (`assign_professionals`): `{count, unassigned, items}`, one item per active member with the coach role in force, `{membership_id, display_name, clients}`, where `clients` counts the live relationships he holds today (a cover holds nobody), most first, at most twelve listed; `unassigned` is the count of the `unassigned_relationships` notice. **Errors:** a timezone the API's pattern refuses is `422` before anything is read; one PostgreSQL does not know is `22023` → `422`. Tests: `T-REL-TODAY-03` (27), `T-REL-TODAY-API-04..06`, `relationships/infrastructure/card-and-today.test.ts` |
 
 ### 7.4 Privacidad
 
@@ -2264,6 +2395,8 @@ Reglas que gobiernan todo el dominio:
 | **Evento de dominio** | `privacy.erasure_requested.v1`, `privacy.disposition_case_opened.v1` |
 | **Reglas** | Cada categoría se resuelve por su política: `delete`, `anonymize` o `retain_restricted`. Ninguna se resuelve con un `deleted_at` universal. Seudonimización, cifrado o sustitución por UUID **no** cuentan como anonimización irreversible. Un ítem bajo hold vigente queda suspendido con motivo y vigencia, nunca por una excepción global implícita. Plazo objetivo de resolución: 30 días corridos; las consultas y reclamos de habeas data se atienden en los plazos de la Ley 1581 de Colombia |
 | **Falla cerrada** | Si una categoría no tiene política versionada aplicable, el caso no se cierra y se escala |
+| **Implemented (whole account, TECH-398)** | `identity.erase_my_account(person, key, command, hash)`, migration `20261219180000_a_person_erases_her_account.sql`. Immediate, in one transaction. Policies v1 (`CO`, trigger `owner_request`), decided by Kevin on 2026-12-18: `health`, `body`, `nutrition` and `training` → `delete`; `identity_pii` → `anonymize`; `operational` and `audit` → `retain_restricted` for 10 years. The person row stays as a shell with no name, contact, username or sex and no access account; what is retained (payments, relationships, memberships, consent evidence, the access log) points at it and is not rewritten. One case (`origin = 'request'`) with one `account_category` item per classification; a category under a live hold is `suspended`, its data intact, and the case stays open. Gym relationships end through `OP-REL` `end_my_relationship` and memberships through `resign_membership`. Photos go through the existing purge queues. **Refused** with `AF412`: an active owner of an organization (`detail = organization_owner`) and a person with a platform role (`platform_staff`). Guards and row security on deleted data yield to a DELETE, never an UPDATE, only in the transaction that wrote `privacy.account_erasures`, which only this command writes. The provider user is deleted through the outbox (`identity.account_erased.v1`), by the worker since allfitone#389; Space asks through `POST /space/v1/erasure-requests` since allfitone#390. **Not built yet:** category scope, and the sweep that deletes what is retained when its ten years end. Tests: `T-PRV-ERASE-01`, `T-PRV-ERASE-02`, `T-PRV-ERASE-03` |
+| **As built since TECH-410** | Migration `20261221120000_an_erased_account_does_not_come_back.sql`. Until the worker deletes the provider user, that user can still sign in, and `identity.resolve_or_create_access_account` used to open a new, empty account for it: an erased account came back in production on 2026-12-19, while the worker was down, and a second phone with a token still valid does it without an outage. `identity.close_access` now writes the provider user to `identity.erased_provider_subjects` (provider and subject, never the person, kept for good: decided on 2026-12-21), and the resolution refuses it with `AF432`, checked after its insert so that an erasure committing meanwhile is seen. The API answers `403 account-closed` on every Space route that resolves the actor, on the onboarding routes, and on the Studio sign-in. The migration filled the list from the erasures' outbox events and deleted the empty accounts they had left, with their sessions, factors, receipts and onboarding attempts. Tests: `T-PRV-ERASE-01`, `T-IDN-UNIT-10..13`, `T-PLN-API-191` |
 
 #### `OP-PRV-009` — Aplicar un hold legal
 
@@ -2869,7 +3002,7 @@ Reglas que gobiernan todo el dominio:
 | `OP-PLN-011` | Autoasignarse un programa | Comando | `A2` |
 | `OP-PLN-012` | Reprogramar una sesión planificada | Comando | `A3`, `A7` |
 | `OP-PLN-013` | Crear una revisión de prescripción | Comando | `A3`, `A7` |
-| `OP-PLN-014` | Cancelar una asignación administrada | Comando | `A3`, `A4`, `A5` |
+| `OP-PLN-014` | Cancelar una asignación administrada | Comando | `A3`, `A7` |
 | `OP-PLN-015` | Decidir la continuidad de una asignación desacoplada | Comando | `A2` |
 | `OP-PLN-016` | Consultar mi agenda | Consulta | `A2` |
 | `OP-PLN-017` | Consultar una asignación propia | Consulta | `A2` |
@@ -2886,6 +3019,7 @@ Reglas que gobiernan todo el dominio:
 | `OP-PLN-030` | Consultar mi programa sin publicar | Consulta | `A2` |
 | `OP-PLN-034` | Eliminar mi programa | Comando | `A2` |
 | `OP-PLN-035` | Duplicar mi programa | Comando | `A2` |
+| `OP-PLN-037` | Consultar la prescripción de una asignación | Consulta | `A3`, `A7` |
 
 ---
 
@@ -3080,6 +3214,7 @@ Reglas que gobiernan todo el dominio:
 | **Evento de dominio** | `planning.assignment_created.v1` |
 | **Reglas** | La copia es una plantilla nueva con identidad propia, así que las métricas por rutina de la persona cuentan su copia; la procedencia es lo único que permite agregar cuánta gente entrena algo derivado de un programa de Allfit. Una asignación personal no tiene gestor y nadie la administra. Ninguna organización la ve, salvo que un grant la incluya explícitamente. **Tomar un programa global es quedárselo**: la persona pasa a ser dueña de una copia, así que lo que Allfit publique después no la alcanza y lo que ella cambie no alcanza a nadie. La inmutabilidad de una versión publicada ya protegía del cambio; lo que la copia añade es la propiedad, que es lo que hace posible editarlo. Partir el acto en dos operaciones dejaría a alguien dueño de una copia sin asignación si fallara la segunda mitad. **El calendario se materializa por semanas de calendario**: la semana N del programa cae en la semana N contada desde la que contiene el día de la asignación. Si la versión **no tiene fecha de fin**, esta transacción materializa sólo la semana en la que se asigna: lo demás lo siembra la lectura de la agenda, semana a semana, y no un job periódico (`ADR-032`) |
 | **Falla cerrada** | — |
+| **Implemented (in force, TECH-382)** | `planning.self_assign_program` refuses a programme the person is already on with `23505`, answered `409 conflict`, instead of forking a second copy with a second calendar of the same sessions (migration `20261219100000_a_programme_in_progress_is_not_taken_twice.sql`). "Already on" is `planning.is_program_in_force`: a `personal` assignment of the person whose version has the same `content_hash` as the requested version, or the same title and the same routine on every week and day, each copied routine recognised through its `derived_from_version_id` (migration `20261219140000_a_new_description_keeps_the_programme_in_progress.sql`, TECH-407). The hash includes the description, so without the second rule a new description published by the curation made a programme in progress look new. The fork keeps no reference to its source programme, so comparing version ids never matched. A copy whose title or sessions differ is a different programme; a removed one is `ended` and can be taken again. Tests: `T-PLN-FORK-01` (`FORK-17..25`, `FORK-RLS-03`), `T-PLN-API-189` |
 
 #### `OP-PLN-012` — Reprogramar una sesión planificada
 
@@ -3115,7 +3250,7 @@ Reglas que gobiernan todo el dominio:
 | **Evento de dominio** | `planning.prescription_revised.v1` |
 | **Reglas** | La adaptación personal **no edita** la plantilla ni el programa publicados: vive en la asignación. Los overrides son tipados, no un JSON opaco. Se conservan cuando la asignación se desacopla |
 | **Falla cerrada** | Sin periodo de gestión vigente, rechazo |
-| **Implemented** | `planning.revise_prescription` (migration `20261105090000_a_coach_manages_what_the_gym_assigned.sql`, STUDIO-42). Body `{planned_step_id, kind, value, unit_code?}`, `201` with the revision. Actors, grant and `409` as in `OP-PLN-012`; the assignment is resolved through the contract scope `assignment_administration`. `kind` is one of the 14 `override_kind` values of DD §9.15 and must fit the step's target family: sets, reps and load for strength; RPE for strength and interval; distance, duration and pace for endurance; rounds, work and rest for interval; hold, repetitions and side for mobility; a note for any step. `value` is a JSON number or string as the kind requires, within the range its target table accepts; load, distance and pace require a catalogue `unit_code`, every other kind refuses one. Each problem names its field: `422` on `/planned_step_id`, `/kind`, `/value` or `/unit_code`. A step outside the assigned version is refused by the command and again by the constraint trigger `trg_prescription_revisions_after_insert_override` (`IX-13`). Revisions are append-only and the latest per step and kind is in force. **Space applies them** wherever it read the program's target (decision 2026-11-04): `execution.read_execution`, through `planning.effective_target` and `planning.effective_sets`, and the set count of `planning.read_week_plan`. For strength, a set count keeps the published sets and repeats the last one to grow, and reps and load apply to working (`normal`) sets only, so a warm-up stays light. The published template and program are never written (`T-ASG-7`), and adjustments survive detachment (HU-049 C3). Space's screens render sets and reps today; the other adjusted fields reach its projections but are not displayed yet. Event: `planning.prescription_revised.v1`. Tests: `T-PLN-MANAGE-01` (`API-02`, `INT-13..38`, `INT-53/54/56`, `RLS-08..12`, `RLS-16/17/20..23`, `IDEM-03/04`), `managed-assignment-concurrency.test.ts`, `T-PLN-API-178/179` |
+| **Implemented** | `planning.revise_prescription` (migration `20261105090000_a_coach_manages_what_the_gym_assigned.sql`, STUDIO-42). Body `{planned_step_id, kind, value, unit_code?}`, `201` with the revision. `planned_step_id` is one `OP-PLN-037` reads. Actors, grant and `409` as in `OP-PLN-012`; the assignment is resolved through the contract scope `assignment_administration`. `kind` is one of the 14 `override_kind` values of DD §9.15 and must fit the step's target family: sets, reps and load for strength; RPE for strength and interval; distance, duration and pace for endurance; rounds, work and rest for interval; hold, repetitions and side for mobility; a note for any step. `value` is a JSON number or string as the kind requires, within the range its target table accepts; load, distance and pace require a catalogue `unit_code`, every other kind refuses one. Each problem names its field: `422` on `/planned_step_id`, `/kind`, `/value` or `/unit_code`. A step outside the assigned version is refused by the command and again by the constraint trigger `trg_prescription_revisions_after_insert_override` (`IX-13`). Revisions are append-only and the latest per step and kind is in force. **Space applies them** wherever it read the program's target (decision 2026-11-04): `execution.read_execution`, through `planning.effective_target` and `planning.effective_sets`, and the set count of `planning.read_week_plan`. For strength, a set count keeps the published sets and repeats the last one to grow, and reps and load apply to working (`normal`) sets only, so a warm-up stays light. The published template and program are never written (`T-ASG-7`), and adjustments survive detachment (HU-049 C3). Space's screens render sets and reps today; the other adjusted fields reach its projections but are not displayed yet. Event: `planning.prescription_revised.v1`. Tests: `T-PLN-MANAGE-01` (`API-02`, `INT-13..38`, `INT-53/54/56`, `RLS-08..12`, `RLS-16/17/20..23`, `IDEM-03/04`), `managed-assignment-concurrency.test.ts`, `T-PLN-API-178/179` |
 
 #### `OP-PLN-014` — Cancelar una asignación administrada
 
@@ -3123,7 +3258,7 @@ Reglas que gobiernan todo el dominio:
 | --- | --- |
 | **Tipo** | Comando |
 | **Superficie** | `POST /studio/v1/organizations/{orgId}/assignments/{id}/cancellation` |
-| **Actor** | `A3` con asignación efectiva, `A4`, `A5` |
+| **Actor** | `A3`, `A7` con asignación efectiva |
 | **Filtros obligatorios** | **FÓRMULA**, más periodo de gestión vigente |
 | **Transacción** | Cerrar el periodo de gestión, cancelar únicamente las sesiones futuras **no iniciadas** y registrar el evento |
 | **Idempotencia** | `Idempotency-Key`; converge |
@@ -3133,7 +3268,7 @@ Reglas que gobiernan todo el dominio:
 | **Evento de dominio** | `planning.assignment_cancelled.v1` |
 | **Reglas** | Cancelar **no borra** el historial: las ejecuciones ya realizadas y las sesiones pasadas permanecen. No elimina la asignación del historial personal |
 | **Falla cerrada** | — |
-| **Implemented** | `planning.cancel_managed_assignment` (migration `20261105090000_a_coach_manages_what_the_gym_assigned.sql`, STUDIO-43). Empty body, `200` with `{id, status: cancelled, cancelled_at, sessions_cancelled}`. The coach who attends the person, or an administrator or owner through `manage_relationships` without attending her (`A4`, `A5`); staff get `403`, an unassigned coach and another organization `404`. **Everyone needs the grant at `contribute`, administrators included** (decision 2026-11-04); without it, `403 scope-required`. **Deviation: there is no `cancelled` lifecycle.** Cancelling sets `lifecycle = 'ended'` and closes the management period with `end_reason = 'cancelled'`; Studio reads that pair as `status: cancelled`. Sessions from today on, in each session's zone, that nobody started become `cancelled`; past sessions, started ones, executions and adjustments stay, and the row is never deleted (HU-050 C1–C3, `T-ASG-5`). A second cancellation converges on the first with the same document, and a retry with the same key replays. A personal or detached assignment, or an ended relationship, answers `409`. It holds the relationship `for share` and the assignment's advisory lock, which Space also takes to plant an open-ended week, and locks the sessions in a statement of their own before the one that decides, so a session she started meanwhile stays hers. **Gap:** administrators and owners may cancel, but `OP-PLN-018` refuses them, so Studio has no read that hands them an assignment id yet. Tests: `T-PLN-MANAGE-01` (`API-03`, `INT-41..51`, `RLS-27..32`, `IDEM-05..07`), `managed-assignment-concurrency.test.ts`, `T-PLN-API-180` |
+| **Implemented** | `planning.cancel_managed_assignment` (migration `20261105090000_a_coach_manages_what_the_gym_assigned.sql`, STUDIO-43). Empty body, `200` with `{id, status: cancelled, cancelled_at, sessions_cancelled}`. The coach who attends the person, holder or accepted cover. **Since migration `20261208090000_only_who_attends_her_stops_a_program.sql` an administrator or owner who does not coach gets `403`, like staff** (TECH-330, decision 2026-11-17: `manage_relationships` no longer stands in for attending her); one who coaches but does not attend her, an unassigned coach and another organization get `404`. The grant at `contribute` is required; without it, `403 scope-required`. **Deviation: there is no `cancelled` lifecycle.** Cancelling sets `lifecycle = 'ended'` and closes the management period with `end_reason = 'cancelled'`; Studio reads that pair as `status: cancelled`. Sessions from today on, in each session's zone, that nobody started become `cancelled`; past sessions, started ones, executions and adjustments stay, and the row is never deleted (HU-050 C1–C3, `T-ASG-5`). A second cancellation converges on the first with the same document, and a retry with the same key replays. A personal or detached assignment, or an ended relationship, answers `409`. It holds the relationship `for share` and the assignment's advisory lock, which Space also takes to plant an open-ended week, and locks the sessions in a statement of their own before the one that decides, so a session she started meanwhile stays hers. **Gap closed 2026-11-17:** administrators and owners could cancel, but no read handed them an assignment id, because `OP-PLN-018` refuses them. The permission was removed rather than given a read; an organization whose coach left reassigns the relationship first (`OP-REL-003`). Tests: `T-PLN-MANAGE-01` (`API-03`, `INT-41..51`, `RLS-27..32`, `RLS-49/50`, `IDEM-05..07`), `managed-assignment-concurrency.test.ts`, `T-PLN-API-180` |
 
 #### `OP-PLN-015` — Decidir la continuidad de una asignación desacoplada
 
@@ -3219,6 +3354,7 @@ Reglas que gobiernan todo el dominio:
 | **Información sensible** | Contenido de entrenamiento de la organización. El catálogo `global` no lo es: es contenido publicado de Allfit |
 | **Evento de dominio** | Ninguno |
 | **Reglas** | Distingue explícitamente borrador de versiones publicadas. Los programas maestros de una organización **no** son visibles bajo `prior_training_history` de otra. El contenido `global` lo lee cualquier persona autenticada y **no** pertenece a ninguna organización, que es lo que `OP-PLN-011` ya asumía al admitir una versión «propia o global». **`weeks` puede venir nula**, y significa que la versión no tiene fecha de fin: no es un dato que falte, es que no hay un número que dar. Los días por semana se siguen derivando siempre, y el filtro de catálogo mira el número de sesiones y no si `weeks` existe, porque si no un programa sin fin desaparecería de él (`ADR-032`). **La portada de cada programa es la del juego de quien pregunta**: la resuelve `planning.cover_for` con el sexo que la persona declaró, y quien prefirió no decirlo recibe una **mezcla estable** de los dos juegos —determinista por programa, de modo que la misma lista se ve igual cada vez que se abre— y nunca un juego por defecto, que sería decidir por ella lo que ella decidió no decir. Se responde la dirección compuesta y nunca la clave. **Esto no escribe nada**: el sexo declarado ya está dado, la portada se calcula al proyectar, no se guarda por persona y no se registra quién vio cuál |
+| **Implemented (Space catalogue, TECH-407)** | `planning.read_program_catalogue` offers each `global` programme once, as its latest published version (migration `20261219150000_the_catalogue_offers_the_latest_version.sql`). Earlier versions stay published: whoever took one keeps it, and its detail still opens by version id. Test: `T-PLN-FORK-26` |
 | **Falla cerrada** | — |
 
 #### `OP-PLN-022` — Consultar mi día
@@ -3387,6 +3523,25 @@ queda en `OP-PLN-025`.
 | **Reglas** | Una persona puede leer íntegramente la versión que le fue asignada, aunque pertenezca a una organización: es el contenido que va a ejecutar. Eso **no** le da acceso al resto del catálogo de esa organización. Ausente y prohibido responden igual: distinguirlos haría enumerable el catálogo ajeno de identificador en identificador. **`weeks` puede venir nula** cuando la versión no tiene fecha de fin, y quien la dibuja escribe «sin fecha de fin» en lugar de un total que no existe (`ADR-032`). **La portada del detalle es la misma que la de la lista**: la del juego de quien pregunta, resuelta por `planning.cover_for`, y una mezcla estable para quien declinó decir su sexo. La versión sigue siendo inmutable y la portada no forma parte de ella —cuelga del programa—, así que **la respuesta es cacheable por juego y no por versión**: dos personas pueden recibir imágenes distintas del mismo contenido congelado, y una caché indexada solo por identificador de versión le serviría a una la portada de la otra. No se guarda ni se registra nada por haber elegido una. **Cada día del reparto responde también su portada**: la de su rutina, que `planning.pick_routine_cover` resuelve con la región que esa rutina trabaja y con el juego de quien pregunta, de modo que es la misma que enseñará en Hoy cuando el programa se tome. Sale nula donde la curaduría todavía no llegó, que es el estado normal de un catálogo que crece y no un error: quien la dibuja enseña la fila sin imagen. Se responde la dirección compuesta y nunca la clave (`ADR-031`). **La demostración de cada ejercicio no la responde esta operación**, aunque la pantalla la dibuje: ya tiene dueño en el catálogo de movimientos (`OP-CAT-003`) y quien la necesita la cruza por identificador. Colgarla también del paso pondría la misma imagen en dos respuestas, y el paso es una forma compartida con la sesión, que no la pide. **La meta de nutrición del programa** (`nutrition`) viene solo en versiones `global`: `planning.program_nutrition` elige el objetivo —el declarado por la persona si el programa lo sirve; si no, el primero del programa— y `nutrition.reference_targets` lo calcula con el último peso registrado. Sin peso o sin referencia sale nula, y por eso también es por persona y no cacheable por versión |
 | **Falla cerrada** | — |
 | **Implemented (Studio, programs)** | `planning.read_organization_program_version` (migration `20261103150000_organization_content_stays_in_the_organization.sql`) answers the `ProgramVersion` publishing names in `Location`: every day's exact template version, `repeats_forever` and the template versions retired since. Same rules as the template read: content managers of `{orgId}` only, audited before it returns, absent and forbidden alike (`404`), revalidated by ETag. Space keeps `planning.read_program_version`, a different read with another shape |
+| **Implemented (Space, in force)** | `GET /space/v1/programs/{programVersionId}` also answers `in_force` from `planning.is_program_in_force` (see `OP-PLN-011`), so Space offers «Ir a Entrenamiento» instead of taking a programme the person is already on. Only the person learns it: asked for anyone else, it answers `false` (`T-PLN-FORK-RLS-03`) |
+
+#### `OP-PLN-037` — Consultar la prescripción de una asignación
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Consulta |
+| **Superficie** | `GET /studio/v1/organizations/{orgId}/assignments/{id}/prescription` |
+| **Actor** | `A3`, `A7` con asignación efectiva |
+| **Filtros obligatorios** | **FÓRMULA**. Solo una asignación **originada por una relación que el actor atiende** |
+| **Transacción** | Ninguna. Escribe `ACCESS_EVENT` |
+| **Idempotencia** | N/A |
+| **Paginación y orden** | Sin paginación. Rutinas en el orden en que el programa las usa por primera vez; pasos en el orden de la rutina |
+| **Offline / concurrencia** | Nunca cacheable para decidir acceso |
+| **Información sensible** | Contenido de entrenamiento de la persona bajo `relationship_training` |
+| **Evento de dominio** | Ninguno |
+| **Reglas** | Responde la versión **asignada**, nunca una posterior. Cada paso lleva su `planned_step_id`, el que recibe `OP-PLN-013`, y los ajustes vigentes: el último de cada tipo. El paso se lee como se publicó; un ajuste no lo reescribe |
+| **Falla cerrada** | Sin grant vigente, ninguna fila |
+| **Implemented** | `planning.read_assignment_prescription` (migration `20261209090000_a_coach_reads_the_prescription_she_adjusts.sql`, HU-STUDIO-049). `200` with `AssignmentPrescription` `{assignment_id, program_version_id, routines[{template_version_id, title, steps[{planned_step_id, step, adjustments}]}]}`, `private, no-store`. Before it, `OP-PLN-013` could not be sent for a step never adjusted: a published routine is read without the ids of its steps, and `OP-PLN-018` names a step only once it carries an adjustment. Same readers and grant as `OP-PLN-018`, the holder or an accepted cover with `relationship_training` at `read`, so nobody new reads the person's training; anyone else in the organization, administrators and owners included, gets `404`, and somebody outside it `403`. The assignment's relationship is resolved through the contract scope `assignment_administration` and the formula is applied to it afterwards, so a missing grant answers `403 scope-required` naming `relationship_training:read`. An access event with grant and scope version is written under `planning.program_assignments` before anything is returned; without `app.request_id` the read does not happen. It follows the relationship, not the management period: a detached or cancelled assignment is still read, and after termination it answers `404`. `step` comes from `planning.session_version_projection`, the projection a published version is read with. Tests: `T-PLN-MANAGE-01` (`API-04`, `INT-57..64`, `RLS-37..48`, `RLS-51`), `T-PLN-API-186..188` |
 
 ### 7.7 Ejecución
 
@@ -3448,7 +3603,7 @@ Reglas que gobiernan todo el dominio:
 | **Offline / concurrencia** | Admite `draft_local`: el dispositivo puede iniciar sin conexión y sincronizar después con el mismo `Command-Id`. La numeración de intentos se serializa en el servidor |
 | **Información sensible** | Entrenamiento de la persona |
 | **Evento de dominio** | `execution.attempt_started.v1` |
-| **Reglas** | Una persona **no puede ejecutar una asignación ajena**. Los intentos son históricos y no se borran para "limpiar" el historial. **Repetir una sesión hecha es legítimo** y crea otro intento; el primero válido sigue siendo el primario y es el que cuenta para la adherencia de la semana, de modo que repetir no infla el conteo |
+| **Reglas** | Una persona **no puede ejecutar una asignación ajena**. Los intentos son históricos y no se borran para "limpiar" el historial. **Repetir una sesión hecha es legítimo** y crea otro intento; el primero válido sigue siendo el primario y es el que cuenta para la adherencia de la semana, de modo que repetir no infla el conteo. **Un solo intento abierto por sesión planificada**: mientras uno está `in_progress` o `paused`, un inicio con otro `Command-Id` responde ese intento en lugar de abrir otro, y su recibo apunta a él. Un segundo toque desde una pantalla que todavía no sabía del primero abría dos sesiones del mismo día (TECH-384). Completado o abandonado, el siguiente inicio abre un intento nuevo |
 | **Falla cerrada** | Asignación desacoplada y pausada, rechazo |
 
 #### `OP-EXE-002` — Reanudar el intento activo
@@ -5176,6 +5331,7 @@ Regla que gobierna todo el dominio: **la persona escribe su registro; el profesi
 | **Evento de dominio** | Ninguno |
 | **Reglas** | El modelo solo aporta nombre, unidades, gramos, confianza y dónde está cada alimento en la foto; los nutrientes salen del catálogo. Nombres que no son texto llano se descartan. Un ítem con poca confianza, sin alimento del catálogo o que es un plato completo junto a sus partes se marca para revisión. Un solo modelo por versión exacta, sin respaldo automático (`ADR-041`) |
 | **Falla cerrada** | Sin consentimiento, `403 consent-required`; foto inválida, `422`; proveedor caído, respuesta inválida o nada reconocible, `503 upstream-unavailable`, sin resultado parcial inventado |
+| **Implemented (quota, TECH-405)** | At most thirty recognitions per account in any 24 hours. After the photo is sanitised and before it goes to the model, `nutrition.claim_recognition(person)` claims one and answers `0`, or claims nothing and answers the seconds until the oldest leaves the window; the API then answers `429 rate-limited` with `Retry-After` and the photo is not sent. `nutrition.meal_recognitions` keeps only the person and the time, one window per account (migration `20261219160000_thirty_meal_recognitions_a_day.sql`). Tests: `T-NUT-QUOTA-01`, `T-NUT-API-UNIT-33`, `T-NUT-API-18` |
 
 #### `OP-NUT-017` — Consultar y aceptar el consentimiento de reconocimiento
 

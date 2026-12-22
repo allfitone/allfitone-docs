@@ -516,6 +516,22 @@ migration `20261122150000_the_worker_sweeps_photo_disposals.sql` (code branch
 - **Retención:** con la persona.
 - **Eventos:** ninguno propio.
 
+### 4.16 `identity.surface_preferences`
+
+- **Purpose:** what a person chose for how one product looks. Today one choice, her theme for Studio (`HU-STUDIO-092`). It is kept with her account so it follows her to another browser or device.
+- **Domain / source of truth:** Identity.
+- **Classification:** `operational`. A theme says nothing about her health or her training.
+- **Columns:** `person_id uuid` · `surface identity.access_session_surface` (the list her web sessions use; only `studio` is written today) · `theme text` (`dark`, `light`) · `created_at timestamptz` · `updated_at timestamptz`.
+- **FKs and deletion:** `person_id → identity.people(id) ON DELETE RESTRICT`.
+- **Uniques and checks:** `pk_surface_preferences (person_id, surface)`: one row per person per product, so choosing light in Studio does not change another product that gets themes later; `ck_surface_preferences_theme`.
+- **No row means she never chose.** The read answers `null` and the product shows its own default. The database invents none, so changing a default later rewrites nobody's choice.
+- **Actors:** the person, through `identity.read_studio_preferences` (`OP-IDN-068`) and `identity.put_studio_preferences` (`OP-IDN-069`). Both carry `studio` themselves; nothing a client sends can aim them at another product. No organization and no professional reads this table.
+- **RLS:** forced. `surface_preferences_select_self`, `_insert_self` and `_update_self` (`is_self`); no delete policy, since a choice is replaced and never removed. `allfit_api` has no privilege on the table.
+- **Indexes:** the primary key serves the only query.
+- **Retention:** with the person.
+- **Events:** none, and no `ACCESS_EVENT`: nobody but her reads it.
+- **As implemented (allfitone, `feat/studio-theme-preference`, migration `20261212090000_a_person_keeps_her_theme_for_studio.sql`).**
+
 ---
 
 ## 5. Schema `organizations`
@@ -1023,7 +1039,7 @@ PRE_PHASE_5 §9.2 proposed it; this is its physical form.
     - **What each row says:** the actor's name, `allfit_team` for `break_glass` and `support_metadata` and `professional` otherwise; the organization from `actor_membership_id`, or else from the relationship; whether the actor was holder or cover at that instant; and `access_mode`, `scope_code`, `scope_version`, `resource` and `result`.
     - **Index:** it reuses `idx_access_events_target_occurred`; the 24-month horizon is held in a variable so the monthly partitions prune.
     - Tests: `T-PRV-ACCESSLOG-01`.
-  - **Studio's today writes here (STUDIO-74, migration `20261118120000_a_studio_member_sees_what_needs_attention_today.sql`, `OP-REL-020`).** `relationships.today_training` writes one row per client whose training it evaluates, listed or not, with `resource = 'relationships.studio_today'`, `purpose = 'studio_attention_today'`, `access_mode = 'live'`, `result = 'allowed'`, the relationship, her `relationship_training` grant and its version, and the request id the API generates. A client without an active grant is not evaluated and leaves no row. Tests: `T-REL-TODAY-02`.
+  - **Studio's today writes here (STUDIO-74, migration `20261118120000_a_studio_member_sees_what_needs_attention_today.sql`, `OP-REL-020`).** `relationships.today_training` writes one row per client whose training it evaluates, listed or not, with `resource = 'relationships.studio_today'`, `purpose = 'studio_attention_today'`, `access_mode = 'live'`, `result = 'allowed'`, the relationship, her `relationship_training` grant and its version, and the request id the API generates. A client without an active grant is not evaluated and leaves no row. Tests: `T-REL-TODAY-02`. Since migration `20261211090000_today_also_says_how_the_gym_is_doing.sql` (allfitone#286) the same row covers what `training_adherence` sums, her planned sessions of the last eight closed weeks: one row per client per read, as before. Tests: `T-REL-TODAY-03`.
 - **Pendiente:** `support.list_break_glass_audit_events` **no existe todavía**. `support.exercise_break_glass` inserta aquí directamente, en la misma transacción que su propia evidencia, y desde `20260910170000` una FK exige que la fila exista — sin ella la evidencia del operador podía apuntar a una auditoría que nunca se escribió, y la persona no habría visto nunca el intento registrado en su contra. La revisión específica de `A12/audit_break_glass` sobre un expediente sigue pendiente, junto con la revisión posterior de `12.3`; la consulta general del registro ya existe y se describe arriba.
 - **RLS:** en la tabla base, `SELECT` solo cuando `subject_person_id = access_control.person()`; `privacy.v_my_access_events` nunca incluye sujetos organización. `INSERT` directo revocado. Ninguna organización, `A10` o `A12` recibe `SELECT` directo. As built (STUDIO-76): the only policy is `access_events_all_owner`; neither the self `SELECT` nor the view exists, and the person reads through `privacy.list_my_access_events` (above).
 - **Consultas:** `(subject_person_id, occurred_at desc)` para la persona; `(subject_organization_id, occurred_at desc)` solo para investigación restringida de plataforma.

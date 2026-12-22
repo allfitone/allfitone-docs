@@ -63,6 +63,14 @@ unique and descriptions are ASCII `lower_snake_case`.
 - Privileges follow least privilege. Public receives no implicit table or
   function access, and `SECURITY DEFINER` functions use a fixed safe
   `search_path`.
+- The actor-context accessors that row rules call on every row
+  (`access_control.person()`, `account()`, `actor_kind()` and `is_self()`) are
+  `SECURITY INVOKER` SQL functions **without** a `SET` clause, so the planner can
+  inline them (copy their body into the query) instead of calling them once per
+  row. Every function, type and operator in their bodies is schema-qualified,
+  which is what keeps them safe without a fixed `search_path`. Adding a `SET`
+  back makes every rule that uses them pay a call per row; `T-IDN-PHY-02..05`
+  fail if it happens (TECH-394).
 - Foreign-key columns and common policy predicates have supporting indexes.
 - Sensitive values are encrypted or hashed as appropriate. Logs and tests never
   expose credentials, session tokens or personal data.

@@ -59,6 +59,7 @@
 | ADR-049 | Allfit One sends its email through Amazon SES |
 | ADR-050 | The Allfit Space waitlist is a domain of its own, and forgets who never joins |
 | ADR-053 | The assistant is one domain for Space and Studio, and a model sees only what its person agreed to |
+| ADR-055 | Studio signs people in and up on its own screens |
 
 Cada sección conserva su contexto, decisión, invariantes, consecuencias y pruebas. Las nuevas decisiones de arquitectura de esta refactorización deben añadirse a este mismo documento.
 
@@ -6403,6 +6404,46 @@ The design choices that follow from them, as built:
      revoked category never surfaces here (criterion 7).
    - **Refusals:** a caller with none of the seven capabilities gets `42501` (`403`); the
      training part needs a request id (`22023` otherwise), which the API always sends.
+   - **Indicators (decided by the owner on 19 November 2026, allfitone#286).** The read also
+     says how the organization is doing. The product specification had the operational
+     dashboard in phase 2; three charts come forward to V1, under the notices and never
+     in their place. They are states, so they never change `empty`, and each is absent
+     unless the caller's roles open it.
+
+     | Indicator | Capability | What it says |
+     | --- | --- | --- |
+     | `training_adherence` | `observe_training` | Sessions due and logged by the clients the caller attends, summed over eight closed weeks |
+     | `relationship_changes` | `view_directory` | Relationships begun and ended in each of the last six months |
+     | `professional_load` | `assign_professionals` | Live relationships each coach holds today |
+
+     - **With the V1 roles:** a coach gets `training_adherence`; an owner or
+       administrator gets `relationship_changes` and `professional_load`; staff get
+       `relationship_changes`, which counts the relationships they already list in the
+       directory, and never anything about training.
+     - **Adherence reads no more than the notice, and records no more.** It sums the
+       same clients, sessions and rule as `training`, over eight weeks instead of one,
+       inside the look that notice already takes. So it writes no access event of its
+       own: the one each client gets per read now stands for eight weeks. A second
+       line per client per load would say twice that one person looked once.
+     - **Only sums leave the read.** No name and no figure of one person. With a single
+       client the sum is hers, which the coach may already read in her card. A session
+       she hid from the relationship is not logged, because the screening scope never
+       shows it: the sum cannot tell that something exists that she does not share.
+     - **A week closes where its program runs (`ADR-032`).** The eight weeks end at the
+       latest one closed for every client evaluated, so each week shown is complete
+       for all of them. A week with nothing due travels as 0 and 0 and is drawn as a
+       gap, never as a rate of zero.
+     - **A month is a local question.** An organization stores no timezone, so the
+       viewer's travels with the request and `relationship_changes` is absent without
+       it rather than answered in UTC, where a relationship begun on the 31st at eight
+       in the evening in Bogotá would fall in the next month.
+     - **The timezone is a setting, not an argument.** `app.viewer_timezone` leaves the
+       signature of `relationships.read_studio_today` alone, so the API and the
+       migration can ship in either order: an API ahead of the migration gets no
+       `indicators`, and a migration ahead of the API gets no timezone.
+     - **Whoever holds the coach role in force is listed, the one with no client
+       too:** that is who a client without a professional can be given to. A cover
+       holds nobody.
 7. **She sees who read her data (`OP-PRV-015`, `HU-STUDIO-083` criterion 3).**
    `GET /space/v1/access-events`, `privacy.list_my_access_events(person, scope_code, limit,
    before_occurred_at, before_id)`.
@@ -6987,7 +7028,8 @@ person finishes the onboarding, and that the store of the phone is recorded then
 15 November 2026, decisions 5 and 11: the owner chose that proven fraud takes the number
 from a person who already has her account, and that nobody inherits it (allfitone#268).
 15 November 2026, decisions 3 and 6: the counter says two figures, registered and active,
-as built in allfitone#269 (`TECH-334`).<br>
+as built in allfitone#269 (`TECH-334`). 18 November 2026, decision 6: the owner chose that
+a referral is active after logging on five different days, not after three records.<br>
 **Source:** the internal document «Estrategia de lanzamiento de Allfit Space» v1.0 (7 November
 2026), the epic `TECH-290` and its tickets.
 
@@ -7084,8 +7126,8 @@ follow from it:
    sign-up keeps its connection hash, and the Backoffice shows an inviter whose sign-ups share
    one, for the team to review (`TECH-302`). Until then, a fourth sign-up for one inviter from
    one connection within 24 hours did not count. The launch strategy v1.2 pays rewards only
-   for active referrals: an account after launch and 3 workouts or meals in the first 14 days
-   (`TECH-301`). Addresses typed by somebody else never get there, so the ceiling no longer
+   for active referrals: an account after launch and activity logged in the first 14 days
+   (`TECH-301`; decision 6 has the rule). Addresses typed by somebody else never get there, so the ceiling no longer
    protected the rewards, and it discarded friends who joined together. Migration
    `20261128090000_a_shared_connection_counts_for_the_inviter.sql` drops it and counts again
    the sign-ups it had discarded, unless their device already counts for the same inviter.
@@ -7179,8 +7221,13 @@ follow from it:
      100 give 12 months and Allfit One merch. Thirty referrals are 1 + 2 + 3 = 6 months.
    - A referral counts for the rewards when it is active: it is confirmed, it counts, it is
      linked to a person whose Space account was created after the launch, and that person
-     logged 3 workouts or meals in their first 14 days (launch strategy v1.2). It becomes
-     active once and stays so.
+     logged a workout or a meal on at least five different days of their first 14 days. It
+     becomes active once and stays so.
+   - **Five days, not three records** (the owner, 18 November 2026). The launch strategy v1.2
+     said 3 workouts or meals. Three records fit in one sitting, so an account made up to
+     collect a reward was cheap; five days make it come back. A partner raised counting only
+     referrals who pay Allfit Pro the same day; the owner kept the activity rule and raised
+     it. Which clock decides the day is settled with the rewards job (`TECH-301`).
    - Rewards go to the inviter's person, so the inviter needs an account of their own. A level
      reached before that waits for the link.
    - A reward is an offer code for the platform recorded at linking, taken from the pool loaded in
@@ -7841,3 +7888,117 @@ Named when each slice is built. By class, the first slice owes at least:
   - `T-ITL-API-09` to `T-ITL-API-16` and `T-ITL-API-UNIT-06` to `T-ITL-API-UNIT-17`.
 - An eval for each summary, with cases a capability must refuse. The weekly summary's is in
   `packages/weekly-summary/eval`: 33 invented weeks, nine of them traps.
+
+---
+
+## ADR-055 — Studio signs people in and up on its own screens
+
+**Status:** accepted for V1. The owner approved the screens on 3 December 2026 (TECH-364,
+prototype 77) and decided the same day that Studio may create a credential only for the
+person who asks for it (decision 3).<br>
+**Date:** 3 December 2026<br>
+**Modifies:** ADR-002, for Studio's web flow; `HU-STUDIO-001`, criterion 6; the glossary entry
+«Cuenta de acceso», question 3; `products/studio/AUTHKIT_OPERATIONS.md`.
+
+### Context
+
+Studio entered through the WorkOS AuthKit hosted screen. It sent the person to a page in
+English, titled with the ecosystem rather than Studio, and offering providers Studio does not
+offer. Space already signs in and up on its own screens through the API (`OP-IDN-038` to
+`OP-IDN-040`), and Backoffice signs in with a password and asks for recovery without the hosted
+screen. The port in `packages/auth-provider` already offers everything Studio needs:
+`register`, `verifyEmail`, `authenticateWithPassword` and `requestPasswordReset`, each scoped to a
+surface.
+
+The obstacle was a rule, not the code. `HU-STUDIO-001`, criterion 6, said Studio never uses the
+provider's administrative sign-up, and `register` creates the credential through WorkOS
+`createUser`. Every other statement of that rule — ADR-001, ADR-002, the glossary and the
+invitation operation — is about an **invitee**: Studio must never create the account of someone
+it invited. Space already uses the same call for a person creating her own account.
+
+### Decision
+
+**1. Studio has four screens of its own:** sign in, create an account, enter the code, and recover
+the password. WorkOS proves who signs in; no WorkOS screen is shown for these four steps.
+
+**2. Four routes on `/studio/v1/auth`, all `A0`, all answering `Cache-Control: no-store`, all
+refusing any `Origin` other than Studio's exact one with `403` before calling the provider:**
+
+| Route | What it does | Answer |
+| --- | --- | --- |
+| `POST /auth/sessions` | Email and password against the Studio Application | `204` and the opaque `allfit_studio_session` cookie; `401` otherwise |
+| `POST /auth/registrations` | Creates the credential and sends a six-digit code | `202` always |
+| `POST /auth/registrations/verification` | Redeems the code, then signs in | `204` and the cookie; `401` otherwise |
+| `POST /auth/password-resets` | Asks WorkOS to send the recovery link | `202` always |
+
+A password sign-in and a verified code open the session exactly as the callback does: the token
+is verified for the Studio surface, the local account is resolved and the opaque session is
+created. Only `sub` and `sid` are used, as ADR-002 requires. Personal activation, membership
+routing and the pending-invitation token are unchanged.
+
+**3. Studio creates a credential only for the person who asks for it.** The provider's
+user-creation call is allowed when, and only when, the person typing the address and password
+is creating her own account and then proves the mailbox with the code. Studio never creates a
+credential, a person or an account for an invitee or for anyone else. This is the same rule Space
+follows, and it replaces the wording of `HU-STUDIO-001`, criterion 6.
+
+**4. Nothing an answer says reveals who is registered.**
+
+- Sign-in answers one `401` for a wrong password, an unknown address and an address not yet
+  verified. The adapter already maps WorkOS `email_verification_required` to
+  `invalid_credentials`.
+- Creating an account answers the same `202` whether or not the address had an account. An
+  unverified address gets its code again.
+- Recovery answers the same `202` whether or not the address exists.
+- Only a weak password is reported precisely, because it concerns the secret the person just
+  chose. The password rule is Space's: at least 8 characters with a lower-case letter, an
+  upper-case letter and a digit, in one module both surfaces read.
+
+**5. Recovery works as in Backoffice.** WorkOS sends the link and renders the page where the new
+password is set. The signed `password_reset.succeeded` webhook keeps revoking every earlier local
+session.
+
+**6. Google keeps its direct path.** `GET /studio/v1/auth/start?method=google` sends WorkOS
+`provider=GoogleOAuth`, so Google opens without the hosted screen, and the callback is unchanged.
+
+**7. Step-up does not change in this delivery.** `GET /studio/v1/auth/start?reauthenticate=true`
+keeps the hosted flow with `max_age=0`. Moving it to Studio's own password screen waits until a
+password sign-in is proven to carry `auth_time`.
+
+**8. What the earlier design of the sign-in screen added goes away before it ships.**
+`POST /studio/v1/auth/start` and the `loginHint` of the port were never released and are removed.
+
+### Invariants
+
+1. A Studio session is only ever opened by a token verified for the Studio surface.
+2. No answer of the four routes differs between an address that has an account and one that does
+   not, except for a weak password.
+3. No route creates `PERSON`, `ACCESS_ACCOUNT`, organization or membership.
+4. The credential is created only for the person submitting her own address and password.
+5. Every route refuses a foreign `Origin` before the provider is called.
+6. Passwords, codes, tokens and addresses are never logged or returned.
+
+### Consequences
+
+- The browser posts credentials to the API, so the API now handles Studio passwords as it already
+  does for Space and Backoffice.
+- The WorkOS hosted screen remains only for step-up. Its language and providers matter only
+  there.
+- Verifying a code needs an attempt limit, as `OP-IDN-039` already requires: six digits fall to
+  brute force in minutes.
+
+### Open questions
+
+- Whether a password sign-in carries `auth_time`, which decides decision 7.
+- The WorkOS data processing agreement under Law 1581, open since ADR-002.
+
+### Tests
+
+- `API`: each route against the contract; a foreign `Origin` refused with `403` before the
+  provider is called; `no-store` on every answer; the cookie issued on sign-in and on a verified
+  code.
+- Indistinguishability: wrong password, unknown and unverified address give the same `401`;
+  existing and new address give the same `202` on registration and on recovery.
+- A Space token or a Space password sign-in never opens a Studio session.
+- Sandbox release gate in `AUTHKIT_OPERATIONS.md`: create an account, redeem the code, complete
+  personal activation; sign in; wrong password; recover; Google.

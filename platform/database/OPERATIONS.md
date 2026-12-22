@@ -38,7 +38,9 @@ values and does not persist linked-project metadata in Git.
 
 Runtime applications use separate secret configuration:
 
-- `DATABASE_URL`: Supavisor transaction-pooler URL for the `allfit_api` role.
+- `DATABASE_URL`: connection URL for the `allfit_api` role. Production connects
+  to the RDS instance directly, without a pooler (a proxy that shares database
+  connections between clients); see [Runtime connections](#runtime-connections).
 - `SESSION_ENCRYPTION_KEY`: independently generated 32-byte base64 key.
 - `WORKOS_WEBHOOK_SECRET`: server-only signing secret for the environment-level
   Identity webhook. Use a distinct value in every WorkOS environment.
@@ -56,6 +58,13 @@ While staging is deferred, the `Deploy database` workflow only accepts a manual
 `workflow_dispatch` from `main` and always targets production. It requires
 environment approval and repeats the full local database gate before linking to
 the remote project. A run with no pending migrations is a safe no-op.
+
+Nothing dispatches it when a pull request merges, so the `Migrations reminder`
+workflow (`.github/workflows/migrations-reminder.yml` in `allfitone`) keeps the gap
+visible (TECH-383). A pull request that adds migrations gets one comment naming them
+and the dispatch that has to follow the merge. Every push to `main` lists, in its run
+summary and as a warning, the migrations `main` has that the last successful
+`Deploy database (AWS)` run did not carry. It reminds and never deploys.
 
 When staging is provisioned, restore automatic staging deployment after
 successful `main` CI without weakening the manual production approval.
@@ -103,6 +112,55 @@ topology changes.
 Alert on migration failures, connection-pool saturation, long-running queries,
 lock waits, deadlocks, storage growth and backup failures. Query logs redact
 parameters containing credentials, tokens, health data or identifiers.
+
+**The worker.** Two CloudWatch alarms publish to the email alarms' topic
+(`allfitone-email-alerts`, confirmed by the people in `budget_alert_emails`):
+
+- `allfitone-production-worker-batches-failing`: half the batches or more failed for
+  10 minutes, so notices, invitations and account erasures are not moving. The worker
+  log (`/allfitone-production/worker`) says why.
+- `allfitone-production-worker-job-unconfigured`: a job is switched on without its
+  settings. It stays off, the other jobs run, and the worker log names the job and the
+  setting. It sends no OK: the line is logged once per start.
+
+Until 2026-12-21 one missing setting stopped every job. On 2026-11-24 at 23:44 UTC a
+new version of the secret switched client invitations on without
+`CLIENT_INVITATION_PUBLIC_BASE_URL`, which Terraform never passed to the worker anyway.
+From the next deploy, 2026-11-25 at about 01:45 UTC, every batch answered 500, and
+nothing in the outbox moved for 26 days without anyone hearing. CloudTrail dates the
+change; the worker log keeps 14 days, so it only shows the failures from 2026-12-07.
+
+## Runtime connections
+
+Each API task opens two clients against `DATABASE_URL`
+(`apps/api/src/platform/db/index.ts` in `allfitone/allfitone`):
+
+| Client | Connections | Used by |
+| --- | --- | --- |
+| Business | 5 | Every request |
+| Probe | 1 | `GET /health` only |
+
+The probe has a connection of its own so a busy pool does not read as an
+unreachable database. When the two shared one pool, the Hoy screen filled it and
+`/health` answered 503, which put the only API task at risk of a restart
+(TECH-394).
+
+Every connection starts with `statement_timeout = 20s`, a little above the 15 s
+Space waits for an answer, so a statement whose caller gave up stops holding a
+connection. A pooler placed in front of RDS must pass that startup parameter
+through, or the API cannot connect. The worker keeps its own pool of three
+connections and sets no statement limit.
+
+Space writes are limited to sixty a minute per account (`POST`, `PUT`, `PATCH`,
+`DELETE` under `/space/v1`), so one account with a script cannot hold the
+connections everybody shares (TECH-405). The API counts them in memory by the
+verified token's subject and answers `429 rate-limited` with `Retry-After`; with
+more than one API task the bound holds per task. Reads are not counted.
+
+The tighter limits in the
+[degradation matrix](refactor/03_PROPOSED_DESIGN/V1_DEGRADATION_AND_RECOVERY_MATRIX.md#62-conexiones-y-timeouts)
+(3 s for reads, 10 s for commands) are still a proposal. Adopting them needs the
+slowest reads measured in production first.
 
 ## Access-audit partition maintenance
 
@@ -351,9 +409,22 @@ Los gates son independientes:
 - `CLIENT_INVITATION_DELIVERY_ENABLED`: reclamación y entrega de la invitación de
   cliente. Requiere el anterior;
 - `CLIENT_INVITATION_PUBLIC_BASE_URL`: base del enlace, obligatoria cuando el gate
-  anterior está encendido. Es **propia**, no la de Studio: el worker construye
+  anterior está encendido. No es secreta: Terraform la pasa al worker como variable
+  propia (`infra/production/main.tf`), `https://space.allfit.one/`, armada con el host
+  de space-web. Es **propia**, no la de Studio: el worker construye
   `…/client-invitations#token=…`, y `/invitations` de Studio responde una invitación de
-  equipo, no una de cliente.
+  equipo, no una de cliente. Si falta, la invitación de cliente queda apagada, el log del
+  worker lo dice y salta la alarma `allfitone-production-worker-job-unconfigured`; las
+  demás tareas siguen. Hasta el 2026-12-21 las detenía todas.
+
+**Estado en producción (2026-12-21):** apagado. Se encendió sin el paso 3 y detuvo el
+worker del 25 de noviembre al 21 de diciembre; se apagó como dice el rollback. El paso 2
+está hecho: la página `/{lang}/client-invitations` de space-web (`TECH-360`) responde
+en producción, y `/client-invitations` redirige a `/es/…` conservando el token. El paso 3
+queda hecho cuando se aplique el Terraform que pasa la dirección y se despliegue el
+worker. Los pasos 4 a 6 siguen pendientes, y el 4 importa más ahora: ningún correo de
+invitación de cliente se ha entregado nunca, así que todas las emitidas esperan en la
+cola.
 
 Emitir, resolver, decidir y reenviar permanecen disponibles con la entrega apagada. Lo
 único que no ocurre es el correo.
@@ -641,7 +712,8 @@ termination.
 Migration `20261105090000_a_coach_manages_what_the_gym_assigned.sql` lets the
 coach who attends a client move a session of a program the gym manages
 (`OP-PLN-012`), adjust its prescription for that one person (`OP-PLN-013`), and
-lets the coach, an administrator or the owner stop it (`OP-PLN-014`). It adds
+lets the coach, an administrator or the owner stop it (`OP-PLN-014`; only the
+coach since migration `20261208090000`, in the last section). It adds
 `planned_sessions.revision_number`, `planning.planned_session_reschedules` and
 `planning.prescription_revisions`, the row policies and two contract scopes
 (`planned_session_lookup`, `assignment_administration`). It also redefines
@@ -676,9 +748,9 @@ where period.end_reason = 'cancelled'
 
 Three domain events are enqueued and no worker consumes them yet:
 `planning.session_rescheduled.v1`, `planning.prescription_revised.v1` and
-`planning.assignment_cancelled.v1`. Administrators and owners can cancel, but
-`OP-PLN-018` refuses them, so Studio has no read that gives them an assignment
-id yet.
+`planning.assignment_cancelled.v1`. Administrators and owners could cancel, but
+`OP-PLN-018` refuses them, so Studio had no read that gave them an assignment
+id. Migration `20261208090000` took that permission away.
 
 `T-PLN-MANAGE-01` covers authorization, the three commands, Space's adjusted
 reads and every row policy; `managed-assignment-concurrency.test.ts` covers a
@@ -2065,7 +2137,7 @@ It also changes Terraform in `infra/production`:
   already has. They are in the same environment secret, so no new value is created.
 - **A per-address limit on sign-in.** An AWS WAF web ACL limits the sign-in routes on the
   load balancer (see
-  [AUTHENTICATION_OPERATIONS.md](../../products/backoffice/AUTHENTICATION_OPERATIONS.md#límites-por-dirección)).
+  [AUTHENTICATION_OPERATIONS.md](../../products/backoffice/AUTHENTICATION_OPERATIONS.md#per-address-limits)).
 
 **Deploy order.**
 
@@ -2447,3 +2519,291 @@ Tests:
 - Emails: `waitlist-emails.test.ts` in `packages/notifications`, for the line at each level.
 - space-web: `waitlist.test.ts` for the line and the parsers, `e2e/waitlist.spec.ts` and
   `e2e/waitlist-links.spec.ts` for the form and the page.
+
+## Only who attends her stops a program, and the coach reads what she adjusts (TECH-330, HU-STUDIO-049)
+
+Two migrations close two gaps of the contract around a managed assignment. Neither adds a
+table, a policy or a grant on a table.
+
+**`20261208090000_only_who_attends_her_stops_a_program.sql`** replaces
+`planning.cancel_managed_assignment` with the same body and one argument changed:
+`manage_relationships` no longer stands in for attending the person.
+
+- The holder or an accepted cover cancels, with the training shared at `contribute`.
+- An administrator or an owner who does not coach answers `403 forbidden`, like staff. One
+  who coaches, but not her, answers `404`.
+- An organization whose coach left reassigns the relationship first (`OP-REL-003`). Ending
+  the relationship still detaches every program it gave.
+
+It was a permission nobody could use. `OP-PLN-018` answers only who holds or covers the
+relationship, and no other read of Studio returns an assignment id. Giving it a screen meant
+showing the person's training to somebody who does not attend her, so it was removed instead
+(decision of 17 November 2026). `HU-STUDIO-050` says so.
+
+**`20261209090000_a_coach_reads_the_prescription_she_adjusts.sql`** adds
+`planning.read_assignment_prescription` (`OP-PLN-037`,
+`GET /studio/v1/organizations/{organizationId}/assignments/{assignmentId}/prescription`) and
+its helper `planning.assigned_routine_item`, which the runtime role cannot call.
+
+- `OP-PLN-013` takes a `planned_step_id` and no read of Studio returned one. A published
+  routine is read without the ids of its steps, and `OP-PLN-018` names a step only once it
+  carries an adjustment, so the first adjustment had no id to send.
+- The answer is the assigned version, never a newer one: each routine once, its steps as
+  published with their ids, and on each step the adjustments in force, the latest of each
+  kind.
+- It answers who `OP-PLN-018` answers: the holder or an accepted cover, with the training
+  shared at `read`. Without the grant it answers `403 scope-required`. Nobody new reads the
+  person's training.
+- Every read writes an access event under `planning.program_assignments` before anything is
+  returned. Without a request id the read does not happen.
+- It follows the relationship, not the management period. A detached or cancelled program is
+  still read while the relationship lasts, and answers `404` once it ends.
+
+**Deploying it.** The API runs before the migrations. Until `20261209090000` is applied the
+new route answers `503`, and nothing calls it: Studio's screen for `HU-STUDIO-049` is not
+built. Cancelling keeps working in between, with the old rule.
+
+**What to check after applying.** The runtime role can call the read and not its helper. This
+read-only query must return `t` and `f`:
+
+```sql
+select has_function_privilege('allfit_api',
+         'planning.read_assignment_prescription(uuid, uuid, uuid)', 'execute'),
+       has_function_privilege('allfit_api',
+         'planning.assigned_routine_item(uuid, uuid)', 'execute');
+```
+
+When this was written, on 17 November 2026, the pull request was not merged and nothing was
+deployed. Both changes had been tested against a local database.
+
+Tests:
+
+- pgTAP: `T-PLN-MANAGE-01`. The read is `API-04`, `INT-57..64`, `RLS-37..48` and `RLS-51`;
+  the narrowed cancellation is `RLS-29..32`, `RLS-49/50` and `IDEM-06/07`.
+- API: `handlers/studio.test.ts` (`T-PLN-API-187/188`) for the route against the contract,
+  and `planning-projections.test.ts` (`T-PLN-API-186`) for what PostgreSQL returns.
+- `managed-assignment-concurrency.test.ts` cancels as the coach.
+
+The PR records mutation evidence for every guard of the read and for the narrowed command.
+
+## The curated content reaches production (TECH-359, allfitone#283)
+
+No migration. A migrator command, `curate`, and a workflow, `Curate database (AWS)`.
+
+The catalogue of movements and programs, the foods, the packaged products and the goal
+references live in `packages/db/curation`. They are content, not schema: `db:reset` does not
+load them and neither does a deploy. Until this change nothing ran them in production, so
+Studio could not create a routine and Space had no program to offer.
+
+**What runs.** The migrator image carries the scripts and `packages/db/curation/RUN_ORDER`.
+`migrate curate` runs them in that order:
+
+| Script                          | Loads                                                              |
+| ------------------------------- | ------------------------------------------------------------------ |
+| `001_global_training_catalogue` | Disciplines, activity types with their default result contract, 38 movements and 24 programs |
+| `003_movement_wave_1`           | 362 more movements                                                 |
+| `002_movement_demonstrations`   | The demonstration of each movement                                 |
+| `004_program_covers`            | Two cover photographs per program                                  |
+| `005_food_catalogue`            | Foods, nutrients, portions and recipes                             |
+| `006_off_products`              | Packaged products from Open Food Facts                             |
+| `007_goal_references`           | The nutrition goal each training goal brings                       |
+| `008_program_access`            | Which programs the free plan opens                                 |
+
+**The order is not the number.** `002` skips a demonstration whose movement is not there yet,
+so `003` runs first. Run by number on a fresh database, the first pass leaves 34
+demonstrations out of 388 and reports nothing. A new script goes into `RUN_ORDER`;
+`run-order.test.ts` fails while one is missing from it.
+
+**How it passes row security.** The scripts run as the master user, like migrations. The
+catalogue tables force row security and several have no insert policy, and `pg_roles` shows
+the master as neither a superuser nor `BYPASSRLS`. It still bypasses row security, because it
+is a member of `rds_superuser`. This read-only query shows it, and answered `f` in production
+on 18 November 2026:
+
+```sql
+select row_security_active('catalog.units'::regclass);
+```
+
+Nothing was granted and no policy changed. To rehearse locally, run as local `postgres`,
+which has `BYPASSRLS`. A role copied from the master's visible attributes fails on the first
+insert, and that is not what production does.
+
+**Running it.** Dispatch `Curate database (AWS)` from `main` once `Deploy AWS` has finished
+for that commit. When the commit also brings migrations, dispatch `Deploy database (AWS)`
+first. The workflow:
+
+1. resets a local database without the seed, because production has none, and runs
+   `packages/db/tests/curated-content.test.ts`, which loads every script twice;
+2. requires the migrator image of this commit;
+3. runs `migrate curate` inside the VPC and copies its log into the job.
+
+The `only` input narrows a run to some script numbers, separated by spaces: `001 003`. A
+number that names no script stops the run before anything is written.
+
+The workflow shares the concurrency group of `Deploy database (AWS)`, so content never loads
+while the schema is moving.
+
+**Rerunning.** Every script is rerunnable and each one is a single transaction. A script that
+fails leaves nothing half written, and the scripts before it stay loaded. A rerun keeps
+every identity a person's data points at: movements, programs, foods and products. It
+rewrites food aliases, food portions and product portions under new ids, and no other table
+references those.
+
+**Before running `002`.** Its illustrations come from the free tier of ExerciseDB, which is
+non-commercial. `packages/db/curation/import/MEDIA_NOTICE.md` says they are not cleared to
+ship. Until the owner decides, set `only` to every other number. A movement with no
+demonstration draws the body figure.
+
+**The media origin.** `002` and `004` store keys, not files. The API composes each address
+from `CATALOG_MEDIA_BASE_URL`, so the objects must already be on that origin. On 18 November
+2026 the production origin answered `200` for one cover and one demonstration, each with the
+byte size its row records.
+
+**Publish nothing of the catalogue by hand first.** `001` points at its activity types and
+result contracts by fixed id. One published from Backoffice under the same code would be
+kept, and those references would point at nothing. This is reasoned from the script; it was
+not rehearsed.
+
+**What it does not load.** The permission catalogue. A person publishes
+`privacy.scope_definitions` from Backoffice `/permissions`, with the rules of
+`packages/db/scripts/v1-scope-rules.ts`. Until then Studio cannot invite a client.
+
+**What to check after running.** This read-only query, as the master:
+
+```sql
+select (select count(*) from catalog.disciplines) as disciplines,
+       (select count(*) from catalog.movements) as movements,
+       (select count(*) from catalog.movement_media) as demonstrations,
+       (select count(*) from planning.programs where content_scope = 'global') as programs,
+       (select count(*) from nutrition.foods) as foods,
+       (select count(*) from nutrition.products) as products;
+```
+
+With every script run, the content of 18 November 2026 gives 4, 400, 388, 24, 299 and 2457.
+Before this change production had none of them.
+
+When this was written, on 18 November 2026, the pull request was open and nothing had run
+in production. The command had been rehearsed with the migrator image, over TLS, against a
+database built from the 264 migrations alone.
+
+Tests:
+
+- `infra/scripts/src/migrator-curate.test.ts`: the listed order, the first failure stopping
+  the run, the narrowed run, and the two refusals that happen before anything is written.
+- `infra/scripts/src/run-migrator.test.ts`: the script numbers reach the task, and anything
+  that is not a list of numbers is refused.
+- `packages/db/curation/run-order.test.ts`: `RUN_ORDER` lists every script once.
+- `packages/db/tests/curated-content.test.ts`, against a real database: one pass loads every
+  demonstration, and a second run moves no identity.
+
+## Studio's today also says how the organization is doing (HU-STUDIO-081, allfitone#286)
+
+One migration, `20261211090000_today_also_says_how_the_gym_is_doing.sql`. The decisions are in
+[ALLFIT_ARCHITECTURE_DECISIONS.md](refactor/02_ARCHITECTURE_DECISIONS/ALLFIT_ARCHITECTURE_DECISIONS.md),
+ADR-047, decision 6.
+
+- It drops `relationships.today_training(uuid, timestamptz)` and creates it again with two
+  more columns, `closed_through` and `weeks`. It now returns one row per client evaluated;
+  which of them the notice lists is decided by its caller. No runtime role executes it.
+- It creates `relationships.today_adherence(jsonb, timestamptz)` and
+  `relationships.today_relationship_changes(uuid, text, timestamptz)`, which no runtime role
+  executes.
+- It replaces `relationships.read_studio_today(uuid, uuid)`, `security definer`, executable
+  by `allfit_api`, with the same signature. The answer gains `indicators`.
+
+**What it does not add.** No table, column, index, policy or trigger, and no backfill. It
+takes no lock on a table.
+
+**The setting `app.viewer_timezone`.** The API sets it for the transaction from the
+`timezone` query parameter, empty when there is none. `read_studio_today` refuses a value
+PostgreSQL does not know (`22023`) and leaves `relationship_changes` out when it is empty.
+Nothing else reads it.
+
+**Either side may ship first.**
+
+- The API ahead of the migration: the old function ignores the setting and answers without
+  `indicators`, which the contract allows. The screen draws no chart.
+- The migration ahead of the API: nothing sets the timezone, so `relationship_changes` is
+  absent. The other two indicators travel and an older API passes them through.
+
+**The access log does not grow.** `training_adherence` is worked out inside the look the
+`training` notice takes. A read still writes one `privacy.access_events` row per client
+evaluated; that row now stands for eight weeks.
+
+**Verification after deploying, read-only:**
+
+```sql
+select has_function_privilege('allfit_api', 'relationships.read_studio_today(uuid, uuid)', 'execute') as api_reads,
+       has_function_privilege('allfit_api', 'relationships.today_training(uuid, timestamptz)', 'execute') as api_runs_training,
+       has_function_privilege('allfit_api', 'relationships.today_adherence(jsonb, timestamptz)', 'execute') as api_runs_adherence,
+       has_function_privilege('allfit_api', 'relationships.today_relationship_changes(uuid, text, timestamptz)', 'execute') as api_runs_changes;
+```
+
+It must answer `true`, `false`, `false`, `false`.
+
+The migration was applied in production on 20 November 2026 (UTC) by `Deploy database
+(AWS)`, whose plan listed it alone. The verification above had not been run there when
+this was written.
+
+Tests:
+
+- `T-REL-TODAY-03` (27): who is told what, the three indicators, the week and the month
+  cut with a clock handed in, a hidden session, and the access log unchanged.
+- `T-REL-TODAY-01` (24) and `T-REL-TODAY-02` (17): the notices, as before.
+- `T-REL-TODAY-API-04..06` and `relationships/infrastructure/card-and-today.test.ts`: the
+  contract, the timezone the API accepts, and the setting it travels in.
+
+## A person keeps her theme for Studio (HU-STUDIO-092, allfitone#289)
+
+One migration, `20261212090000_a_person_keeps_her_theme_for_studio.sql`. It serves `OP-IDN-068`
+and `OP-IDN-069`.
+
+- It creates `identity.surface_preferences`: one row per person per product, with her
+  `theme` (`dark` or `light`). Row security is enabled and forced; `allfit_api` has no
+  privilege on the table.
+- It creates `identity.read_studio_preferences(uuid)` and
+  `identity.put_studio_preferences(uuid, text, uuid, uuid, bytea)`, both `security definer`
+  and executable by `allfit_api` only.
+
+**What it does not add.** No column on an existing table, no backfill, no flag, no job and
+no outbox event. It takes no lock on a table that exists.
+
+**No row means she never chose.** The read answers `theme: null` and Studio shows its own
+default, dark. Nothing has to be seeded.
+
+**The API ships ahead of the migration.** Merging the code deploys the API; the database
+deploy is a separate, manual step. In between, both routes answer `503`
+`upstream-unavailable`, because the functions do not exist yet. Nothing else is affected:
+the routes are their own, and signing in does not call them. The Studio screen that reads
+them ships after the migration; were it to meet the `503`, it keeps what the browser
+remembers, or dark, and says nothing.
+
+**Not deleted with anything yet.** The foreign key to `identity.people` is `on delete
+restrict` and no policy allows a delete. When account deletion is built it has to include
+this table.
+
+**Verification after deploying, read-only:**
+
+```sql
+select has_function_privilege('allfit_api', 'identity.read_studio_preferences(uuid)', 'execute') as api_reads,
+       has_function_privilege('allfit_api', 'identity.put_studio_preferences(uuid, text, uuid, uuid, bytea)', 'execute') as api_keeps,
+       has_table_privilege('allfit_api', 'identity.surface_preferences', 'select') as api_reads_table,
+       (select relrowsecurity and relforcerowsecurity from pg_class where oid = 'identity.surface_preferences'::regclass) as row_security_forced;
+```
+
+It must answer `true`, `true`, `false`, `true`.
+
+The migration was applied in production on 20 November 2026 (UTC) by `Deploy database
+(AWS)`, whose plan listed it alone. The verification above was run there the same day and
+answered as expected; the table has three policies (select, insert and update, each for
+her own row) and none for delete.
+
+Tests:
+
+- `T-IDN-STUDIO-PREFERENCES-01` (39): the table and its key (`T-IDN-PHY-24..27`), what
+  choosing does (`T-IDN-INT-41..46`), who may read and keep (`T-IDN-RLS-25..33`) and the
+  replay of a command (`T-IDN-IDEM-19..20`).
+- `identity/handlers/studio-preferences.test.ts` (`T-IDN-API-01..14`): both routes against
+  the published contract, with every refusal.
+- `identity/infrastructure/studio-preferences.test.ts` (`T-IDN-UNIT-01..03`): the order of
+  the arguments the functions receive.

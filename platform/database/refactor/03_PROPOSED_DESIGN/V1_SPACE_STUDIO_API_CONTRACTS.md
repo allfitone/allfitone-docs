@@ -318,6 +318,8 @@ Sujeto: la cuenta o persona autenticada en las rutas personales y de onboarding;
 | `POST` | `/onboarding-attempts/{id}/completion` | `OP-IDN-003` |
 | `GET` | `/me` | `OP-IDN-017` |
 | `PUT` | `/me/professional-profile` | `OP-IDN-010` |
+| `GET` | `/me/preferences` | `OP-IDN-068` |
+| `PUT` | `/me/preferences` | `OP-IDN-069` |
 | `POST` | `/me/professional-credentials` | `OP-IDN-029` |
 | `POST` | `/me/professional-credentials/{credentialId}/revisions` | `OP-IDN-030` |
 | `POST` | `/me/professional-credentials/{credentialId}/retirement` | `OP-IDN-031` |
@@ -540,7 +542,7 @@ expiración.
 | --- | --- | --- | --- |
 | `GET` | `/organizations/{orgId}/clients` | `OP-REL-010` | **Ninguno** — directorio sin datos fitness. Since STUDIO-75, `q` finds by name (2 to 80 characters, without accents or case), never invitations and never beyond what the caller already lists |
 | `GET` | `/organizations/{orgId}/clients/{personId}` | `OP-REL-019` | None: the card says which categories she shares, never their content, and writes no `ACCESS_EVENT`. Only whoever attends her; a former attendant reads why for thirty days (STUDIO-76/77, ADR-047) |
-| `GET` | `/organizations/{orgId}/today` | `OP-REL-020` | None to open; each notice needs its capability, and `training` reads under her `relationship_training` grant, one `ACCESS_EVENT` per client evaluated (STUDIO-74) |
+| `GET` | `/organizations/{orgId}/today` | `OP-REL-020` | None to open; each notice needs its capability, and `training` reads under her `relationship_training` grant, one `ACCESS_EVENT` per client evaluated (STUDIO-74). The indicators follow the same rule; `training_adherence` reads under that same grant and event (allfitone#286) |
 | `POST` | `/organizations/{orgId}/client-invitations` | `OP-REL-001` | Ninguno — ofrecer no es conceder. An optional `program` needs `assign_programs` and a request for `relationship_training` at `contribute` (STUDIO-16) |
 | `GET` | `/organizations/{orgId}/relationships/{id}` | `OP-REL-011` | Ninguno — estado, no contenido |
 | `GET` | `/organizations/{orgId}/relationships/{id}/events` | `OP-REL-014` | Ninguno |
@@ -665,13 +667,14 @@ El header `X-Historical-Access-Case` contiene un UUID opaco. El backend lo valid
 | `POST` | `.../relationships/{relId}/assignments` | `OP-PLN-010` |
 | `GET` | `.../relationships/{relId}/assignments` | `OP-PLN-018` |
 | `PATCH` | `/organizations/{orgId}/planned-sessions/{id}` | `OP-PLN-012` |
+| `GET` | `/organizations/{orgId}/assignments/{id}/prescription` | `OP-PLN-037` |
 | `POST` | `/organizations/{orgId}/assignments/{id}/prescription-revisions` | `OP-PLN-013` |
 | `POST` | `/organizations/{orgId}/assignments/{id}/cancellation` | `OP-PLN-014` |
 | `GET` · `POST` | `/organizations/{orgId}/movements` | `OP-CAT-009` · `OP-CAT-001` |
 | `GET` · `PATCH` | `.../movements/{id}` | `OP-CAT-010` · `OP-CAT-002` |
 | `POST` | `.../movements/{id}/archival` | `OP-CAT-003` |
 
-**As implemented (STUDIO-41..43).** `PATCH …/planned-sessions/{plannedSessionId}` takes `PlannedSessionReschedule` `{scheduled_on, expected_revision}` and returns the session as `RelationshipAssignmentSession`; the optimistic version is `expected_revision` in the body rather than `If-Match`, and a stale one answers `409 stale-draft` with `current_state`. `POST …/prescription-revisions` takes `PrescriptionRevisionCreate` `{planned_step_id, kind, value, unit_code}` and answers `201` with `PrescriptionRevision`. `POST …/cancellation` takes an empty body and answers `200` with `AssignmentCancellation`. All three are commands with `Idempotency-Key`, `cookieAuth`, `no-store`; a missing grant is `403 scope-required` naming `relationship_training:contribute`, and an assignment the organization no longer manages is `409 conflict`. Planning's CORS now allows `PATCH`.
+**As implemented (STUDIO-41..43).** `PATCH …/planned-sessions/{plannedSessionId}` takes `PlannedSessionReschedule` `{scheduled_on, expected_revision}` and returns the session as `RelationshipAssignmentSession`; the optimistic version is `expected_revision` in the body rather than `If-Match`, and a stale one answers `409 stale-draft` with `current_state`. `POST …/prescription-revisions` takes `PrescriptionRevisionCreate` `{planned_step_id, kind, value, unit_code}` and answers `201` with `PrescriptionRevision`. `POST …/cancellation` takes an empty body and answers `200` with `AssignmentCancellation`. All three are commands with `Idempotency-Key`, `cookieAuth`, `no-store`; a missing grant is `403 scope-required` naming `relationship_training:contribute`, and an assignment the organization no longer manages is `409 conflict`. Planning's CORS now allows `PATCH`. `GET …/prescription` (`OP-PLN-037`) answers `AssignmentPrescription`: the routines of the assigned version, each step with the `planned_step_id` an adjustment names and the adjustments in force. It is a read under `relationship_training:read`, `private, no-store`. Since 2026-11-17 the cancellation is for the holder or an accepted cover only.
 
 **As implemented (STUDIO-57..60).** All five use `cookieAuth`, require the exact Studio `Origin` and answer `private, no-store`. The search and the read need `manage_content`, like creating and editing, so staff get `403`; archiving needs `archive_movements`, which only owner and admin hold. `GET …/movements` takes `q`, `discipline`, `include_archived`, `limit` and `cursor` and answers `StudioMovementPage`: published global movements plus this organization's, each with `scope` and `archived`. `PATCH …/movements/{id}` takes `OrganizationMovementUpdate` `{expected_revision, …}`. The optimistic version travels in the body rather than in `If-Match`, and an old one answers `409 stale-draft`. Once a published version uses the movement, a new discipline, or a name that differs in more than case and spacing, answers `409 conflict` with `errors[0].code = movement-in-use`; `name_locked` says so beforehand. A taken name is `409` with `name-taken`, and an archived movement `409` with `movement-archived`. The archival takes no body and converges. A global movement or another organization's is `404` to every command.
 
@@ -969,7 +972,7 @@ Comandos con varias escrituras que deben ser atómicas. La API los invoca dentro
 | `privacy.log_access_event(subject_person_id, subject_organization_id, relationship_id, data_grant_id, historical_access_case_id, scope_code, scope_version, access_mode, resource, result)` | `OP-PRV-015`, `OP-ORG-013` y toda lectura amparada | Exige exactamente un sujeto; la rama organización valida membership activo/tenant, modo/recurso cerrados y contexto personal nulo; toma actor, membresía, propósito, request y tiempo del contexto y falla la lectura si no puede registrar |
 | As built: `privacy.list_my_access_events(person, scope_code, limit, before_occurred_at, before_id)` | `OP-PRV-015` | Her events read by somebody else, allowed or denied, for 24 months, with the reader's name, organization and attendance; keyset on `occurred_at` and `id`, newest first; writes nothing (STUDIO-76) |
 | As built: `relationships.read_client_card(person, organization, subject)` | `OP-REL-019` | The card of a client the caller attends, or the reason a former attendant stopped seeing her for thirty days through `relationships.former_attendance` and the contract scope `former_attendance`; writes nothing (STUDIO-76/77) |
-| As built: `relationships.read_studio_today(person, organization)` | `OP-REL-020` | The notices the caller's capabilities resolve; for `training`, one `privacy.log_access_event` per client evaluated, in the same transaction as the read (STUDIO-74) |
+| As built: `relationships.read_studio_today(person, organization)` | `OP-REL-020` | The notices the caller's capabilities resolve; for `training`, one `privacy.log_access_event` per client evaluated, in the same transaction as the read (STUDIO-74). The indicators come out of the same call; the viewer's timezone travels in `app.viewer_timezone` (allfitone#286) |
 | `create_assignment(rel_id, program_version_id, starts_on, tz)` | `OP-PLN-010` | Asignación + periodo de gestión + materialización de sesiones: **completa** si la versión tiene fecha de fin, **la semana de la asignación** si no la tiene. En ningún caso queda pendiente de un job de calendario |
 | `resolve_detached_assignment(asg_id, choice)` | `OP-PLN-015` | Reutiliza la misma asignación o cancela solo sesiones futuras no iniciadas |
 | `start_attempt(planned_session_id)` | `OP-EXE-001` | `attempt_number` único y monotónico bajo concurrencia |

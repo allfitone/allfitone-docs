@@ -204,6 +204,7 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 | `HU-STUDIO-089` | `HU-STUDIO-054`, `HU-STUDIO-083`, `HU-STUDIO-091` |
 | `HU-STUDIO-090` | `HU-STUDIO-089` |
 | `HU-STUDIO-091` | `HU-STUDIO-001` |
+| `HU-STUDIO-092` | `HU-STUDIO-001` |
 
 ---
 
@@ -224,7 +225,7 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 3. Si no pertenezco a ninguna organización, elijo entre crear mi propio espacio profesional o un equipo o centro; también puedo continuar más adelante mediante una invitación.
 4. Mi sesión de Allfit Studio es independiente de la de la aplicación personal. Si soy coach y además entreno, son dos accesos distintos.
 5. Si creo la cuenta desde Studio y todavía no tengo una persona vinculada, completo personalmente la acreditación adulta, las aceptaciones legales y mis datos identificativos básicos antes de acceder a cualquier operación profesional.
-6. Studio nunca completa ese registro en nombre de otra persona ni usa el alta administrativa del proveedor de identidad.
+6. Studio nunca completa ese registro en nombre de otra persona. Solo crea la credencial de quien escribe su propio correo y contraseña y luego confirma su correo con un código; nunca la de un invitado ni la de nadie más (ADR-055).
 7. Tras completar el registro, una membresía activa entra directamente al workspace y varias membresías presentan un selector de organización.
 
 ### HU-STUDIO-002 — Cerrar sesión
@@ -343,6 +344,7 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 4. Si trabajo solo, mi organización es mi propia práctica: sirve como frontera de operación y no implica tener una empresa constituida.
 5. No existe una marca permanente de "independiente": esta misma organización puede incorporar equipo después sin cambiar de identidad ni migrar nada.
 6. Reintentar no crea una segunda organización.
+7. *Añadido el 18 de diciembre de 2026 (TECH-403).* **Mi organización nace esperando a Allfit One.** Puedo armar mi catálogo, mis programas, mis sedes y mi equipo desde el primer día, pero no puedo invitar clientes hasta que Allfit One la active desde Backoffice: un cliente recibe Pro por mí y me comparte sus datos, y por eso alguien de Allfit revisa primero que la organización sea real. Si intento invitar antes, Studio me dice que la están revisando.
 
 ### HU-STUDIO-008 — Actualizar los datos de la organización
 
@@ -435,6 +437,24 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 4. Si alguna terminación no se puede completar, no se cierra nada: no existe un cierre a medias.
 5. El cierre se coordina en una sola transacción PostgreSQL mediante contratos públicos estrechos de Organizaciones, Relaciones, Privacidad, Planificación, Ejecución y Nutrición. Ejecución cancela propuestas de corrección pendientes y Nutrición cancela propuestas nutricionales pendientes. Ningún dominio escribe directamente tablas de otro dominio.
 6. Si falla cualquier contrato público, también se revierten las cancelaciones y el estado organizacional: no queda un cierre parcial.
+
+### HU-STUDIO-092 — Elegir el tema de Studio
+
+**Como** integrante de un gimnasio
+**quiero** elegir entre el tema oscuro y el claro
+**para** trabajar con el que leo mejor, en cualquier navegador.
+
+`E-STUDIO-01` · importante
+
+**Criterios**
+
+1. Studio abre en oscuro. Es lo que ve quien nunca eligió.
+2. Elijo «Oscuro» o «Claro» en «Mi cuenta», y la pantalla cambia en el momento.
+3. La elección se guarda en mi cuenta: la encuentro al entrar desde otro navegador o desde otro equipo.
+4. La elección es mía y es de Studio. No cambia lo que ve el resto del equipo ni lo que veo en otro producto de Allfit One.
+5. Si no se pudo guardar, la pantalla vuelve al tema anterior y me lo dice.
+6. En un navegador donde ya entré veo mi tema desde el primer momento, sin un parpadeo del otro.
+7. El menú se queda oscuro en los dos temas. La página pública de Studio no cambia con mi elección.
 
 ---
 
@@ -1075,7 +1095,7 @@ Lo que queda de este lado es solo saber qué autorizó y qué no.
 
 ### HU-STUDIO-050 — Cancelar una asignación
 
-**Como** coach con asignación efectiva, admin u owner
+**Como** coach o suplente con asignación efectiva
 **quiero** cancelar un programa que administramos
 **para** detenerlo cuando ya no aplica.
 
@@ -1086,6 +1106,8 @@ Lo que queda de este lado es solo saber qué autorizó y qué no.
 1. Se cancelan **solo** las sesiones futuras que no se empezaron.
 2. Cancelar **no borra** historial: lo ya ejecutado y las sesiones pasadas permanecen.
 3. La asignación no desaparece del historial personal de la persona.
+4. Solo cancela quien atiende a la persona. Un admin u owner que no la atiende no cancela:
+   si el coach ya no está, primero reasigna la relación.
 
 ---
 
@@ -1663,6 +1685,7 @@ estado de pago de una persona no es un dato de entrenamiento.
 5. Desde cada aviso llego directo a donde se resuelve.
 6. Si no hay nada pendiente se dice, en lugar de mostrar una pantalla vacía.
 7. Un scope rechazado o revocado nunca reaparece como “permiso pendiente” ni como una acción para que el coach vuelva a solicitarlo. Las decisiones de scopes ocurren únicamente dentro de la aceptación de una nueva relación.
+8. Además de lo pendiente, veo cómo va lo que me corresponde según mi rol: como coach, cuánto cumplieron mis clientes en sus últimas ocho semanas cerradas; como admin, cuántas relaciones empezaron y terminaron cada mes y cuántos clientes tiene cada profesional. Es estado, no trabajo pendiente: no cambia lo que dice el criterio 6.
 
 > **Implemented as (STUDIO-74, backend).** `GET /studio/v1/organizations/{organizationId}/today`
 > (`OP-REL-020`). Each notice appears only when the caller's roles can resolve it, counts
@@ -1674,6 +1697,32 @@ estado de pago de una persona no es un dato de entrenamiento.
 > there is nothing to do. Staff never see training. Only clients who share
 > `relationship_training` are looked at, and each one evaluated leaves one line in her access
 > log. Failed charges join with `E-STUDIO-13`. The screen is `STUDIO-146`. See ADR-047.
+>
+> **Indicators (backend, allfitone#286).** The same read carries `indicators`, which are state
+> and never change `empty`; one the caller's roles do not open is absent.
+> `training_adherence` (`observe_training`) is what the clients the coach attends who share
+> `relationship_training` had due and logged, summed over their last eight closed weeks. It
+> comes out of the look the `training` notice already takes, so it adds no line to an
+> access log: the line each client gets per read now stands for eight weeks instead of one.
+> A session she hid from the relationship counts as not logged, and only sums travel, never
+> a name or a figure of one person. `relationship_changes` (`view_directory`) is the
+> relationships begun and ended in each of the last six months of the viewer's timezone
+> (`?timezone=`), absent without one. `professional_load` (`assign_professionals`) is the
+> clients each coach holds today, the ones who hold nobody included. See ADR-047,
+> decision 6.
+>
+> **Indicators on the screen (allfitone#287).** Studio's home draws them under the notices
+> and above the team, one panel each, with the charts of the Design System (`AreaChart`,
+> `BarChart` and `BarList`, `@allfitone/react` 0.17.1). They are states: ruled panels
+> without the lift of the notice cards, and none of them changes what criterion 6 says.
+> An indicator absent from the answer has no panel, so a coach reads adherence alone, and
+> an answer with no `indicators` draws the screen as it was. Adherence is a line on a
+> fixed scale of 0 to 100; a week that asked for nothing is a gap that reads «Sin sesiones
+> planeadas», never 0 %. A panel with nothing to plot says so in a sentence instead of
+> drawing empty axes. Every figure is one the server sent, repeated in a table for
+> assistive technology. The read sends the browser's timezone and asks again without it
+> when the server refuses the zone, so a refused zone costs one chart. The panels load in
+> a download of their own, paid for only by an answer that carries an indicator.
 
 ### HU-STUDIO-082 — Buscar a una persona de mi gimnasio
 
@@ -1831,7 +1880,7 @@ no usa ningún modelo: es una lectura normal de Studio y se escribirá en `E-STU
 | Épica | Historias | Imprescindibles |
 | --- | --- | ---: |
 | `E-STUDIO-00` Entrar | `HU-STUDIO-001` – `HU-STUDIO-004` | 4 de 4 |
-| `E-STUDIO-01` Perfil y organización | `HU-STUDIO-005` – `HU-STUDIO-013` | 5 de 9 |
+| `E-STUDIO-01` Perfil y organización | `HU-STUDIO-005` – `HU-STUDIO-013`, `HU-STUDIO-092` | 5 de 10 |
 | `E-STUDIO-02` Equipo, roles y membresías | `HU-STUDIO-014` – `HU-STUDIO-022`, `HU-STUDIO-085` – `HU-STUDIO-086` | 9 de 11 |
 | `E-STUDIO-03` Invitación de personas y directorio | `HU-STUDIO-023` – `HU-STUDIO-026`, `HU-STUDIO-087` | 4 de 5 |
 | `E-STUDIO-04` Responsable, suplencias y terminación | `HU-STUDIO-027` – `HU-STUDIO-033` | 3 de 7 |
@@ -1846,7 +1895,7 @@ no usa ningún modelo: es una lectura normal de Studio y se escribirá en `E-STU
 | `E-STUDIO-13` Planes y cobro | `HU-STUDIO-073` – `HU-STUDIO-080`, `HU-STUDIO-088` | 5 de 9 |
 | `E-STUDIO-14` Resumen del día | `HU-STUDIO-081` – `HU-STUDIO-084` | 3 de 4 |
 | `E-STUDIO-15` Asistente | `HU-STUDIO-089` – `HU-STUDIO-091` | 0 de 3 |
-| **Total** | **91 historias** | **45 imprescindibles** |
+| **Total** | **92 historias** | **45 imprescindibles** |
 
 El camino mínimo para lanzar es: entrar, crear el gimnasio con su equipo,
 invitar a una persona dentro del cupo, armar un programa y asignárselo, y ver

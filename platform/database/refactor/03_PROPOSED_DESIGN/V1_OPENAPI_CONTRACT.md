@@ -31,10 +31,16 @@ generado son el inventario exhaustivo.
 
 | Paso | Método y ruta | Operación | Request | Response | Caché |
 | --- | --- | --- | --- | --- | --- |
-| Iniciar autenticación Studio | `GET /studio/v1/auth/start` | `OP-IDN-025` | sin body | `302` hacia WorkOS + cookie temporal de `state` | `no-store` |
+| Iniciar autenticación Studio | `GET /studio/v1/auth/start` | `OP-IDN-025` | sin body; query opcional `reauthenticate` o `method=google` | `302` hacia WorkOS + cookie temporal de `state` | `no-store` |
+| Sign in to Studio with a password | `POST /studio/v1/auth/sessions` | `OP-IDN-076` | exact `Origin` + email and password | `204` + opaque cookie; `401` for any wrong credential; `403` from another origin | `no-store` |
+| Create a Studio account | `POST /studio/v1/auth/registrations` | `OP-IDN-077` | exact `Origin` + email and password | `202` always; `400` only for a weak password or malformed address | `no-store` |
+| Verify the Studio code | `POST /studio/v1/auth/registrations/verification` | `OP-IDN-078` | exact `Origin` + email, password and six-digit code | `204` + opaque cookie; `401` otherwise | `no-store` |
+| Request Studio password recovery | `POST /studio/v1/auth/password-resets` | `OP-IDN-079` | exact `Origin` + email | `202` always | `no-store` |
 | Completar autenticación Studio | `GET /studio/v1/auth/callback` | `OP-IDN-026` | query `code`, `state` | `303` a Studio + cookie opaca; `303` to the landing with `?access=expired` and no cookie when the `state` expired | `no-store` |
 | Consultar sesión Studio | `GET /studio/v1/session` | `OP-IDN-027` | `cookieAuth` | `StudioSession` | `private, no-store` |
 | Cerrar sesión Studio | `POST /studio/v1/auth/logout` | `OP-IDN-028` | `Origin` exacto + cookie opcional + `reason` (`manual`, `inactivity` o `recovery`) | `303` hacia logout alojado | `no-store` |
+| Leer mis preferencias de Studio | `GET /studio/v1/me/preferences` | `OP-IDN-068` | `cookieAuth` | `StudioPreferences`, con `theme` en `null` hasta que la persona elige | `private, no-store` |
+| Guardar mis preferencias de Studio | `PUT /studio/v1/me/preferences` | `OP-IDN-069` | `Origin` exacto + headers de comando + `StudioPreferencesPut` | `StudioPreferences`; `Idempotent-Replay` en un reintento | `no-store` |
 | Resolver invitación de equipo | `POST /studio/v1/invitations/resolve` | `OP-IDN-016` | `TeamInvitationResolveRequest` con token en cuerpo | `TeamInvitationPresentation` sin email | `no-store` |
 | Decidir invitación de equipo | `POST /studio/v1/invitations/decisions` | `OP-IDN-009` | headers de comando + token/decisión en cuerpo | `TeamInvitationDecisionResult` | `no-store` |
 | Emitir/listar invitaciones de equipo | `POST/GET /studio/v1/organizations/{organizationId}/invitations` | `OP-ORG-005/016` | comando de emisión / filtros y cursor | invitación creada / `TeamInvitationPage` | `no-store` |
@@ -43,6 +49,7 @@ generado son el inventario exhaustivo.
 | Asignar versión | `POST /studio/v1/organizations/{organizationId}/relationships/{relationshipId}/assignments` | `OP-PLN-010` | `ProgramAssignmentCreate` | `ProgramAssignment` | `no-store` |
 | List a relationship's assignments | `GET /studio/v1/organizations/{organizationId}/relationships/{relationshipId}/assignments` | `OP-PLN-018` | `limit`, `cursor` | `RelationshipAssignmentPage` | `private, no-store` |
 | Move a managed session | `PATCH /studio/v1/organizations/{organizationId}/planned-sessions/{plannedSessionId}` | `OP-PLN-012` | `PlannedSessionReschedule` | `RelationshipAssignmentSession` | `no-store` |
+| Read what an assignment prescribes | `GET /studio/v1/organizations/{organizationId}/assignments/{assignmentId}/prescription` | `OP-PLN-037` | — | `AssignmentPrescription` | `private, no-store` |
 | Adjust a prescription | `POST /studio/v1/organizations/{organizationId}/assignments/{assignmentId}/prescription-revisions` | `OP-PLN-013` | `PrescriptionRevisionCreate` | `PrescriptionRevision` | `no-store` |
 | Cancel a managed assignment | `POST /studio/v1/organizations/{organizationId}/assignments/{assignmentId}/cancellation` | `OP-PLN-014` | command headers + empty object | `AssignmentCancellation` | `no-store` |
 | Search movements, ours included | `GET /studio/v1/organizations/{organizationId}/movements` | `OP-CAT-009` | query `q`, `discipline`, `include_archived`, `limit`, `cursor` | `StudioMovementPage` | `private, no-store` |
@@ -80,7 +87,7 @@ generado son el inventario exhaustivo.
 | Read a client's health context | `GET …/clients/{personId}/health-context` | `OP-IDN-020` | query `limit`, `cursor` | `ClientHealthContextPage` | `private, no-store` |
 | Find a client by name | `GET /studio/v1/organizations/{organizationId}/clients` | `OP-REL-010` | query `status`, `q`, `limit`, `cursor` | `ClientDirectoryPage` | `private, no-store` |
 | Open the card of a client | `GET /studio/v1/organizations/{organizationId}/clients/{personId}` | `OP-REL-019` | path | `StudioClientCard` | `private, no-store` |
-| See what needs attention today | `GET /studio/v1/organizations/{organizationId}/today` | `OP-REL-020` | path | `StudioToday` | `private, no-store` |
+| See what needs attention today | `GET /studio/v1/organizations/{organizationId}/today` | `OP-REL-020` | path, query | `StudioToday` | `private, no-store` |
 | Show a body photo to a gym | `PUT /space/v1/body-photos/{photoId}/shares` | `OP-IDN-061` | `BodyPhotoShareCreate` | `BodyPhotoShare` | `no-store` |
 | Stop showing it | `DELETE /space/v1/body-photos/{photoId}/shares/{relationshipId}` | `OP-IDN-062` | path | `BodyPhotoShare` | `no-store` |
 | Listar lo que comparto | `GET /space/v1/consents` | `OP-PRV-013` | sin body | `SpaceConsentList` | `private, no-store` |
@@ -210,9 +217,16 @@ allfitone#204, merged and deployed on 9 November 2026.
   - `StudioClientLossReason` is `relationship_ended`, `assignment_ended` or
     `substitution_ended`.
 - **Today (`OP-REL-020`).** `getStudioToday`, tag *Studio Relationships*, `cookieAuth`,
-  `200`, `400`, `401`, `403` and `503`.
-  - `StudioToday` is `{organization_id, generated_at, empty, notices}`. Each notice is
-    optional, and an absent notice is one the caller cannot act on.
+  the optional query parameter `timezone` (`IanaTimeZone`); `200`, `400`, `401`, `403`,
+  `422` and `503`.
+  - `StudioToday` is `{organization_id, generated_at, empty, notices, indicators}`. Each
+    notice is optional, and an absent notice is one the caller cannot act on.
+  - `indicators` (allfitone#286) is optional, because the API and the database ship apart,
+    and so is each indicator in it: `StudioTodayTrainingAdherence` (`clients` and eight
+    `weeks` of `week_starts_on`, `planned`, `logged`), `StudioTodayRelationshipChanges`
+    (six `months` of `month`, `started`, `ended`) and `StudioTodayProfessionalLoad`
+    (`count`, `unassigned` and at most twelve `items` of `membership_id`, `display_name`,
+    `clients`). They carry no link: they are states, with nothing to resolve.
   - The notices are `StudioTodayInvitations` (clients and team), `StudioTodayRelationships`
     (unassigned and new), `StudioTodayTerminationRequests`, `StudioTodayTeam` and
     `StudioTodayTraining`, each with at most five items and a `StudioTodayLink` to the

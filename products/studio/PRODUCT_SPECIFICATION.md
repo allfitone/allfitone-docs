@@ -247,6 +247,8 @@ La navegación completa puede converger en cinco áreas principales:
 
 Configuración, ayuda y administración de cuenta permanecen como utilidades, no como el centro del producto.
 
+Decisión del 19 y el 20 de noviembre de 2026: Studio tiene tema oscuro y tema claro, y abre en oscuro. Cada persona elige el suyo en «Mi cuenta» y la elección se guarda en su cuenta, no en el navegador, así que la encuentra en cualquier equipo (`HU-STUDIO-092`). La elección es de la persona y de Studio: no cambia lo que ve el resto del equipo ni otro producto. El menú se queda oscuro en los dos temas y la página pública de Studio conserva su propio aspecto.
+
 ---
 
 ## 6. Las cinco áreas principales
@@ -258,6 +260,8 @@ El centro operativo diario.
 No debe ser un dashboard lleno de gráficas sin jerarquía. Debe responder:
 
 > **¿Qué necesita atención hoy?**
+
+Decisión del 19 de noviembre de 2026: el resumen trae desde la V1 tres gráficos, debajo de lo pendiente y nunca en su lugar. Cada uno responde una pregunta de quien lo ve: la adherencia de los clientes del coach en sus últimas ocho semanas cerradas, las relaciones que empiezan y terminan cada mes, y los clientes que tiene cada profesional. Siguen la regla de los avisos: lo que el rol no puede ver no aparece (`HU-STUDIO-081`, criterio 8).
 
 Puede mostrar, según rol y fase:
 
@@ -911,7 +915,7 @@ Propuesta inicial:
 
 Después de aprobar e implementar la baseline:
 
-- Dashboard operativo contextual.
+- Dashboard operativo contextual, más allá de los tres indicadores que el resumen trae desde la V1 (`HU-STUDIO-081`).
 - Flujos completos de revisión y seguimiento.
 - Mejoras de colaboración y reasignación.
 - Mensajería bajo un dominio y consentimiento propios.

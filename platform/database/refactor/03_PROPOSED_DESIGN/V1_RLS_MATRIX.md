@@ -500,6 +500,30 @@ Las pruebas se identifican como `T-<RECURSO>-<n>` y alimentan directamente la su
 - **`T-INV-7` (positiva)** — La expiración por lotes usa bloqueo con `SKIP LOCKED` y emite una sola evidencia por invitación.
 - **`T-INV-8` (negativa)** — Los límites persisten solo hashes SHA-256, nunca email o IP en claro.
 
+#### `SURFACE_PREFERENCE`
+
+| Actor | SELECT | INSERT | UPDATE | DELETE |
+| --- | --- | --- | --- | --- |
+| `A2` | Own | Own | Own | — |
+| Rest | — | — | — | — |
+
+- **RLS condition** — `access_control.is_self(person_id)` on `surface_preferences_select_self`, `_insert_self` and `_update_self`, for `allfit_owner`. Row security is enabled and forced, so it binds the owner too. There is no delete policy: a choice is replaced, never removed.
+- **Required context** — `actor_kind = 'person'` and `actor_person_id`. No organization context: the choice is hers wherever she works.
+- **Minimum grants** — `allfit_api` has no privilege on the table. It executes `identity.read_studio_preferences(uuid)` (`OP-IDN-068`) and `identity.put_studio_preferences(uuid, text, uuid, uuid, bytea)` (`OP-IDN-069`), both `security definer`, and nobody else does.
+- **The functions check the actor null-safely first.** The gate of `OP-IDN-017` compares with `<>`, so a transaction that names no person passes it; each function refuses with `is distinct from` before calling that gate, which then asks that she is active.
+- **No access record.** A theme is not sensitive and nobody but her reads it, so the read writes no `ACCESS_EVENT`.
+- **`T-IDN-RLS-25` (positive)** — She reads what she chose.
+- **`T-IDN-RLS-26` (negative)** — The neighbour does not read her theme.
+- **`T-IDN-RLS-27` (negative)** — Nor chooses it for her, and the neighbour's own stays unchosen: nothing of one person reaches another.
+- **`T-IDN-RLS-28` (negative)** — An account that is not a person yet reads no preference and keeps none.
+- **`T-IDN-RLS-29` (negative)** — A closed account reads none and keeps none, which is the answer `OP-IDN-017` gives her.
+- **`T-IDN-RLS-30` (negative)** — A transaction that names no acting person reads none and keeps none.
+- **`T-IDN-RLS-31` (negative)** — Straight at the table, the neighbour sees no row of hers, while she sees her own.
+- **`T-IDN-RLS-32` (negative)** — The neighbour cannot write a row in her name.
+- **`T-IDN-RLS-33` (negative)** — The runtime role cannot read the table nor write a row.
+- **As implemented (allfitone, `feat/studio-theme-preference`, migration `20261212090000_a_person_keeps_her_theme_for_studio.sql`).** Tests in `T-IDN-STUDIO-PREFERENCES-01`; `T-IDN-PHY-25` holds that row security is on and forced, `T-IDN-PHY-26` that nobody calls the two functions by default.
+- **Finding, not changed here.** `identity.require_professional_actor` compares the actor with `<>`, so with `app.actor_kind = 'person'` and no acting person it raises nothing. It guards `OP-IDN-017`, `OP-IDN-010` and the credential operations. No row leaks, because the `is_self` policies return none, but the function answers instead of refusing. The shared guard was left as it is: changing it changes the authorization of those operations and belongs in a migration of its own.
+
 ### 7.2 Organizaciones
 
 #### `ORGANIZATION` · `ORGANIZATION_TYPE` · `ORGANIZATION_TYPE_TRANSITION` · `ORGANIZATION_SITE`
@@ -802,7 +826,7 @@ El recurso más sensible del modelo: es el que convierte una relación en acceso
   - **The function's filter:** `subject_person_id` is the actor's person (`42501` otherwise), `actor_person_id` is somebody else, `occurred_at` is within 24 months, and an optional `scope_code`. An event whose subject is an organization never matches, because its `subject_person_id` is null.
   - **`T-ACCESS-4`:** each row says whether the reader was holder or cover at that instant, and `break_glass` and `support_metadata` reads come as `allfit_team` with the person's name. `T-PRV-ACCESSLOG-01` asserts both.
   - **`T-ACCESS-10`:** `T-PRV-ACCESSLOG-01` asserts that she sees only her own events, that nobody reads another person's log, and that the table stays closed to `allfit_api`.
-- **As implemented, today writes here (STUDIO-74).** `OP-REL-020` writes one `live`, `allowed` row per client whose training it evaluates (`resource = 'relationships.studio_today'`, `purpose = 'studio_attention_today'`) through `privacy.log_access_event`, and none for a client without an active `relationship_training` grant (`T-REL-TODAY-02`).
+- **As implemented, today writes here (STUDIO-74).** `OP-REL-020` writes one `live`, `allowed` row per client whose training it evaluates (`resource = 'relationships.studio_today'`, `purpose = 'studio_attention_today'`) through `privacy.log_access_event`, and none for a client without an active `relationship_training` grant (`T-REL-TODAY-02`). Since allfitone#286 that row stands for the planned sessions of her last eight closed weeks, not of one: `training_adherence` is worked out in the same look, under the same grant, and writes no row of its own (`T-REL-TODAY-03`).
 
 #### `ERASURE_REQUEST` · `RETENTION_POLICY` · `DISPOSITION_CASE` · `DISPOSITION_ITEM` · `DISPOSITION_EVENT`
 
@@ -975,7 +999,7 @@ La regla estructural de este dominio: **el contenido pertenece a quien lo creó;
 - **`T-ASG-7` (positiva)** — Una adaptación personal crea una revisión de prescripción **sin** editar plantilla ni programa publicados.
 - **`T-ASG-8` (positiva)** — Eliminar el programa propio (`OP-PLN-034`) deja su asignación personal en `ended` **sin borrar la fila**: el grant de arriba sigue sin `DELETE` y `UPDATE(lifecycle)` es todo lo que la operación necesita. Ninguna asignación de otra persona, ni ninguna originada por una relación, cambia de estado.
 - **`T-ASG-9` (negativa)** — Un vecino no termina la asignación de otro eliminando un programa: la operación no ve el programa ajeno, así que tampoco ve la asignación que cuelga de él.
-- **As implemented (STUDIO-41..43, migration `20261105090000_a_coach_manages_what_the_gym_assigned.sql`).** The coach writes through commands, never directly: `PRESCRIPTION_REVISION` has `_select_self`, `_select_managing` (`read`) and `_insert_managing` (`contribute`, open period, `active` assignment, and the author must be the actor's own professional assignment); it is append-only by trigger. Cancelling is a command that runs under the contract scope `assignment_administration`, keyed by the assignment id and opened only after the command has decided the actor may: `program_assignments_select/update_administration` and `assignment_management_periods_select/update_administration`. That is how an administrator or owner, who fails `can_access` because she does not attend the person, cancels; outside the command she reads none of it (`T-PLN-MANAGE-RLS-24..26`), and no coach ends an assignment or closes a period by writing it (`RLS-34/35`).
+- **As implemented (STUDIO-41..43, migration `20261105090000_a_coach_manages_what_the_gym_assigned.sql`).** The coach writes through commands, never directly: `PRESCRIPTION_REVISION` has `_select_self`, `_select_managing` (`read`) and `_insert_managing` (`contribute`, open period, `active` assignment, and the author must be the actor's own professional assignment); it is append-only by trigger. Cancelling is a command that runs under the contract scope `assignment_administration`, keyed by the assignment id and opened only after the command has decided the actor may: `program_assignments_select/update_administration` and `assignment_management_periods_select/update_administration`. It was also how an administrator or owner, who fails `can_access` because she does not attend the person, cancelled; since migration `20261208090000_only_who_attends_her_stops_a_program.sql` she does not (`RLS-30/32`). The scope stays because no coach ends an assignment or closes a period by writing it (`RLS-34/35`), and outside a command an administrator reads none of it (`T-PLN-MANAGE-RLS-24..26`). `OP-PLN-037` opens the same scope for one lookup, which relationship the assignment came from, and answers nothing from it: the formula of `OP-PLN-018` is then applied to that relationship, and an outsider is refused whatever the id (`RLS-44/51`).
 - **As implemented (STUDIO-16, migration `20261106090000_an_invitation_can_offer_a_first_program.sql`).** The managed assignment and its sessions an accepted invitation creates are hers, so `program_assignments_all_self` and `planned_sessions_all_self` admit them. The organization's management period is not: `assignment_management_periods_insert_invitation` admits it only for her, open, under the scope `invitation_program` of a still-pending program intent whose relationship intent materialized that relationship. Tests: `T-REL-INVITE-PROGRAM-RLS-01` (no scope, refused) and `-RLS-06` (an answered proposal opens nothing more).
 
 #### `PLANNED_SESSION` · `PLANNED_SESSION_EXECUTION`

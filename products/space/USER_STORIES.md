@@ -870,6 +870,10 @@ Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera 
 5. Si un dato está retenido por una obligación, se me informa como suspendido, con el motivo y hasta cuándo.
 6. El plazo objetivo de resolución es de 30 días.
 
+> **Alcance de la primera entrega (`TECH-398`).** Solo la cuenta completa, y de inmediato tras confirmar dos veces. Se eliminan salud, cuerpo, nutrición y entrenamiento; se anonimiza mi identidad; se conservan de forma restringida, sin mi identidad y por 10 años, los pagos y lo que los sostiene y la prueba de lo que autoricé. No puedo borrarla mientras sea dueña de una organización. Si pago Pro en App Store o Google Play, antes de confirmar se me avisa que la tienda sigue cobrando hasta que lo cancele allí; el aviso no impide borrarla. Las categorías sueltas quedan para una entrega siguiente.
+>
+> **Desde `TECH-410`**, mi cuenta borrada no vuelve a abrirse con mi usuario mientras el proveedor de identidad lo borra: la API responde `403 account-closed`, y una sesión que siguiera abierta en otro teléfono se cierra con el aviso de cuenta borrada.
+
 ### HU-SP-036 — Seguir el estado de mi solicitud de eliminación
 
 **Como** persona que pidió la eliminación de sus datos
@@ -1332,6 +1336,7 @@ y no por la persona— y se retiró a su vez tres días después, cuando quedó 
 13. En una superserie también corre el descanso de cada ejercicio, y mientras corre me dice cuál sigue de la cadena.
 14. **Puedo cambiar el descanso de un ejercicio desde la sesión**, y el cambio es de hoy: la rutina sigue con el suyo.
 15. Si salgo de la aplicación o bloqueo el teléfono, me avisa cuando el descanso termina. Si no di permiso para avisos, la cuenta atrás sigue igual dentro de la sesión.
+16. *Añadido el 18 de diciembre de 2026 (TECH-400).* **Lo que marco no se pierde aunque se corte la red o se cierre la aplicación.** Cada cambio queda primero en el teléfono y se envía solo, uno tras otro, reintentando cada vez más espaciado hasta que llega, sin pedirme nada. Si el servidor tiene una versión de la sesión que el teléfono no conocía, gana la del teléfono, que es lo último que marqué; solo deja de intentarlo si la sesión ya se cerró en otro lado. Lo pendiente se borra del teléfono al terminar o descartar la sesión, y al cerrar sesión, después del aviso de `HU-SP-003`.
 
 ### HU-SP-056 — Cerrar la sesión
 
@@ -2354,7 +2359,7 @@ Los embajadores se escribirán como historias cuando se cierren sus reglas (`TEC
 
 **Criterios**
 
-1. Para los premios solo cuentan los referidos activos: confirmaron su correo, crearon su cuenta de Allfit Space después del lanzamiento, con el mismo correo, y registraron 3 entrenamientos o comidas en sus primeros 14 días (estrategia de lanzamiento v1.2).
+1. Para los premios solo cuentan los referidos activos: confirmaron su correo, crearon su cuenta de Allfit Space después del lanzamiento, con el mismo correo, y registraron entrenamientos o comidas en al menos 5 días distintos de sus primeros 14 días (decisión del dueño del 18 de noviembre de 2026; la estrategia de lanzamiento v1.2 decía 3 registros).
 2. Niveles: 5 referidos dan 1 mes, 15 dan 2 meses, 30 dan 3 meses y 100 dan 1 año de Allfit Pro y merch de Allfit One.
 3. **Los niveles se suman:** recibo el premio de cada nivel que alcanzo. Con 30 referidos recibo 1 + 2 + 3 = 6 meses; con 100, 18 meses y el merch.
 4. Cada premio me llega por correo como un código de oferta de la tienda del teléfono en que creé mi cuenta, tomado de la bolsa que carga el equipo (`HU-BO-036`). Cada código se entrega una sola vez y queda registrado a quién.
