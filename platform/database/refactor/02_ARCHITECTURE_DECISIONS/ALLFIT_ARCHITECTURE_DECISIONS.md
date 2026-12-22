@@ -8021,7 +8021,8 @@ password sign-in is proven to carry `auth_time`.
 
 **Status:** accepted. The owner closed its thirteen decisions on 19 December 2026 and ordered
 phase 0 on 22 December 2026. Phases 1 to 5 each wait for the exit of the one before and, where
-«What still depends on someone» says so, for a person. Nothing of this ADR is built yet.<br>
+«What still depends on someone» says so, for a person. Built so far: the events of decision 2
+(allfitone#400).<br>
 **Date:** 22 December 2026<br>
 **Complements:** ADR-053, which keeps the domain, the consent and the weekly summary.<br>
 **Modifies:** ADR-041 and ADR-045 (fallback between models and where a task's model is set) and
@@ -8082,7 +8083,8 @@ language and units per person, account erasure, and Studio's home, which already
   `execution.session_completed.v1`, `execution.session_revised.v1`,
   `execution.session_annulled.v1`, `execution.session_abandoned.v1`,
   `intelligence.consent_given.v1` and `intelligence.consent_withdrawn.v1`. They carry
-  identifiers, an instant and a time zone.
+  identifiers and an instant, and a session its time zone. The consent carries none: no time
+  zone is kept for a person.
 - A trigger on `system.outbox_events` copies the event types it cares about to
   `intelligence.inbox`, only for a person whose consent is in force. For anyone else no row exists.
 - Work is claimed one person at a time, ten minutes after her last event, so what she corrects is
