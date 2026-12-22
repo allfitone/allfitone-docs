@@ -5443,7 +5443,8 @@ never a technical name. Rules that govern the whole domain:
 - **No transaction is open while a model is asked.** Asking is two transactions with the
   model between them.
 - A capability's own operations are written by the pull request that builds it. Today the
-  domain has the consent and the weekly summary of Space.
+  domain has the consent and the weekly summary of Space. `OP-ITL-007` to `OP-ITL-020` are
+  reserved by `ADR-057`, which also changes what a run keeps once its steps are built.
 
 | ID | Operation | Type | Actor |
 | --- | --- | --- | --- |

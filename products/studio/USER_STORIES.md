@@ -103,7 +103,7 @@ vence por separado; decidir una no decide las demás.
 | CRM y pipeline comercial | Diferido |
 | Mensajería con clientes | Diferida |
 | Cambiar colores, logo o tipografía de la aplicación | Marca blanca diferida |
-| Que el asistente publique, asigne o actúe por su cuenta | Diferido. El asistente resume (`E-STUDIO-15`), fuera del alcance BETA |
+| Que el asistente publique, asigne o actúe por su cuenta | Diferido. El asistente avisa y propone, y el profesional confirma (`E-STUDIO-15`), fuera del alcance BETA |
 | Roles a medida o permisos por sede | Fuera de esta versión |
 | Menores de 18 años | Fuera de esta versión |
 
@@ -201,10 +201,12 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 | `HU-STUDIO-086` | `HU-STUDIO-001`, `HU-STUDIO-085` |
 | `HU-STUDIO-087` | `HU-STUDIO-023` |
 | `HU-STUDIO-088` | `HU-STUDIO-073`, `HU-STUDIO-075` |
-| `HU-STUDIO-089` | `HU-STUDIO-054`, `HU-STUDIO-083`, `HU-STUDIO-091` |
+| `HU-STUDIO-089` | `HU-STUDIO-081`, `HU-STUDIO-083`, `HU-STUDIO-091` |
 | `HU-STUDIO-090` | `HU-STUDIO-089` |
 | `HU-STUDIO-091` | `HU-STUDIO-001` |
 | `HU-STUDIO-092` | `HU-STUDIO-001` |
+| `HU-STUDIO-093` | `HU-STUDIO-049`, `HU-STUDIO-089` |
+| `HU-STUDIO-094` | `HU-STUDIO-057`, `HU-STUDIO-089` |
 
 ---
 
@@ -1799,79 +1801,119 @@ estado de pago de una persona no es un dato de entrenamiento.
 
 ## E-STUDIO-15 · Asistente
 
-El asistente le resume al profesional lo que su cliente hizo, a partir de lo que esa persona
-ya le comparte. Su nombre comercial no está cerrado; aquí se llama «el asistente». Las
-decisiones de diseño están en `ADR-053`.
+El asistente mira lo que cada cliente registra y comparte, le dice al profesional a quién vale la
+pena mirar y le deja un cambio listo para confirmar. Lo que el profesional decide vuelve a Space
+explicado. En pantalla se llama «Spot»; aquí, «el asistente». Las decisiones de diseño están en
+`ADR-053` y `ADR-057`.
 
-Cinco reglas gobiernan la épica:
+Seis reglas gobiernan la épica:
 
-1. **LA FÓRMULA no cambia.** El asistente lee lo que el profesional puede ver en pantalla en
-   ese momento, y nada más.
+1. **LA FÓRMULA no cambia.** El asistente lee para el profesional lo que esa persona puede ver en
+   pantalla en ese momento, y nada más.
 2. **Además hace falta la autorización de IA de la persona.** Es suya y se la da a Allfit One
    desde su aplicación; no es una categoría que el gimnasio solicite.
-3. **Nada derivado de un cliente se guarda para el gimnasio.**
-4. **El asistente no publica ni asigna.** Eso es siempre un acto del profesional.
-5. **Viene desde el plan Starter.** El plan Free no lo tiene.
+3. **El asistente no publica, no asigna y no ajusta.** Propone, y el cambio lo hace el profesional
+   al confirmar, con su nombre.
+4. **Al cliente no se le contradice delante de su coach.** Una propuesta de cambio va solo al
+   profesional; el cliente la conoce cuando ya se confirmó.
+5. **Todo aviso trae su evidencia:** las sesiones y las cifras de donde salió.
+6. **No hay chat en esta versión.** Se responde con un toque.
 
-Esta épica cubre la primera entrega: el resumen del cliente. El borrador de programa o de
-ajuste se escribirá con su entrega. El aviso de clientes que dejaron de entrenar o de registrar
-no usa ningún modelo: es una lectura normal de Studio y se escribirá en `E-STUDIO-14`.
+Dos cambios quedan listos en esta versión: un ajuste de prescripción y una observación escrita. Los
+dos entran por las mismas reglas que si se hicieran a mano.
 
-> **Pendiente.** Estas historias no forman parte del alcance BETA ratificado. El número de usos
-> por plan no está decidido, y los planes de Studio (Free, Starter y superiores) vienen del
-> modelo de precios, que sigue en borrador. Nada está construido.
+> **Pendiente.** Estas historias no forman parte del alcance BETA ratificado, y nada está
+> construido. Los planes de Studio (Free, Starter y superiores) todavía no existen en la base.
+> Mientras tanto el asistente depende del Pro de la persona, propio o por su gimnasio, y de que el
+> gimnasio esté activo.
 
-### HU-STUDIO-089 — Ver el resumen de un cliente antes de su sesión
+### HU-STUDIO-089 — Enterarme de lo que el asistente vio en mis clientes
 
 **Como** coach con asignación vigente
-**quiero** un resumen de lo que hizo mi cliente
-**para** llegar a la sesión sabiendo qué mirar.
+**quiero** que el asistente me diga a quién mirar y por qué
+**para** llegar antes de que un cliente se estanque o deje de venir.
 
 `E-STUDIO-15` · después
 
 **Criterios**
 
-1. Lo pido desde la ficha de la persona. Cubre las últimas dos semanas y las compara con las dos anteriores.
-2. Solo usa las categorías que esa persona nos comparte y que yo puedo leer en ese momento. Sin la categoría de comidas no habla de comidas; sin la de cuerpo no habla de medidas.
-3. Quien no puede ver los datos de esa persona en pantalla tampoco puede pedir su resumen.
-4. Una sesión que la persona ocultó no aparece ni cambia el resumen, y nada indica que falte.
-5. Dice qué hizo la persona y qué conviene mirar. No diagnostica, no infiere condiciones médicas ni receta.
-6. Dice que fue generado y con qué categorías.
-7. Cada vez que lo pido queda una línea en el registro de accesos de la persona, antes de consultar al modelo. Si esa línea no se puede escribir, no se envía nada.
-8. Al modelo no va el nombre de la persona ni ningún dato que la identifique.
-9. No se guarda. Si lo quiero otra vez lo pido otra vez, y cuenta como otro uso.
-10. Si el asistente no responde, veo la ficha como siempre, sin resumen y sin un texto inventado.
+1. En «Qué necesita atención hoy» (`HU-STUDIO-081`) veo los avisos que no he visto y las propuestas que esperan mi decisión.
+2. Un aviso sale de una de seis señales: sesiones perdidas, estancamiento, caída, progreso, nutrición o plan por terminar. Dice los datos en que se apoya.
+3. Solo usa las categorías que esa persona nos comparte y que yo puedo leer en ese momento. Una sesión que ocultó no aparece, y nada indica que falte.
+4. Recibo como máximo un aviso al día por cliente.
+5. Las sesiones perdidas de un cliente salen en una sola entrada, la que el inicio ya muestra, y no en dos.
+6. Una entrada se va sola cuando marco visto el aviso, decido la propuesta o esta vence.
+7. En la ficha de la persona (`HU-STUDIO-083`) veo los avisos recientes y las propuestas decididas, con su resultado.
+8. Dice que fue generado. No diagnostica, no infiere condiciones médicas ni receta.
+9. Si el modelo no responde recibo igual el aviso, escrito por una regla.
 
-### HU-STUDIO-090 — Saber por qué el asistente no está disponible para un cliente
+### HU-STUDIO-090 — Saber por qué el asistente no dice nada de un cliente
 
-**Como** coach que pidió un resumen
-**quiero** saber por qué no lo obtuve
-**para** no pensar que la aplicación está fallando.
+**Como** coach
+**quiero** saber cuándo el asistente no está mirando a un cliente
+**para** no creer que todo va bien solo porque no me avisó.
 
 `E-STUDIO-15` · después
 
 **Criterios**
 
-1. Si la persona no ha autorizado el uso de IA, se me dice eso.
+1. Si la persona no ha autorizado el uso de IA, su ficha lo dice.
 2. Ese aviso no dice si la persona tiene datos, ni cuándo decidió, ni si retiró la autorización o nunca la dio.
 3. Studio no ofrece ninguna acción para pedirle la autorización: es decisión suya y la toma en su aplicación.
-4. Los demás motivos se distinguen: nuestro plan no incluye el asistente, llegué al límite de usos, o el asistente no responde ahora.
+4. Los demás motivos se distinguen: el plan de la persona no lo incluye, el asistente está apagado, por mí o por el gimnasio, o ya usó lo que su plan trae este mes.
 5. Nada de esto cambia lo que ya puedo ver de esa persona en pantalla.
 
-### HU-STUDIO-091 — Saber si nuestro plan incluye el asistente
+### HU-STUDIO-091 — Elegir cuánto hace el asistente
 
-**Como** owner o admin
-**quiero** ver si el plan del gimnasio incluye el asistente y cuánto se ha usado
-**para** decidir si nos sirve el plan que tenemos.
+**Como** profesional o dueño del gimnasio
+**quiero** elegir hasta dónde llega el asistente
+**para** que trabaje como trabajamos nosotros.
 
 `E-STUDIO-15` · después
 
 **Criterios**
 
-1. El asistente viene desde el plan Starter. En Free veo qué es y desde qué plan viene; no se envía nada.
-2. El límite de usos es por profesional. Cada uno ve los suyos.
-3. Como owner o admin veo los usos de todo el equipo, sin ver sobre qué clientes se hicieron.
-4. Bajar de plan no borra nada de lo que el gimnasio ya tiene.
+1. Cada profesional elige en «Mi cuenta» entre tres niveles: apagado, que avise, o que avise y proponga.
+2. El dueño fija el máximo del equipo. Cada profesional puede bajar de ahí, nunca subir.
+3. Con el nivel «que avise», lo que habría sido una propuesta llega como aviso.
+4. Desde un aviso o una propuesta puedo decir «no me avises de esto» para ese cliente y ese tipo. Veo lo que callé y lo vuelvo a encender.
+5. Fuera de Studio recibo como máximo un correo cada 24 horas, que dice cuántas cosas esperan, sin cifras ni ejercicios. Lo apago en «Mi cuenta».
+6. Nadie más del equipo ve qué descarté ni qué callé.
+
+### HU-STUDIO-093 — Confirmar, ajustar o descartar un cambio propuesto
+
+**Como** coach con asignación vigente
+**quiero** decidir sobre un cambio que el asistente dejó listo
+**para** ajustar el plan de mi cliente sin armarlo desde cero.
+
+`E-STUDIO-15` · después
+
+**Criterios**
+
+1. Veo qué cambia, desde qué valor y hacia cuál, por qué, y las sesiones en que se apoya, con las cargas en la unidad del plan.
+2. Confirmo, ajusto los valores antes de confirmar, o descarto con un motivo. Mientras no decida, el plan no cambia y mi cliente no se entera.
+3. Confirmar cumple las mismas reglas y exige los mismos permisos que un ajuste a mano (`HU-STUDIO-049`). El autor soy yo, y queda dicho que salió de una propuesta.
+4. Si una propuesta trae varios cambios, entran todos o ninguno.
+5. Si el plan cambió después de que se escribió la propuesta, no se aplica y se me dice qué cambió.
+6. Confirmar dos veces hace el cambio una sola vez.
+7. La propuesta vence a los 14 días. Se cancela sola si termina la relación, si la persona deja de compartir su entrenamiento o retira su autorización de IA, o si anula u oculta una sesión de la evidencia.
+8. Si la persona comparte su contexto de salud y declaró una molestia vigente, no se propone subir carga ni volumen en esa zona. Si no lo comparte, no se me dice que existe.
+9. Tres semanas después veo si la persona mejoró, siguió igual o bajó.
+
+### HU-STUDIO-094 — Dejar una observación que el asistente escribió
+
+**Como** coach con asignación vigente
+**quiero** partir de una observación ya escrita
+**para** decirle algo a mi cliente en el momento en que sirve.
+
+`E-STUDIO-15` · después
+
+**Criterios**
+
+1. Cuando un cliente lleva sesiones perdidas y mi nivel es «que avise y proponga», encuentro una observación escrita para esa persona.
+2. La edito, la confirmo o la descarto. Mientras no la confirme, mi cliente no la ve.
+3. Al confirmarla queda como una observación mía, con las mismas reglas de siempre (`HU-STUDIO-057`), y puedo corregirla después (`HU-STUDIO-058`).
+4. Habla de lo que la persona hizo y no la juzga, ni nombra una condición médica.
 
 ---
 
@@ -1894,8 +1936,8 @@ no usa ningún modelo: es una lectura normal de Studio y se escribirá en `E-STU
 | `E-STUDIO-12` Nutrición | `HU-STUDIO-068` – `HU-STUDIO-072` | 0 de 5 |
 | `E-STUDIO-13` Planes y cobro | `HU-STUDIO-073` – `HU-STUDIO-080`, `HU-STUDIO-088` | 5 de 9 |
 | `E-STUDIO-14` Resumen del día | `HU-STUDIO-081` – `HU-STUDIO-084` | 3 de 4 |
-| `E-STUDIO-15` Asistente | `HU-STUDIO-089` – `HU-STUDIO-091` | 0 de 3 |
-| **Total** | **92 historias** | **45 imprescindibles** |
+| `E-STUDIO-15` Asistente | `HU-STUDIO-089` – `HU-STUDIO-091`, `HU-STUDIO-093` – `HU-STUDIO-094` | 0 de 5 |
+| **Total** | **94 historias** | **45 imprescindibles** |
 
 El camino mínimo para lanzar es: entrar, crear el gimnasio con su equipo,
 invitar a una persona dentro del cupo, armar un programa y asignárselo, y ver

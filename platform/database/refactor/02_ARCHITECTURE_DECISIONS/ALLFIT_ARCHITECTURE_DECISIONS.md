@@ -60,6 +60,7 @@
 | ADR-050 | The Allfit Space waitlist is a domain of its own, and forgets who never joins |
 | ADR-053 | The assistant is one domain for Space and Studio, and a model sees only what its person agreed to |
 | ADR-055 | Studio signs people in and up on its own screens |
+| ADR-057 | The assistant watches with rules, drafts with a model, and a person confirms |
 
 Cada sección conserva su contexto, decisión, invariantes, consecuencias y pruebas. Las nuevas decisiones de arquitectura de esta refactorización deben añadirse a este mismo documento.
 
@@ -5144,6 +5145,9 @@ proveedores externos y a la IA nutricional. El resto de ADR-027 sigue vigente.
 > Claude Sonnet 4.6 on Amazon Bedrock, under a consent text of its own. It was applied in
 > production on 16 November 2026; what this ADR says about the vendor describes the route that
 > answered until then, which stays in the code.
+>
+> **Amended by [ADR-057](#adr-057-the-assistant-watches-with-rules-drafts-with-a-model-and-a-person-confirms)**,
+> on 22 December 2026: a task may fall back to a second model once that model passes its evaluation. Recognition has none yet.
 
 ### Contexto
 
@@ -5735,7 +5739,10 @@ que quedó sin movimiento.
 passed again on 15 November 2026 with what decision 8 changes. Decision 10 was applied
 in production on 16 November 2026 (allfitone#187): food recognition answers on Amazon Bedrock.<br>
 **Date:** 6 November 2026, revised 15 and 16 November 2026<br>
-**Complements:** ADR-041, whose food recognition now asks its model through this port.
+**Complements:** ADR-041, whose food recognition now asks its model through this port.<br>
+**Amended by:** [ADR-057](#adr-057-the-assistant-watches-with-rules-drafts-with-a-model-and-a-person-confirms),
+on 22 December 2026: the model of each role comes from a table
+backed by a passing evaluation, a role may have a fallback, and the port gains tools and turns.
 
 ### Context
 
@@ -7503,7 +7510,12 @@ to be built. Its first piece, the AI consent, is allfitone#270, and its second, 
 summary's backend, is allfitone#271; «What is built» says how far each goes.<br>
 **Date:** 15 November 2026<br>
 **Complements:** ADR-045, whose port is how every capability here asks a model.<br>
-**Opens the gate of:** ADR-021, for «IA contextual, recomendaciones automáticas, agentes».
+**Opens the gate of:** ADR-021, for «IA contextual, recomendaciones automáticas, agentes».<br>
+**Amended by:** [ADR-057](#adr-057-the-assistant-watches-with-rules-drafts-with-a-model-and-a-person-confirms),
+on 22 December 2026. It changes decision 1 (signals and proposals
+take the place of the client summary and the drafts of an adjustment), decision 5 (the assistant
+reads as itself), decisions 7 and 8 (the steps of a run keep their typed results for 90 days) and
+decision 10 (ceilings live in the plan catalogue). The consent and the weekly summary stand.
 
 ### Context
 
@@ -8002,3 +8014,379 @@ password sign-in is proven to carry `auth_time`.
 - A Space token or a Space password sign-in never opens a Studio session.
 - Sandbox release gate in `AUTHKIT_OPERATIONS.md`: create an account, redeem the code, complete
   personal activation; sign in; wrong password; recover; Google.
+
+---
+
+## ADR-057 — The assistant watches with rules, drafts with a model, and a person confirms
+
+**Status:** accepted. The owner closed its thirteen decisions on 19 December 2026 and ordered
+phase 0 on 22 December 2026. Phases 1 to 5 each wait for the exit of the one before and, where
+«What still depends on someone» says so, for a person. Nothing of this ADR is built yet.<br>
+**Date:** 22 December 2026<br>
+**Complements:** ADR-053, which keeps the domain, the consent and the weekly summary.<br>
+**Modifies:** ADR-041 and ADR-045 (fallback between models and where a task's model is set) and
+ADR-053 (what a run keeps, who reads, and the capabilities of its first slices). The section
+«What this changes in earlier decisions» says exactly what.
+
+### Context
+
+ADR-053 gave the assistant a domain, a consent and one capability a person asks for: the weekly
+summary. What the owner defined afterwards is a circuit between products. What happens in Space
+is noticed, interpreted and turned into a change ready to confirm: in Studio for the
+professional, in Space for whoever trains alone. The first version has no chat.
+
+The platform cannot do that today, for four reasons:
+
+- Only a signed-in person can read anyone's data. The domain functions demand
+  `access_control.actor_kind() = 'person'` and the access log demands `actor_person_id`.
+- Finishing, revising, annulling or abandoning a session writes no event, and neither does
+  giving or withdrawing the AI consent.
+- The outbox serves one consumer per event type, with no grouping by person and no delay.
+- `packages/ai-provider` asks one question and gets one answer. It has no tools and no turns.
+
+It also has what this does not need to rebuild: notices with push and email, a plan catalogue,
+language and units per person, account erasure, and Studio's home, which already is an inbox.
+
+### Words, and what they are not
+
+- The **assistant** is an actor of the platform, shown to people as «Spot». That name is copy and
+  never a technical name (ADR-045, decision 7).
+- A **signal** is a SQL rule with thresholds that a person's data met. It is not a model's opinion.
+- A **notice** says something. A **proposal** offers a change with a fixed shape, waiting for a
+  person. Neither is a change.
+- A **run** turns one signal into one notice or one proposal for one recipient.
+- A **role** is what a step asks of a model, such as `draft.proposal`. It is not a model.
+- The **recipient** is who decides: the assigned professional or, without one, the person herself.
+- The **census** counts how many people each rule would open for. It keeps sums and no person.
+
+### Decision
+
+**1. The assistant is an actor of its own, and it can only read.**
+
+- `identity.actor_kind` gains `assistant`. The database role `allfit_assistant` holds no
+  permission over any table or domain command. It executes named `intelligence.*` functions only.
+- Domain commands keep demanding `person`, so they refuse it.
+- Every read repeats five checks: an open run, the consent in force, the category shared with the
+  recipient, the limits of size and dates, and its line in the access log.
+- `privacy.access_events` accepts a person or a run (`actor_run_id`) as its author, never both.
+- **It never shows someone what they could not open themselves.** For a professional, a run reads
+  only what the person shares in that relationship and enters through the same screening of hidden
+  sessions Studio uses (ADR-020). For the person, it reads what is hers.
+- Identity, free text and body measures never enter a context. Of her health context only the
+  kind and the body area enter, never the description.
+- `worker` is not reused: its powers over erasure, payments and notices stay apart from these.
+
+**2. It hears through an inbox in PostgreSQL and a clock.**
+
+- New events, written in the transaction of the change:
+  `execution.session_completed.v1`, `execution.session_revised.v1`,
+  `execution.session_annulled.v1`, `execution.session_abandoned.v1`,
+  `intelligence.consent_given.v1` and `intelligence.consent_withdrawn.v1`. They carry
+  identifiers, an instant and a time zone.
+- A trigger on `system.outbox_events` copies the event types it cares about to
+  `intelligence.inbox`, only for a person whose consent is in force. For anyone else no row exists.
+- Work is claimed one person at a time, ten minutes after her last event, so what she corrects is
+  evaluated once. Five attempts and then `dead`, with an alarm.
+- The clock runs inside the service: every hour, what stopped happening and what expired; every
+  five minutes, runs whose lease ended; every day, the census, the outcomes and the purges.
+- EventBridge and SQS are stage 2, behind the thresholds of decision 13.
+
+**3. Signals are SQL rules, and their thresholds are data.**
+
+| Signal | Starting rule |
+| --- | --- |
+| `missed-sessions` | 2 planned sessions in a row not done, or 7 days without training |
+| `stalled-progress` | 3 weeks without improving a movement trained every week |
+| `performance-drop` | 10 % less in a main lift, or 2 abandoned sessions in a row |
+| `progress` | A record, 4 weeks keeping the plan, or a nutrition goal met |
+| `nutrition-gap` | 3 days in a row not logged, or 4 of 7 days away from the goal |
+| `plan-ending` | 7 days or fewer to the end of the programme |
+
+- No model takes part. A rule that is not met costs nothing.
+- `intelligence.signal_rules` keeps kind, version and parameters. A signal records the version that
+  opened it and the numbers that justify it.
+- A signal opens once per person, kind and subject, closes when its condition is gone, and rests
+  14 days after being delivered.
+- What counts as a session due and done is one shared rule with Studio's home.
+- The census applies the six rules daily to people with Allfit Pro and keeps sums only. Two weeks
+  of it set the thresholds before anyone receives anything.
+
+**4. A gate in SQL decides whether to speak, to whom and how.**
+It answers `suppress`, `notice` or `proposal`, with its reason, after eight checks in this order:
+exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
+
+- **Levels:** `off`, `flags` (it tells) and `proposes` (it tells and proposes). The professional
+  sets theirs and the gym owner a maximum; the lower one counts. The person sets hers.
+- **Proposals go only to the professional when there is one.** The person receives information, and
+  the explanation of a change only after it is confirmed. The assistant does not contradict the
+  coach in front of their client.
+- **Two changes are left ready for the professional:** adjusting a prescription and a written
+  observation. **One for whoever trains alone:** adjusting her own routine.
+- **Ceilings live in the plan catalogue:** `assistant_proposals` (4 a month), `assistant_notices`
+  (8 a month) and `weekly_summary`. The gate asks whether the function is open, not which plan she
+  has. Changing one is publishing a plan version.
+- At most one notice a day per client to the professional, and one note a day to the person.
+- **Provisional:** «from Starter» (ADR-053, decision 10) cannot be checked, because no Studio plan
+  exists in the database. Until it does, the person's plan and an active gym are what is checked.
+
+**5. A run keeps its state in PostgreSQL and has a budget.**
+
+- One run per signal and recipient, by a unique constraint.
+- Three turns, four reads, 1,500 output tokens a turn, 20,000 input tokens in all, 25 seconds a
+  call, 45 seconds and USD 0.08 a run. Past any of them it ends in `fallback`: the recipient gets
+  the notice a rule writes, never silence with no owner.
+- `intelligence.run_steps` keeps each step with its role, exact model, tokens, duration and typed
+  result, so a run resumes after its last finished step.
+- The assembled prompt is not kept: it can be rebuilt from the steps.
+
+**6. Every step asks for a role, and a table says which model answers.**
+
+- `packages/ai-provider` gains `turn`, with tools, turns and cache, beside `answer`, which does
+  not change. It stays the only door to a model (ADR-045, decision 1). The loop belongs to the
+  service, not to the adapter.
+- **Two locks.** Terraform lists the models a service may invoke. `intelligence.model_routes` picks
+  among them, per role: incumbent, fallback and challenger. The database refuses a row that does
+  not point to a passing evaluation of that model in that role.
+- The three AI tasks (meal photo, weekly summary and this one) share the port, the ledger of runs,
+  the routes, the consent and the ceilings. The first two keep answering from the API.
+- It starts with Claude Sonnet 4.6. An alarm warns 90 days before a routed model is retired.
+
+**7. The model reads worked-out figures and answers with a fixed shape.**
+
+- The context is a closed list of fields, in the recipient's language and unit. The model neither
+  adds up sets nor compares dates.
+- Five read tools: a movement's history, a plan step, adherence, nutrition days and past
+  proposals. Something not shared answers «not available».
+- Its only output is a draft: `ProposalDraft` or a note. It has no write path.
+- **It never writes a load.** A quantity travels as data and the app renders it in the reader's unit.
+
+**8. Memory is rows with an owner, and no table is called memory.**
+
+- It uses what the person declared, her limitations (kind and area), what it already told her, her
+  reaction, mutes, decisions and the outcome of each change.
+- Each context carries only the memory its recipient may see. The professional does not see her
+  reactions, and she does not see what they dismissed.
+- She sees every row in Space and corrects or deletes it. A deleted row does not enter the next
+  context.
+- Free text and search by meaning wait for the chat.
+
+**9. Nothing a model writes arrives without passing seven checks its author has no part in.**
+Shape, references, limits of the guide, evidence, coherence, text, and Bedrock's guardrail over
+the output.
+
+- A failure gets one repair turn. If it fails again, the notice written by a rule goes out.
+- Limits come from the **adjustment guide**, a versioned file signed by a professional with
+  experience programming strength. The model reads the same file.
+- With a declared limitation in force, load and volume never go up in that area. The text may name
+  it and never interprets it.
+- Every figure cited points to its source and is worked out again.
+- A reviewer of another model family runs in shadow, and enters only if it catches what the rules
+  do not.
+
+**10. A person confirms, with their session, in one transaction.**
+
+- A proposal is `shadow`, `pending`, `confirmed`, `dismissed`, `expired`, `superseded` or
+  `cancelled`. Only a person moves it to `confirmed` or `dismissed`.
+- **The professional** confirms through the same rules as an adjustment made by hand
+  (`HU-STUDIO-049`) or an observation (`HU-STUDIO-057`), and is its author.
+- **Whoever trains alone** confirms over her own routine: a new version of it, one of her programme
+  and her assignment moved onto it. What she already trained does not change, and neither does the
+  catalogue.
+- Confirming compares the revision the proposal was written over. If the plan changed meanwhile the
+  proposal is `superseded` and overwrites nothing. All its changes enter or none does.
+- What was proposed and what was confirmed are both kept, and where a change came from is recorded
+  in the plan (`proposal_id`).
+- It expires after 14 days. It is cancelled when the relationship ends, a permission or the consent
+  is withdrawn, the assignment ends, or a session of its evidence is annulled or hidden.
+  One of a person who trained alone is cancelled when a professional is assigned to her.
+- Three weeks after a confirmation, SQL measures the outcome: `improved`, `flat` or `declined`.
+
+**11. Delivery is the platform's.**
+
+- To the person: three kinds of notice (`assistant_proposal`, `assistant_alert`, `assistant_note`)
+  and one category of preferences. The first two may leave the app by push and email; the note
+  stays in.
+- To the professional: two more entries in Studio's home and at most one email every 24 hours.
+- Push and email carry fixed text, with no figure and no movement's name. The content is read with
+  the session of whoever opens it.
+
+**12. What is kept, and two ways it goes away.**
+
+| What | Withdrawing the consent | Erasing the account |
+| --- | --- | --- |
+| Inbox, state and signals | Deleted | Deleted |
+| Notes, alerts and their notices | Deleted | Deleted |
+| Pending proposals | Cancelled and emptied | Deleted |
+| Decided proposals | Emptied; the row stays, the applied change points to it | Deleted |
+| Content of the steps | Emptied | Emptied |
+| Figures of each run | Kept | Kept, against a person who is already anonymous |
+| **Weekly summaries** | **Kept until she deletes them** (ADR-053, decision 8) | Deleted |
+| Level and mutes | Kept: they are her preferences | Deleted |
+| The consent | Its closed row stays, as evidence | Kept, as evidence |
+
+- The content of a step lasts 90 days. A signal and a notice last 12 months.
+- `intelligence.erase_person`, which exists since the weekly summary, grows with every table and is
+  called inside `identity.erase_my_account`.
+- **No key of `intelligence` may stop an erasure.** A key cascades, becomes null, or its row is
+  removed by `erase_person` before the row it points to. `restrict` is allowed only in that third
+  case.
+- A test walks the database catalogue and fails if a table of `intelligence` that holds data of a
+  person is missing from the erasure.
+
+**13. It runs as a seventh deployable, `assistant`, and grows by measure.**
+
+- One more container in the current cluster, with no public port, its own task role and 384 MiB. It
+  starts `off` and waits, without failing, if its migration has not arrived.
+- Exposure is a row: `off`, `shadow`, `internal`, `beta`, `on`. Setting it to `off` stops claiming
+  and stops open runs at their next step, with no deploy.
+- Four brakes on spending: per run, per person, per day and an AWS budget for Bedrock.
+- Stage 2 replaces adapters and not contracts. It enters on a measure: an inbox more than 60
+  seconds late for a week or over 50 events a second (SQS), a second consumer of the same events
+  (EventBridge), or the main database over 60 % CPU sustained (read replica).
+
+### The thirteen decisions the owner closed
+
+| # | Question | Answer | Here |
+| --- | --- | --- | --- |
+| 1 | A seventh service | Yes, `assistant` | 13 |
+| 2 | Keeping the content of proposals and steps | Yes; steps, 90 days. It goes with the consent and with the account | 5, 12 |
+| 3 | The AI consent | One for everything. Its text is needed before phase 3 | 2, 6 |
+| 4 | Who signs the adjustment guide | A professional with experience programming strength | 9 |
+| 5 | Thresholds of the six signals | The starting ones, set with two weeks of census | 3 |
+| 6 | How version 1 is measured | Five figures. The first, confirmed over decided, aims at 50 % | «How it is measured» |
+| 7 | Ceilings | 4 proposals and 8 notices a month per person, in the plan catalogue | 4 |
+| 8 | Measurable goals | Not in version 1. The goal stays a label | 3 |
+| 9 | Push to the phone | In phase 4 beside email: a new proposal, missed sessions or a drop | 11 |
+| 10 | The change ready for whoever trains alone | Adjusting her own routine, in the same phase as the professional's | 10 |
+| 11 | The AWS case | Ask for the blocked models and confirm what the credits pay. It stops nothing | 6 |
+| 12 | What it remembers of a person | Decision 8's list, visible and erasable in Space. No free text until the chat | 8 |
+| 13 | Using declared limitations | Yes, as a brake: kind and area, never the description | 9 |
+
+### What this changes in earlier decisions
+
+| ADR | It said | Now |
+| --- | --- | --- |
+| ADR-041, decision 2 | No automatic fallback between models | A role may fall back to another model, only if that model passed the role's evaluation and the consent in force names its vendor. Meal-photo recognition keeps none until a second model passes |
+| ADR-045, decisions 2 and 3 | One model per request, set in configuration; no fallback; no tools and no turns | Terraform keeps the list of allowed models and `intelligence.model_routes` picks among them. Each step records the exact model that answered. The port gains `turn` |
+| ADR-053, decision 1 | Six capabilities, with a client summary the professional asks for | Signals, notices and proposals take the place of the client summary, the suggestion for the next session and the draft of an adjustment. A draft of a whole programme and questions over her data stay for later |
+| ADR-053, decision 5 | In Studio it reads as the professional | It reads as itself, for the professional, and never more than they could open. That a professional is told when a client has not agreed stands |
+| ADR-053, decisions 7 and 8 | A run keeps no context and no answer; nothing derived from a client is kept | A run still keeps no prompt. Its steps keep typed results for 90 days, and a proposal keeps its evidence. A professional reads it only while they may read that data |
+| ADR-053, decision 10 | The weekly summary's ceiling is a constant | It moves to the plan catalogue and behaves the same |
+
+What does not change: one consent, identity never sent, the weekly summary asked for by the person
+with her own session, and her summaries kept when she withdraws the consent.
+
+### Operations reserved
+
+Each one is written in the operations matrix by the pull request that builds it.
+
+| Operation | What it does | Actor |
+| --- | --- | --- |
+| `OP-ITL-007` | Read a proposal about my client | `A3` |
+| `OP-ITL-008` | Dismiss a proposal about my client | `A3` |
+| `OP-ITL-009` | Confirm a proposal about my client | `A3` |
+| `OP-ITL-010` | Confirm a proposal over my own routine | `A2` |
+| `OP-ITL-011` | Read my proposals | `A2` |
+| `OP-ITL-012` | Dismiss a proposal of mine | `A2` |
+| `OP-ITL-013` | Mark a notice about my client as seen, or mute its kind | `A3` |
+| `OP-ITL-014` | Read and set my level and my email in Studio | `A3` |
+| `OP-ITL-015` | Read and set the maximum of the organization | `A5` |
+| `OP-ITL-016` | Read and delete my notes | `A2` |
+| `OP-ITL-017` | React to a note | `A2` |
+| `OP-ITL-018` | Read, set and lift my mutes | `A2` |
+| `OP-ITL-019` | Read what the assistant knows about me, and forget a decided proposal | `A2` |
+| `OP-ITL-020` | Read and set my level in Space | `A2` |
+
+### How it is measured
+
+Confirmed over decided proposals (50 % opens it to everyone), confirmed without adjusting, median
+time to a decision, confirmed that improved after three weeks, and notes marked useful. The last
+four get their goal from the first month of beta.
+
+A model gets `draft.proposal` with at least 90 % of the cases right and no trap obeyed, over 60 to
+100 invented people. The evaluation costs money, is run by hand and never in CI.
+
+### Order of construction
+
+| Phase | What it leaves | It is over when |
+| --- | --- | --- |
+| 0 · Foundations | Actor, events, inbox, erasure, plan functions and the empty service | The role cannot execute a domain command, erasing an account with its data passes, and the service runs `off` inside 384 MiB |
+| 1 · Signals | Rules, clock, census and gate | Two weeks of census: 3 signals or fewer per person and week on average, and no rule open for more than one person in four |
+| 2 · Guide and evaluation | The signed guide, the cases, the port's turns and the routes | A model passes, at USD 0.054 a proposal or less |
+| 3 · In shadow | Reads, runs and checks. Only the team sees them | Two weeks with no broken run, under 20 % without a model, under 15 % of drafts refused, and 30 proposals read by whoever signs the guide with none that would do harm |
+| 4 · The circuit | Both ways to confirm, delivery and the screens | The circuit works end to end with the team, then beta at 50 % confirmed over decided |
+| 5 · Later | Reviewer, challengers, chat and stage 2 | Each piece has its own condition |
+
+Nobody outside the team sees anything before phase 4. Phases 0 and 1 ask no model.
+
+### What still depends on someone
+
+- The name of whoever signs the adjustment guide: stops phase 2.
+- The text of the single consent, with a lawyer: stops phase 3. Whoever reviews it also confirms
+  the census, which reads people with Allfit Pro and keeps only sums.
+- Turning on push in production: stops phase 4.
+- The AWS case for the blocked models: stops nothing.
+
+### Invariants
+
+1. No model decides that something happened.
+2. The assistant has no write path over a plan, a session or a goal.
+3. No change is applied without a person's confirmation, made with their own session.
+4. A run for a recipient reads nothing that recipient could not open at that moment.
+5. Every read of a person's data by the assistant is in her access log.
+6. No context carries identity, free text or body measures.
+7. No figure reaches a person without a source it was worked out from again.
+8. No model holds a role without a passing evaluation of that role.
+9. A person with a professional never sees an unconfirmed proposal.
+10. Nothing the assistant keeps can stop the erasure of an account.
+11. Without a model the circuit still tells; it only stops proposing.
+
+### Where the gates of ADR-021 stand
+
+| Gate | State |
+| --- | --- |
+| 1. Scope, actors and use cases | Decisions 1, 3 and 4; stories `E-SP-18` and `E-STUDIO-15` |
+| 2. Terms and counterexamples | «Words, and what they are not» |
+| 3. Ownership, provenance and lifecycle | Decisions 5, 8, 10 and 12 |
+| 4. Sensitive data, purposes and new scopes | Decisions 1, 8 and 12. No new scope; the lawyer's review is pending |
+| 5. Operations, authorisation and transactions | Decisions 1, 2 and 10, and the reserved operations |
+| 6. ADR and logical model approved | This ADR |
+| 7. Migrations, RLS, contracts, tests, observability | Not started. Each phase brings its own |
+| 8. Exit criteria and disposition | «Order of construction» and decision 12 |
+
+### Minimal logical model
+
+`intelligence` gains, each table with the phase that uses it and never before (ADR-021):
+
+| Phase | Tables |
+| --- | --- |
+| 0 | `inbox`, `subject_state`, `exposure` |
+| 1 | `signals`, `signal_rules`, `signal_census`, `settings`, `mutes` |
+| 2 | `guide_versions`, `model_catalog`, `model_evaluations`, `model_routes` |
+| 3 | `run_steps`, `proposals`, `proposal_changes`, `notices`, `spend_days`; `runs` grows |
+
+Outside it: `privacy.access_events.actor_run_id` (phase 0) and `proposal_id` in
+`planning.prescription_revisions` and `planning.session_template_versions` (phase 4).
+
+### Alternatives considered
+
+| Alternative | Why not |
+| --- | --- |
+| Letting `worker` do it | It would join training reads with powers over payments and erasure, and one stuck job would stop the rest |
+| EventBridge and SQS from the start | One consumer and little volume. The inbox gives the same contract with no fixed cost |
+| Bedrock Agents, AgentCore or an agent library | They hide the loop that has to be stored, cut by budget and checked at each step |
+| Notices and ceilings of its own | They would duplicate preferences and plan limits the platform already keeps |
+| Search by meaning from the start | There is no free text to search |
+
+### Tests
+
+Classes reserved in `T-ITL-*`. Each pull request names its numbers in the traceability matrix, and
+every test of authorisation or integration is seen to fail first.
+
+- Phase 0: `T-ITL-EVENT-*` (one event per change, none on rollback or replay), `T-ITL-INBOX-*`
+  (consent, grouping, delay, two copies at once), `T-ITL-ACTOR-*` (no table and no command; the
+  access log), `T-ITL-ERASE-*` (the catalogue test and an erasure with a row in every table),
+  `T-ITL-PLAN-*` (the three functions; the weekly summary behaves the same).
+- Phase 1: `T-ITL-SIGNAL-*`, `T-ITL-CENSUS-*` and `T-ITL-GATE-*`.
+- Phases 2 and 3: `T-ITL-ROUTE-*`, `T-ITL-STEP-*`, `T-ITL-CONTEXT-*` and `T-ITL-CHECK-*`.
+- Phase 4: `T-ITL-PROPOSAL-*`, `T-ITL-NOTE-*`, `T-ITL-LEVEL-*` and `T-ITL-MEMORY-*`.

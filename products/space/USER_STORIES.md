@@ -73,7 +73,7 @@ movilidad no se organizan en series y repeticiones.
 | Mensajería con el entrenador | Diferida |
 | Leer datos del reloj: pulso, GPS, sueño | Diferido. Sí se **escriben** los entrenamientos hacia Apple Health y Health Connect |
 | Escanear una comida con IA para identificarla | Diferido. La persona sube la foto y escribe qué comió |
-| Planificación automática y que el asistente actúe por su cuenta | Diferido. El asistente resume y propone (`E-SP-18`) |
+| Planificación automática y que el asistente actúe por su cuenta | Diferido. El asistente avisa y propone, y una persona confirma (`E-SP-18`) |
 | Menores de 18 años | Fuera de esta versión |
 
 ---
@@ -2410,27 +2410,32 @@ la autorización.*
 
 ## E-SP-18 · Asistente
 
-El asistente resume y propone a partir de los datos que la persona ya tiene en Allfit Space.
-Su nombre comercial no está cerrado; aquí se llama «el asistente». Las decisiones de diseño
-están en `ADR-053`.
+El asistente mira lo que la persona registra, detecta lo que vale la pena decir y se lo dice. Si
+ella entrena sola, además le deja un cambio listo para confirmar. Si tiene un profesional, el
+cambio se le propone a él (`E-STUDIO-15`). La persona lo ve con el nombre «Spot»; aquí se llama
+«el asistente». Las decisiones de diseño están en `ADR-053` y `ADR-057`.
 
-Cinco reglas gobiernan la épica:
+Siete reglas gobiernan la épica:
 
 1. **Sin mi autorización, ningún dato mío llega a un modelo.** Una sola autorización cubre todo
    lo que hace el asistente.
 2. **Al modelo nunca va quién soy:** ni nombre, ni correo, ni documento, ni teléfono, ni foto,
-   ni dirección.
-3. **El asistente no hace nada por mí.** Resume y propone; publicar, asignar o guardar es
-   siempre un acto mío.
-4. **Autorizar y retirar es gratis siempre.** Usar el asistente viene con Pro.
-5. **Lo generado se dice generado,** y no diagnostica, no infiere condiciones médicas ni receta.
+   ni dirección. Tampoco lo que escribí con mis palabras.
+3. **El asistente no cambia nada por su cuenta.** Avisa y propone; el cambio lo aplica una persona
+   cuando lo confirma.
+4. **Si tengo un profesional, no me propone cambios a mí.** Me informa, y me explica un cambio solo
+   después de que mi profesional lo confirma.
+5. **Autorizar y retirar es gratis siempre.** Usar el asistente viene con Pro.
+6. **Lo generado se dice generado,** y no diagnostica, no infiere condiciones médicas ni receta.
+7. **No hay chat en esta versión.** Respondo con un toque: aplicar, descartar, «me sirve» o «no me
+   avises de esto».
 
-Esta épica cubre la primera entrega: la autorización y el resumen semanal. La sugerencia para
-la próxima sesión y las preguntas sobre mis datos se escribirán con sus entregas.
+El asistente habla por seis señales: sesiones perdidas, estancamiento, caída, progreso, nutrición y
+plan por terminar. Detectarlas es una regla con números, no la opinión de un modelo.
 
-> **Pendiente.** Un abogado revisa la autorización antes de escribir su texto. El número de
-> usos por plan no está decidido. Nada está construido, y la épica no forma parte del camino
-> mínimo para lanzar.
+> **Pendiente.** Un abogado revisa la autorización antes de escribir su texto. La autorización y el
+> resumen semanal están construidos en la base y en la API, cerrados en producción y sin pantallas.
+> Lo demás no está construido. La épica no forma parte del camino mínimo para lanzar.
 
 ### HU-SP-124 — Autorizar que el asistente use mis datos
 
@@ -2445,13 +2450,14 @@ la próxima sesión y las preguntas sobre mis datos se escribirán con sus entre
 1. La primera vez que uso cualquier función del asistente veo un solo texto de autorización. Sin aceptarlo no se envía nada, y el resto de la aplicación funciona igual.
 2. El texto dice qué datos cubre: mi entrenamiento, mi nutrición, mis medidas corporales y mi contexto de salud. Dice a qué proveedor van y en qué país, que no se guardan allá y que no se usan para entrenar modelos.
 3. El texto dice que nunca se envía mi nombre, correo, documento, teléfono, foto ni dirección.
-4. El texto dice que los profesionales que me atienden sabrán si no he autorizado (`HU-STUDIO-090`).
-5. Se registran la fecha y la versión del texto que acepté.
-6. Una sola autorización sirve para todas las funciones del asistente: las mías en Space y las de un profesional que me atiende, sobre lo que yo le comparto. No se me pregunta de nuevo por función.
-7. Si cambia el proveedor o lo que cubre, es un texto nuevo y se me pregunta otra vez. Mientras no lo acepte, no se envía nada.
-8. Puedo autorizar desde «Mis datos» sin tener Pro.
-9. Esta autorización no le da a ningún gimnasio ni profesional acceso a algo que yo no le comparta ya.
-10. Quien tiene esta autorización no ve otra ventana al reconocer una comida con foto (`HU-SP-113`).
+4. El texto dice que el asistente mira mis registros por su cuenta, sin que yo se lo pida cada vez, y cuánto tiempo guarda Allfit One lo que escribió.
+5. El texto dice que los profesionales que me atienden sabrán si no he autorizado (`HU-STUDIO-090`).
+6. Se registran la fecha y la versión del texto que acepté.
+7. Una sola autorización sirve para todas las funciones del asistente: las mías en Space y las de un profesional que me atiende, sobre lo que yo le comparto. No se me pregunta de nuevo por función.
+8. Si cambia el proveedor o lo que cubre, es un texto nuevo y se me pregunta otra vez. Mientras no lo acepte, no se envía nada.
+9. Puedo autorizar desde «Mis datos» sin tener Pro.
+10. Esta autorización no le da a ningún gimnasio ni profesional acceso a algo que yo no le comparta ya.
+11. Quien tiene esta autorización no ve otra ventana al reconocer una comida con foto (`HU-SP-113`).
 
 > **Por definir con la entrega:** cómo pasa a esta autorización quien solo había aceptado el
 > texto de la foto de comida.
@@ -2468,10 +2474,11 @@ la próxima sesión y las preguntas sobre mis datos se escribirán con sus entre
 
 1. En «Mis datos» veo si tengo la autorización, desde cuándo y con qué versión del texto.
 2. La retiro cuando quiera, sin dar motivo y sin importar mi plan.
-3. Desde ese momento ninguna función del asistente envía datos míos, ni en Space ni para un profesional.
-4. Retirarla no borra nada: mis resúmenes ya generados siguen siendo míos hasta que yo los borre (`HU-SP-127`).
-5. Queda registrado cuándo la retiré.
-6. Puedo volver a autorizar después; acepto el texto vigente en ese momento.
+3. Desde ese momento ninguna función del asistente mira ni envía datos míos, ni en Space ni para un profesional.
+4. Las propuestas pendientes sobre mí se cancelan, y se borran las notas del asistente y lo que guardaba para escribirlas.
+5. Mis resúmenes semanales siguen siendo míos hasta que yo los borre (`HU-SP-127`), y un cambio que ya se aplicó a mi plan se queda.
+6. Queda registrado cuándo la retiré.
+7. Puedo volver a autorizar después; acepto el texto vigente en ese momento.
 
 ### HU-SP-126 — Ver el resumen de mi semana
 
@@ -2509,20 +2516,108 @@ la próxima sesión y las preguntas sobre mis datos se escribirán con sus entre
 3. Los sigo viendo si bajo a gratis o si retiro mi autorización.
 4. Ningún gimnasio ni profesional los ve: son míos y no pertenecen a ninguna categoría que comparto.
 
-### HU-SP-128 — Saber cuándo un profesional usó el asistente con mis datos
+### HU-SP-128 — Ver qué leyó el asistente de mis datos
 
-**Como** persona que comparte datos con un gimnasio
-**quiero** ver cuándo un profesional le pidió al asistente un resumen sobre mí
-**para** saber qué salió de Allfit One por cuenta suya.
+**Como** persona que autorizó al asistente
+**quiero** ver en mi registro de accesos cada vez que leyó mis datos
+**para** saber qué usó y para quién.
 
 `E-SP-18` · después · HU-SP-124
 
 **Criterios**
 
-1. Cada vez que un profesional pide un resumen sobre mí queda una línea en mi registro de accesos, con su nombre, su organización, la fecha y las categorías que se usaron.
-2. Esa línea se distingue de cuando miró esos datos en pantalla.
-3. La línea existe aunque el asistente después no haya respondido.
-4. Si no tengo la autorización no hay lectura, y por eso no hay línea.
+1. Cada lectura del asistente deja una línea en mi registro de accesos, con la fecha, la categoría que leyó y para qué.
+2. La línea dice que fue el asistente y no una persona. Si leyó para un profesional, dice de qué organización.
+3. La línea existe aunque el asistente después no haya dicho nada.
+4. Para un profesional, el asistente solo lee lo que yo le comparto a él. Una sesión que oculté no se lee.
+5. Sin mi autorización no hay lectura, y por eso no hay línea.
+
+### HU-SP-129 — Recibir una nota sobre lo que registré
+
+**Como** persona con Pro que autorizó al asistente
+**quiero** que me diga lo que vio en mis registros
+**para** darme cuenta de algo que yo no había notado.
+
+`E-SP-18` · después · HU-SP-124, HU-SP-086
+
+**Criterios**
+
+1. Recibo como máximo una nota al día. La de después de terminar una sesión tiene prioridad.
+2. Cada nota sale de una de las seis señales y dice los datos en que se apoya: «Llevas cuatro semanas cumpliendo tu plan».
+3. Las sesiones perdidas y las caídas me avisan también en el teléfono y por correo, si no apagué esos canales para el asistente. Las demás notas se quedan en la aplicación.
+4. El aviso del teléfono y el correo no dicen cifras ni ejercicios: dicen que hay algo y me llevan a la aplicación.
+5. Si tengo un profesional y la señal pide un cambio, no se me dice nada hasta que esa persona decida (`HU-SP-131`).
+6. A cada nota le respondo «me sirve» o «no me sirve». Tres «no me sirve» seguidos del mismo tipo apagan ese tipo; puedo volver a encenderlo.
+7. Está en el idioma que elegí, y las cargas en mi unidad.
+8. Si el modelo no responde recibo igual el aviso, escrito por una regla. Nunca un dato inventado.
+
+### HU-SP-130 — Aplicar un cambio que el asistente propone para mi rutina
+
+**Como** persona que entrena sin un profesional
+**quiero** que el asistente me deje listo un ajuste de mi rutina
+**para** decidirlo con un toque en vez de editarla a mano.
+
+`E-SP-18` · después · HU-SP-129, HU-SP-044, HU-SP-048
+
+**Criterios**
+
+1. Veo qué cambia, desde qué valor y hacia cuál, por qué, y las sesiones en que se apoya.
+2. Aplico, ajusto los valores antes de aplicar, o digo «ahora no». Mientras no decida, nada cambia.
+3. Al aplicar, mi rutina y mi programa ganan una versión, y las sesiones que me faltan ya salen con el cambio. Lo que ya entrené queda como estaba.
+4. Si cambié la rutina después de que se escribió la propuesta, no se aplica y se me dice. No pisa lo que hice.
+5. Aplicar dos veces hace el cambio una sola vez.
+6. La propuesta vence a los 14 días.
+7. Si declaré una molestia vigente, no se me propone subir carga ni volumen en esa zona.
+8. Si me asignan un profesional, dejo de recibir propuestas y las que tenía pendientes se cancelan.
+9. Tres semanas después se me dice cómo me fue con el cambio.
+
+### HU-SP-131 — Entender un cambio que hizo mi profesional
+
+**Como** persona con un profesional
+**quiero** saber por qué cambió mi plan
+**para** entrenar entendiendo la decisión.
+
+`E-SP-18` · después · HU-SP-124, HU-SP-037
+
+**Criterios**
+
+1. Cuando mi profesional confirma un cambio que el asistente le propuso, veo el cambio en mi plan con una explicación corta.
+2. Nunca veo una propuesta que mi profesional no haya confirmado, ni que la descartó.
+3. Tres semanas después veo cómo me fue con ese cambio.
+4. Si mi profesional confirmó una observación, la leo en Space.
+5. Un cambio que mi profesional hizo a mano se ve como siempre, sin explicación del asistente.
+
+### HU-SP-132 — Elegir cuánto me dice el asistente
+
+**Como** persona que autorizó al asistente
+**quiero** elegir cuánto me dice y por dónde
+**para** que me sirva sin molestarme.
+
+`E-SP-18` · después · HU-SP-129, HU-SP-078
+
+**Criterios**
+
+1. Elijo entre tres niveles: apagado, que avise, o que avise y proponga.
+2. Apagarlo no retira mi autorización ni borra nada.
+3. Desde una nota puedo decir «no me avises de esto» y ese tipo se calla. Veo lo que callé y lo vuelvo a encender.
+4. El asistente tiene su propia categoría en mis preferencias de avisos: apago su teléfono o su correo sin tocar los demás.
+5. Mi profesional no ve mi nivel, ni lo que callé, ni lo que marqué como «no me sirve».
+
+### HU-SP-133 — Ver y corregir lo que el asistente sabe de mí
+
+**Como** persona que autorizó al asistente
+**quiero** ver todo lo que recuerda de mí
+**para** corregirlo o borrarlo.
+
+`E-SP-18` · después · HU-SP-129
+
+**Criterios**
+
+1. Veo en un solo lugar lo que declaré, mis molestias, lo que callé, las notas que me escribió y las propuestas con su resultado, cada cosa con su fecha.
+2. Corrijo o borro cada una. Lo que borro no vuelve a usarse.
+3. Olvidar una propuesta que ya se aplicó borra su contenido, y no deshace el cambio en mi plan.
+4. Si dejo un gimnasio o cambio de profesional, esto sigue conmigo.
+5. Al borrar mi cuenta se borra todo.
 
 ---
 
@@ -2531,16 +2626,16 @@ la próxima sesión y las preguntas sobre mis datos se escribirán con sus entre
 | Épica | Historias | Imprescindibles |
 | --- | --- | ---: |
 | `E-SP-00` Entrar a la aplicación | `HU-SP-001` – `HU-SP-005` | 4 de 5 |
-| `E-SP-01` Registro y onboarding | `HU-SP-006` – `HU-SP-015`, `HU-SP-096` – `HU-SP-098`, `HU-SP-101` | 11 de 14 |
+| `E-SP-01` Registro y onboarding | `HU-SP-006` – `HU-SP-015`, `HU-SP-096` – `HU-SP-099`, `HU-SP-101` | 12 de 15 |
 | `E-SP-02` Invitaciones y relaciones | `HU-SP-016` – `HU-SP-020`, `HU-SP-095` | 3 de 6 |
 | `E-SP-03` Perfil, cuerpo y salud | `HU-SP-021` – `HU-SP-028` | 2 de 8 |
 | `E-SP-04` Mis datos y quién los ve | `HU-SP-029` – `HU-SP-036` | 6 de 8 |
 | `E-SP-05` Agenda y asignaciones | `HU-SP-037` – `HU-SP-041` | 5 de 5 |
-| `E-SP-06` Contenido de entrenamiento propio | `HU-SP-042` – `HU-SP-050` | 0 de 9 |
-| `E-SP-07` Registro de ejecución | `HU-SP-051` – `HU-SP-056` | 6 de 6 |
+| `E-SP-06` Contenido de entrenamiento propio | `HU-SP-042` – `HU-SP-050`, `HU-SP-102` – `HU-SP-107`, `HU-SP-110` | 5 de 16 |
+| `E-SP-07` Registro de ejecución | `HU-SP-051` – `HU-SP-056`, `HU-SP-111` | 6 de 7 |
 | `E-SP-08` Historial y progreso | `HU-SP-057` – `HU-SP-063`, `HU-SP-112` | 1 de 8 |
 | `E-SP-09` Catálogo y sin conexión | `HU-SP-064` – `HU-SP-066` | 3 de 3 |
-| `E-SP-10` Nutrición | `HU-SP-067` – `HU-SP-074`, `HU-SP-113`, `HU-SP-114` | 0 de 10 |
+| `E-SP-10` Nutrición | `HU-SP-067` – `HU-SP-074`, `HU-SP-113` – `HU-SP-114` | 0 de 10 |
 | `E-SP-11` Sincronización con apps de salud | `HU-SP-075` | 0 de 1 |
 | `E-SP-12` Contacto y notificaciones | `HU-SP-076` – `HU-SP-078` | 0 de 3 |
 | `E-SP-13` Mi plan con el gimnasio | `HU-SP-079` – `HU-SP-082` | 4 de 4 |
@@ -2548,8 +2643,8 @@ la próxima sesión y las preguntas sobre mis datos se escribirán con sus entre
 | `E-SP-15` Allfit Pro | `HU-SP-084` – `HU-SP-088` | 5 de 5 |
 | `E-SP-16` Hoy y navegación | `HU-SP-089` – `HU-SP-094`, `HU-SP-100` | 4 de 7 |
 | `E-SP-17` Lista de espera y lanzamiento | `HU-SP-115` – `HU-SP-123` | 9 de 9 |
-| `E-SP-18` Asistente | `HU-SP-124` – `HU-SP-128` | 0 de 5 |
-| **Total** | **113 historias** | **62 imprescindibles** |
+| `E-SP-18` Asistente | `HU-SP-124` – `HU-SP-133` | 0 de 10 |
+| **Total** | **131 historias** | **69 imprescindibles** |
 
 El camino mínimo para lanzar es: crear cuenta y entrar, activar el Fitness ID,
 ver qué toca hoy, entrenar y registrarlo aunque no haya señal, ver el historial,
