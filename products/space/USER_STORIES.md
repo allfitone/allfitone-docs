@@ -2626,16 +2626,16 @@ plan por terminar. Detectarlas es una regla con números, no la opinión de un m
 | Épica | Historias | Imprescindibles |
 | --- | --- | ---: |
 | `E-SP-00` Entrar a la aplicación | `HU-SP-001` – `HU-SP-005` | 4 de 5 |
-| `E-SP-01` Registro y onboarding | `HU-SP-006` – `HU-SP-015`, `HU-SP-096` – `HU-SP-098`, `HU-SP-101` | 11 de 14 |
+| `E-SP-01` Registro y onboarding | `HU-SP-006` – `HU-SP-015`, `HU-SP-096` – `HU-SP-099`, `HU-SP-101` | 12 de 15 |
 | `E-SP-02` Invitaciones y relaciones | `HU-SP-016` – `HU-SP-020`, `HU-SP-095` | 3 de 6 |
 | `E-SP-03` Perfil, cuerpo y salud | `HU-SP-021` – `HU-SP-028` | 2 de 8 |
 | `E-SP-04` Mis datos y quién los ve | `HU-SP-029` – `HU-SP-036` | 6 de 8 |
 | `E-SP-05` Agenda y asignaciones | `HU-SP-037` – `HU-SP-041` | 5 de 5 |
-| `E-SP-06` Contenido de entrenamiento propio | `HU-SP-042` – `HU-SP-050` | 0 de 9 |
-| `E-SP-07` Registro de ejecución | `HU-SP-051` – `HU-SP-056` | 6 de 6 |
+| `E-SP-06` Contenido de entrenamiento propio | `HU-SP-042` – `HU-SP-050`, `HU-SP-102` – `HU-SP-107`, `HU-SP-110` | 5 de 16 |
+| `E-SP-07` Registro de ejecución | `HU-SP-051` – `HU-SP-056`, `HU-SP-111` | 6 de 7 |
 | `E-SP-08` Historial y progreso | `HU-SP-057` – `HU-SP-063`, `HU-SP-112` | 1 de 8 |
 | `E-SP-09` Catálogo y sin conexión | `HU-SP-064` – `HU-SP-066` | 3 de 3 |
-| `E-SP-10` Nutrición | `HU-SP-067` – `HU-SP-074`, `HU-SP-113`, `HU-SP-114` | 0 de 10 |
+| `E-SP-10` Nutrición | `HU-SP-067` – `HU-SP-074`, `HU-SP-113` – `HU-SP-114` | 0 de 10 |
 | `E-SP-11` Sincronización con apps de salud | `HU-SP-075` | 0 de 1 |
 | `E-SP-12` Contacto y notificaciones | `HU-SP-076` – `HU-SP-078` | 0 de 3 |
 | `E-SP-13` Mi plan con el gimnasio | `HU-SP-079` – `HU-SP-082` | 4 de 4 |
@@ -2644,7 +2644,7 @@ plan por terminar. Detectarlas es una regla con números, no la opinión de un m
 | `E-SP-16` Hoy y navegación | `HU-SP-089` – `HU-SP-094`, `HU-SP-100` | 4 de 7 |
 | `E-SP-17` Lista de espera y lanzamiento | `HU-SP-115` – `HU-SP-123` | 9 de 9 |
 | `E-SP-18` Asistente | `HU-SP-124` – `HU-SP-133` | 0 de 10 |
-| **Total** | **118 historias** | **62 imprescindibles** |
+| **Total** | **131 historias** | **69 imprescindibles** |
 
 El camino mínimo para lanzar es: crear cuenta y entrar, activar el Fitness ID,
 ver qué toca hoy, entrenar y registrarlo aunque no haya señal, ver el historial,
