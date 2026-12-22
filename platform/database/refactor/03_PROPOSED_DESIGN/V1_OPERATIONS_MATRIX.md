@@ -3637,7 +3637,7 @@ Reglas que gobiernan todo el dominio:
 | **Paginación y orden** | No aplica |
 | **Offline / concurrencia** | Admite `draft_local` |
 | **Información sensible** | Entrenamiento |
-| **Evento de dominio** | `execution.attempt_abandoned.v1` |
+| **Evento de dominio** | As implemented: `execution.session_abandoned.v1` |
 | **Reglas** | Un intento abandonado **nunca** es primario y no cuenta para adherencia, pero permanece en el historial con lo que alcanzó a registrarse |
 | **Falla cerrada** | — |
 
@@ -3690,7 +3690,7 @@ Reglas que gobiernan todo el dominio:
 | **Paginación y orden** | No aplica |
 | **Offline / concurrencia** | El cliente puede finalizar offline y sincronizar. Escrituras concurrentes sobre la misma ejecución no la corrompen: la validación y el cierre ocurren bajo lock de la ejecución |
 | **Información sensible** | Entrenamiento, y las categorías heredadas por los datos capturados |
-| **Evento de dominio** | `execution.finalized.v1`, `execution.primary_resolved.v1` cuando aplica |
+| **Evento de dominio** | As implemented: `execution.session_completed.v1`. `execution.primary_resolved.v1` is not written |
 | **Implementado** | `execution.finalize_session` sobre `/space/v1/executions/{id}/finalize` (`POST`), con `If-Match` de la revisión vista. Cierra `completed` y `pending`; no resuelve primaria porque no hay plan, y no certifica nivel mientras ADR-013 siga en revisión. |
 | **Reglas** | Solo una ejecución **completada y válida** puede ser primaria, y hay como máximo una por sesión planificada. La adherencia cuenta **un** cumplimiento como máximo; V1 rechaza el cumplimiento dividido entre varias ejecuciones. Niveles superiores cumplen los mínimos de los inferiores. Una ingesta `partial` no satisface `summary` ni alimenta progresión precisa. `sensor_enriched` exige un detalle válido, no muestras huérfanas |
 | **Falla cerrada** | Mínimos incumplidos, unidad incompatible o resultado de otra familia: rechazo con errores tipados y la ejecución permanece abierta |
@@ -3708,7 +3708,7 @@ Reglas que gobiernan todo el dominio:
 | **Paginación y orden** | No aplica |
 | **Offline / concurrencia** | Admite `draft_local`. Revisiones concurrentes se ordenan; ninguna se pierde |
 | **Información sensible** | Entrenamiento y categorías heredadas |
-| **Evento de dominio** | `execution.revised.v1` |
+| **Evento de dominio** | As implemented: `execution.session_revised.v1` |
 | **Reglas** | Append-only: el valor original **nunca** se destruye, y la revisión no admite cambios ni borrados. Sólo sesiones terminadas y no anuladas. Fin antes del inicio, o una sesión vacía, se rechazan: vaciarla es anularla. El motivo es fijo, «Corrección de la persona» (`ADR-038`). En V1 no se emite el evento |
 | **Falla cerrada** | Si la revisión rompe los mínimos del contrato, la ejecución baja de nivel alcanzado en lugar de quedar en un estado inválido silencioso |
 
@@ -3742,7 +3742,7 @@ Reglas que gobiernan todo el dominio:
 | **Paginación y orden** | No aplica |
 | **Offline / concurrencia** | Falla cerrada |
 | **Información sensible** | Entrenamiento |
-| **Evento de dominio** | `execution.annulled.v1` |
+| **Evento de dominio** | As implemented: `execution.session_annulled.v1` |
 | **Reglas** | `annulled` es un estado **distinto** de `invalid`: `invalid` significa que la ejecución no alcanzó los mínimos de su contrato de resultados, y lo decide el sistema; `annulled` significa que la persona declara que esa sesión no refleja lo que pasó, y lo decide ella. Confundirlos hace indistinguibles dos hechos distintos. Anular la primaria **no promueve otra en silencio**: la sesión queda sin primaria hasta que la persona elija. Anular no borra la ejecución |
 | **Falla cerrada** | El motivo es opcional: sin uno se registra «La persona lo eliminó» (`ADR-038`). Una sesión ya anulada o sin terminar se rechaza. En V1 no se emite el evento |
 
@@ -3813,7 +3813,7 @@ Reglas que gobiernan todo el dominio:
 | **Paginación y orden** | No aplica |
 | **Offline / concurrencia** | Falla cerrada |
 | **Información sensible** | La del dato corregido |
-| **Evento de dominio** | `execution.correction_decided.v1` |
+| **Evento de dominio** | `execution.correction_decided.v1`; accepting also writes `execution.session_revised.v1` |
 | **Reglas** | Aceptar **no** convierte al profesional en autor del dato: la procedencia sigue siendo de la persona y él queda registrado como proponente. Una propuesta vencida o cancelada por terminación de la relación no puede aceptarse |
 | **Falla cerrada** | Propuesta vencida, rechazo |
 | **Implemented (HU-SP-063)** | `execution.decide_correction_proposal(person, proposal, decision, idempotency_key, command_id, request_hash)` returning `(result, replayed)`, migration `20261112090000_a_coach_proposes_a_correction_and_she_decides.sql`; `POST /space/v1/correction-proposals/{proposalId}/decision` with `{decision: accept \| reject}`, `bearerAuth`, `no-store`, `Idempotency-Key` and `Command-Id`, `200 CorrectionProposal`. HU-SP-063 has no Jira task. **Who:** only her. Someone else's proposal, or none, is `P0002` → `404`. **Accepting** writes the proposed value into the same set, keeping its id; a new load clears `original_load_*`. The session moves to its next `revision_number`, and an `execution.execution_revisions` row keeps the snapshot before and after, her as `actor_person_id`, the proposal's reason and the new `correction_proposal_id`. The value stays declared by her and the professional is recorded only as the proposer (`T-PROP-2`). **Contradiction resolved:** this operation says `REVISION_EVENT`, but there is no `execution.revision_events`; an accepted proposal is an `execution_revisions` row that names it. **Rejecting** changes nothing else. **Decided once (`T-PROP-3`):** a proposal already decided, cancelled or past its thirty days is `55000` → `409 conflict`, with its state as the detail, even before the sweep marks it. Accepting is also `409` when the set no longer holds the value the proposal was made against, or the session is annulled or no longer completed. **Lock order:** the session `for update`, then `execution.lock_correction_targets`, then the proposal `for update` through her update policy, which only admits a pending one. So a decision made before the deadline beats the sweep, and a decision racing a termination finds the proposal cancelled. **Errors:** `22023` → `400`. **Event:** `execution.correction_decided.v1` with ids and the decision only; no worker delivers it, so the professional is not told by email. |
@@ -5470,7 +5470,7 @@ never a technical name. Rules that govern the whole domain:
 | **Pagination and order** | N/A |
 | **Offline / concurrency** | Online only. A consent given while she withdraws waits for the withdrawal and then stands |
 | **Sensitive information** | None in the request: a text version |
-| **Domain event** | None |
+| **Domain event** | `intelligence.consent_given.v1`, only when a consent is written |
 | **Rules** | Only the text in force can be given. Holding it already writes nothing. A later text ends the earlier one as `replaced` and keeps it. Story `HU-SP-124` |
 | **Fails closed** | A version that is not the text in force, or any version while none is in force, `422`. Another person's consent, `403` |
 
@@ -5487,7 +5487,7 @@ never a technical name. Rules that govern the whole domain:
 | **Pagination and order** | N/A |
 | **Offline / concurrency** | Online only |
 | **Sensitive information** | None |
-| **Domain event** | None |
+| **Domain event** | `intelligence.consent_withdrawn.v1`, only when one was in force |
 | **Rules** | Ends the consent in force as `withdrawn`, for every capability and in both products. Nothing is deleted. Withdrawing when none is in force answers the same. It never depends on a text being in force. Story `HU-SP-125` |
 | **Fails closed** | Another person's consent, `403` |
 
@@ -5571,7 +5571,8 @@ Un evento se escribe en el outbox dentro de la transacción de su comando. Trans
 | Privacidad | `grant_created`, `grant_rejected`, `grant_frozen`, `grant_revoked`, `grant_review_due`, `scope_definition_published`, `session_visibility_denied`, `session_visibility_restored`, `erasure_requested`, `erasure_resolved`, `disposition_case_opened`, `disposition_executed`, `disposition_reapplied`, `legal_hold_applied`, `legal_hold_released`. As implemented (STUDIO-54..56): also `historical_access_case_opened` and `historical_access_case_closed`, with identifiers, purpose and instants and never the justification; there is no `historical_access_case_expired` |
 | Catálogo | `private_movement_created`, `private_movement_updated`, `private_movement_archived`, `result_contract_published` |
 | Planificación | `session_template_created`, `session_template_draft_updated`, `session_template_version_published`, `session_template_version_derived`, `session_template_version_deprecated`, `program_created`, `program_draft_updated`, `program_version_published`, `program_version_deprecated`, `assignment_created`, `assignment_detached`, `assignment_cancelled`, `assignment_continued`, `assignment_ended`, `session_rescheduled`, `prescription_revised`, `session_template_discarded`, `program_discarded` |
-| Ejecución | `attempt_started`, `attempt_resumed`, `attempt_abandoned`, `session_started`, `finalized`, `primary_resolved`, `primary_changed`, `revised`, `annulled`, `observation_created`, `observation_revised`, `correction_proposed`, `correction_decided`, `correction_expired`, `derived_recomputed` |
+| Ejecución | `attempt_started`, `attempt_resumed`, `attempt_abandoned`, `session_started`, `finalized`, `primary_resolved`, `primary_changed`, `revised`, `annulled`, `observation_created`, `observation_revised`, `correction_proposed`, `correction_decided`, `correction_expired`, `derived_recomputed`. As implemented (TECH-413): what the design called `finalized`, `revised`, `annulled` and `attempt_abandoned` are `session_completed`, `session_revised`, `session_annulled` and `session_abandoned`, written by triggers on `execution.executed_sessions` with `executed_session_id`, `person_id`, `started_at` and `timezone`. Accepting a correction writes `session_revised` too |
+| Asistente | `consent_given`, `consent_withdrawn` (`intelligence`), written by triggers on `intelligence.consents` with `consent_id`, `person_id` and the instant. Accepting a later text is `consent_given`, never `consent_withdrawn` |
 | Nutrición | `meal_recorded`, `meal_revised`, `meal_deleted`, `goal_version_proposed`, `goal_version_activated`, `goal_version_accepted`, `goal_version_rejected`, `goal_proposals_cancelled` As implemented (STUDIO-61..65): `goal_version_proposed` carries `goal_version_id`, `person_id`, `relationship_id` and `organization_id`, never targets or rationale. Ending a relationship writes no `goal_proposals_cancelled`. |
 | Pagos | `gateway_connected`, `gateway_revoked`, `plan_created`, `plan_version_published`, `plan_version_deprecated`, `subscription_started`, `subscription_suspended`, `subscription_reactivated`, `subscription_ended`, `payment_recorded`, `platform_plan_published`, `platform_plan_version_published`, `platform_subscription_started`, `platform_subscription_suspended`, `platform_subscription_reactivated`, `platform_subscription_ended`, `organization_premium_granted`, `organization_premium_revoked` |
 | Soporte | `platform_role_granted`, `platform_role_revoked` |
