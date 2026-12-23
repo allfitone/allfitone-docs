@@ -5488,7 +5488,7 @@ never a technical name. Rules that govern the whole domain:
 | **Offline / concurrency** | Online only |
 | **Sensitive information** | None |
 | **Domain event** | `intelligence.consent_withdrawn.v1`, only when one was in force |
-| **Rules** | Ends the consent in force as `withdrawn`, for every capability and in both products. Nothing is deleted. Withdrawing when none is in force answers the same. It never depends on a text being in force. Story `HU-SP-125` |
+| **Rules** | Ends the consent in force as `withdrawn`, for every capability and in both products. What was waiting in `intelligence.inbox` about the person is deleted, and nothing else. Withdrawing when none is in force answers the same. It never depends on a text being in force. Story `HU-SP-125` |
 | **Fails closed** | Another person's consent, `403` |
 
 #### `OP-ITL-003` — Read my consent to the assistant

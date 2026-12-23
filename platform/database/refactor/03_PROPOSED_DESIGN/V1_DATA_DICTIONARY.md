@@ -2646,6 +2646,8 @@ branch `feat/backoffice-last-gaps`, merge and deploy pending).
 - **Retención:** se purga tras despacho confirmado + margen.
 - **Eventos:** es el mecanismo de eventos, no produce uno propio.
 
+**The assistant hears from here (TECH-343, migration `20261222170000_what_the_assistant_heard_waits_in_its_inbox.sql`, ADR-057).** `trg_outbox_events_after_insert_feed_assistant` copies sixteen event types to `intelligence.inbox`, only for a person whose consent is in force and while `intelligence.exposure` is not `off`. The outbox row and its delivery do not change. `intelligence.inbox` keeps one row per event (`uq_inbox_event`), its attempts and its outcome (`evaluated`, `coalesced` or `dead`); `intelligence.subject_state` keeps the claim over the person and the time zone of what she did last.
+
 ### 11.2 `system.idempotency_keys`
 
 - **Propósito:** registra replay HTTP y la identidad durable de todo comando; el TTL de respuesta nunca habilita otra ejecución.
