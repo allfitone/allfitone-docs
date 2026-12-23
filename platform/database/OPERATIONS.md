@@ -150,8 +150,13 @@ the last three of its five alarms can ring. They publish to the same topic:
   settled for 30 days and signals closed for 12 months.
 
 Let out, the service also logs `measured`: how many people it looked at, `after` their
-`events` or the end of their `day`, how many signals opened and closed, and how many people
-`failed`. It never says who.
+`events` or the end of their `day`, how many signals opened and closed, how many
+`proposals` and `notices` the gate let through and how many it `silenced`, and how many
+people `failed`. It never says who. Why each was silenced is `intelligence.gate_decisions`.
+
+How far it is let out is `intelligence.exposure`: the last row without an organization is
+the level for everybody, and the last one of an organization says whether it is of the team
+(`internal`), invited (`beta`) or left out (`off`).
 
 The census is `intelligence.signal_census`: a row per day of Bogotá and rule, with sums
 only, and `any` for the six together. Its thresholds are `intelligence.signal_rules`. To
