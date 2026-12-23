@@ -92,7 +92,7 @@ movilidad no se organizan en series y repeticiones.
 
 1. Me registro con correo y contraseña.
 2. Recibo un código o enlace para verificar que el correo es mío.
-3. Si ese correo ya tiene cuenta, el mensaje **no me lo confirma**: me dice que revise su correo, exista o no. Así nadie averigua quién está registrado.
+3. Si ese correo ya tiene cuenta, el mensaje **no me lo confirma**: me dice que revise su correo, exista o no. Así nadie averigua quién está registrado. *Precisado el 23 de diciembre de 2026 (TECH-430).* Lo mismo cuando el código no sirve: el mensaje es igual para todos y sugiere revisarlo, pedir otro o, si la cuenta ya existía, iniciar sesión o cambiar la contraseña.
 4. Crear la cuenta todavía **no me da Fitness ID**: eso ocurre al completar el registro.
 
 ### HU-SP-002 — Iniciar sesión
@@ -105,10 +105,11 @@ movilidad no se organizan en series y repeticiones.
 
 **Criterios**
 
-1. Entro con mi correo y contraseña.
+1. Entro con mi correo y contraseña. *Precisado el 23 de diciembre de 2026 (TECH-430).* Puedo ver la contraseña que escribo, y el teclado basta para pasar de un campo al otro y entrar.
 2. Un intento fallido no me dice si el error fue el correo o la contraseña.
-3. Si dejé el registro a medias, la aplicación me lleva al punto donde lo dejé.
+3. Si dejé el registro a medias, la aplicación me lleva al punto donde lo dejé. *Precisado el 23 de diciembre de 2026 (TECH-430).* Si entro y no hay respuesta para saber dónde quedé, la aplicación me lo dice y me deja reintentar: nunca supone que mi cuenta es nueva.
 4. Mi sesión se mantiene entre aperturas: no tengo que entrar cada vez que abro la app.
+5. *Añadido el 23 de diciembre de 2026 (TECH-427).* **Al entrar no queda nada debajo.** «Atrás» en Hoy sale de la aplicación; desde otra pestaña vuelve a Hoy. No regresa a la bienvenida ni al formulario con el que entré.
 
 ### HU-SP-003 — Cerrar sesión
 
@@ -120,7 +121,7 @@ movilidad no se organizan en series y repeticiones.
 
 **Criterios**
 
-1. Al cerrar sesión no queda nada mío consultable en el teléfono.
+1. Al cerrar sesión no queda nada mío consultable en el teléfono. *Precisado el 23 de diciembre de 2026 (TECH-427).* Tampoco con «atrás»: después de cerrar sesión sale de la aplicación. Vale igual si mi sesión venció y entra otra persona.
 2. Si tengo un entrenamiento sin sincronizar, **se me avisa antes** de cerrar, para no perderlo. *Precisado el 23 de diciembre de 2026 (TECH-426).* El aviso sale con señal o sin ella, porque quien sabe qué falta por enviar es el teléfono; dice cuántas series faltan, cubre también el entrenamiento libre y me lleva a esa sesión.
 
 ### HU-SP-004 — Recuperar mi contraseña
@@ -307,7 +308,7 @@ base rechazaría mañana un valor histórico que fue legítimo cuando se declar�
 
 1. Registro peso y estatura, y elijo si los quiero en kilos o libras, centímetros o pies.
 2. Estos datos son **míos**: quedan como mi primer registro de progreso y puedo actualizarlos cuando quiera.
-3. Las dos medidas se responden, en una sola pantalla y con el mismo control.
+3. Las dos medidas se responden, en una sola pantalla y con el mismo control. *Precisado el 23 de diciembre de 2026 (TECH-430).* Mientras falte una, la pantalla dice cuál, porque el valor que trae la rueda al abrir no es una respuesta mía.
 
 **Alcance del lanzamiento inicial.** Decidido el 29 de agosto de 2026: **el paso deja de
 poder saltarse.** El criterio 3 decía «puedo saltarme este paso; la aplicación funciona sin
@@ -467,7 +468,8 @@ Revisar antes de tratarlos como promesa.
 1. Veo que mi perfil está listo, y con mi nombre de usuario: lo que confirma que terminé es mi propia identidad, no un mensaje genérico.
 2. **Al entrar, mi Fitness ID queda activo.** Es el mismo paso, no dos: la pantalla no promete algo que ocurra después.
 3. Veo la semana que empieza, con hoy señalado. No es un plan todavía y no promete sesiones: dice cuándo empieza lo que sigue.
-4. Si vuelvo atrás, sigo pudiendo corregir lo que respondí. Cerrar el onboarding no cierra las respuestas.
+4. Si vuelvo atrás, sigo pudiendo corregir lo que respondí. Cerrar el onboarding no cierra las respuestas. *Precisado el 23 de diciembre de 2026 (TECH-427).* En cualquier paso, el botón «atrás» del teléfono hace lo mismo que la flecha de la pantalla. En los que no tienen flecha, sale de la aplicación.
+5. *Añadido el 23 de diciembre de 2026 (TECH-430).* Si mis respuestas no cargan en esta última pantalla, puedo reintentar ahí mismo.
 
 **Por qué existe esta historia.** La escribimos el 30 de agosto de 2026, después de
 detectar que el diseño tenía la pantalla y ninguna historia la describía: se habría
