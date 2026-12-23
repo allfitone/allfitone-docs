@@ -8023,8 +8023,9 @@ password sign-in is proven to carry `auth_time`.
 phase 0 on 22 December 2026. Phases 1 to 5 each wait for the exit of the one before and, where
 «What still depends on someone» says so, for a person. Built so far: the events of decision 2
 (allfitone#400), the actor of decision 1, with its first read (allfitone#401), the inbox of
-decision 2 (allfitone#404), the test of the erasure (allfitone#405) and the plan functions of
-decision 4 (allfitone#406).<br>
+decision 2 (allfitone#404), the test of the erasure (allfitone#405), the plan functions of
+decision 4 (allfitone#406) and the service of decision 13, `off` and evaluating nobody
+(allfitone#408).<br>
 **Date:** 22 December 2026<br>
 **Complements:** ADR-053, which keeps the domain, the consent and the weekly summary.<br>
 **Modifies:** ADR-041 and ADR-045 (fallback between models and where a task's model is set) and

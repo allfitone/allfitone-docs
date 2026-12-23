@@ -130,6 +130,22 @@ From the next deploy, 2026-11-25 at about 01:45 UTC, every batch answered 500, a
 nothing in the outbox moved for 26 days without anyone hearing. CloudTrail dates the
 change; the worker log keeps 14 days, so it only shows the failures from 2026-12-07.
 
+**The assistant.** `apps/assistant` (ADR-057) writes one line of JSON every 30 seconds to
+`/allfitone-production/assistant`. While its level is `off` it reports no figures, so only
+the last of its three alarms can ring. They publish to the same topic:
+
+- `allfitone-production-assistant-dead`: an event failed five times and was given up.
+  `intelligence.inbox` keeps the row and its `last_error_code`.
+- `allfitone-production-assistant-late`: the inbox has run more than 5 minutes late for 15.
+- `allfitone-production-assistant-waiting`: the service has not reached its database for
+  30 minutes. The log gives the code: `28P01` is its password, `42883` or `42501` a
+  migration that has not been applied.
+
+Its credentials are two keys of the environment secret. `ALLFIT_ASSISTANT_DB_PASSWORD` is
+the password of the role `allfit_assistant`, which the migrator sets on every `push`;
+`ASSISTANT_DATABASE_URL` is the connection of the service, with that role and password. To
+rotate it, change both, run `Deploy database (AWS)` and then `Deploy AWS`.
+
 ## Runtime connections
 
 Each API task opens two clients against `DATABASE_URL`
