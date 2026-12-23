@@ -8026,7 +8026,7 @@ phases 0 and 1 on 22 December 2026. Phases 2 to 5 each wait for the exit of the 
 decision 2 (allfitone#404), the test of the erasure (allfitone#405), the plan functions of
 decision 4 (allfitone#406), the service of decision 13, `off` and evaluating nobody
 (allfitone#408), and of decision 3 the six rules and the census (allfitone#409) and the signals of
-each person, with the clock of decision 2 (allfitone#412).<br>
+each person, with the clock of decision 2 (allfitone#412), and the gate of decision 4 (allfitone#414).<br>
 **Date:** 22 December 2026<br>
 **Complements:** ADR-053, which keeps the domain, the consent and the weekly summary.<br>
 **Modifies:** ADR-041 and ADR-045 (fallback between models and where a task's model is set) and
@@ -8162,6 +8162,18 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
 - At most one notice a day per client to the professional, and one note a day to the person.
 - **Provisional:** «from Starter» (ADR-053, decision 10) cannot be checked, because no Studio plan
   exists in the database. Until it does, the person's plan and an active gym are what is checked.
+- As built, the gate decides every open signal again each time she is measured, until it is told, and
+  keeps the last decision of each recipient with its reason. What is allowed holds its place in the
+  day and in the month meanwhile. In shadow it decides the same and nobody is told.
+- As built, one professional per gym receives it: whoever covers for the holder, or the holder. The
+  rules measure everything she did, so a professional is not told what was measured with a session
+  hidden from them, of another gym, or with a programme they do not manage. She still is.
+- As built, whoever set no level has `proposes`; a signal told to both counts once in the month; a
+  plan that does not declare the two functions opens nothing; and in `internal` and `beta` it is told
+  to who belongs to an organization let in. Who has no gym waits for `on`.
+- The levels and the mutes have tables and no command yet: those arrive with the screens of phase 4,
+  as does switching a signal off after three reactions. The ceiling on a day's spending arrives with
+  the runs of phase 3.
 
 **5. A run keeps its state in PostgreSQL and has a budget.**
 
