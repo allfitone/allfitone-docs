@@ -1030,7 +1030,7 @@ Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera 
 
 1. Al salir de una rutina con nombre pero sin publicar, elijo entre guardarla como borrador o descartarla.
 2. Descartar la retira de mi contenido; no aparece más en mis rutinas.
-3. Una rutina ya publicada **también se descarta**, y los programas míos que la usaban se republican sin ella; lo que ya entrené con ella no cambia.
+3. Una rutina ya publicada **también se descarta**, y los programas míos que la usaban se republican sin ella; lo que ya entrené con ella no cambia, y un programa sin fecha de fin sigue sin tenerla.
 4. Descartar dos veces la misma rutina no es un error.
 
 ### HU-SP-107 — Retomar el programa que dejé a medias
@@ -1161,9 +1161,10 @@ y no por la persona— y se retiró a su vez tres días después, cuando quedó 
 **Criterios**
 
 1. Al publicar, la versión queda fija y no se edita nunca más; para corregir se publica otra.
-2. Publicar una versión nueva **no** cambia los programas que ya usaban la anterior.
+2. Publicar una versión nueva **no** cambia por sí sola los programas que ya usaban la anterior.
 3. Si el borrador está incompleto, se me dice exactamente qué falta.
 4. Publicar dos veces el mismo contenido no crea dos versiones.
+5. **Si la plantilla está en un programa que sigo, se me pregunta si quiero usar los cambios también ahí.** Si acepto, el programa publica su propia versión nueva; si no, sigue como estaba.
 
 ### HU-SP-045 — Partir de una versión anterior
 
@@ -1221,6 +1222,7 @@ y no por la persona— y se retiró a su vez tres días después, cuando quedó 
 1. Cada posición debe apuntar a una versión de plantilla publicada.
 2. La versión publicada queda fija; adoptar una plantilla nueva exige publicar otra versión del programa.
 3. Publicar necesita al menos una posición.
+4. **Publicar un cambio no toca lo que ya entrené ni borra lo que me falta.** Cada sesión hecha o abierta se queda como está, en el orden en que las haya hecho, y las demás siguen pendientes con lo que diga la versión nueva.
 
 ### HU-SP-049 — Retirar una versión de mi programa
 
