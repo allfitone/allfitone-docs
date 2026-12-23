@@ -8020,12 +8020,12 @@ password sign-in is proven to carry `auth_time`.
 ## ADR-057 — The assistant watches with rules, drafts with a model, and a person confirms
 
 **Status:** accepted. The owner closed its thirteen decisions on 19 December 2026 and ordered
-phase 0 on 22 December 2026. Phases 1 to 5 each wait for the exit of the one before and, where
+phases 0 and 1 on 22 December 2026. Phases 2 to 5 each wait for the exit of the one before and, where
 «What still depends on someone» says so, for a person. Built so far: the events of decision 2
 (allfitone#400), the actor of decision 1, with its first read (allfitone#401), the inbox of
 decision 2 (allfitone#404), the test of the erasure (allfitone#405), the plan functions of
-decision 4 (allfitone#406) and the service of decision 13, `off` and evaluating nobody
-(allfitone#408).<br>
+decision 4 (allfitone#406), the service of decision 13, `off` and evaluating nobody
+(allfitone#408), and the six rules and the census of decision 3 (allfitone#409).<br>
 **Date:** 22 December 2026<br>
 **Complements:** ADR-053, which keeps the domain, the consent and the weekly summary.<br>
 **Modifies:** ADR-041 and ADR-045 (fallback between models and where a task's model is set) and
@@ -8126,6 +8126,15 @@ language and units per person, account erasure, and Studio's home, which already
 - What counts as a session due and done is one shared rule with Studio's home.
 - The census applies the six rules daily to people with Allfit Pro and keeps sums only. Two weeks
   of it set the thresholds before anyone receives anything.
+- As built, the rules also leave old stories out: idle from 7 to 28 days, abandoned sessions of the
+  last 14 days, records of the last 7, and three days without meals only for whoever wrote them down
+  on 4 of the 7 days before. A main lift is one with a step in her plan, trained in 4 of the last 6
+  weeks. Away from the goal is 15 % outside it, in energy when the goal has it. Every one of these
+  numbers is a row of `signal_rules`.
+- As built, the census runs at any exposure level, because it tells nobody anything, and leaves no
+  line in access logs, like the platform's metrics. It reads one person at a time, through a scope
+  that shows her alone. It plants no week of a programme that repeats: whoever does not open the app
+  is found by her days without training.
 
 **4. A gate in SQL decides whether to speak, to whom and how.**
 It answers `suppress`, `notice` or `proposal`, with its reason, after eight checks in this order:

@@ -132,7 +132,7 @@ change; the worker log keeps 14 days, so it only shows the failures from 2026-12
 
 **The assistant.** `apps/assistant` (ADR-057) writes one line of JSON every 30 seconds to
 `/allfitone-production/assistant`. While its level is `off` it reports no figures, so only
-the last of its three alarms can ring. They publish to the same topic:
+the last two of its four alarms can ring. They publish to the same topic:
 
 - `allfitone-production-assistant-dead`: an event failed five times and was given up.
   `intelligence.inbox` keeps the row and its `last_error_code`.
@@ -140,6 +140,15 @@ the last of its three alarms can ring. They publish to the same topic:
 - `allfitone-production-assistant-waiting`: the service has not reached its database for
   30 minutes. The log gives the code: `28P01` is its password, `42883` or `42501` a
   migration that has not been applied.
+- `allfitone-production-assistant-census`: the daily count of what the rules would open
+  failed. The service tries again every hour and counts up to fourteen days late. The log
+  gives the code: `57014` means it took more than ten minutes. It reads everybody in one
+  transaction, about 0.2 seconds per day evaluated of a very active person, eight days
+  each time: past some 350 people like that it has to be split.
+
+The census is `intelligence.signal_census`: a row per day of Bogotá and rule, with sums
+only, and `any` for the six together. Its thresholds are `intelligence.signal_rules`. To
+change one, insert the whole rule again with the next `version`, in a migration.
 
 Its credentials are two keys of the environment secret. `ALLFIT_ASSISTANT_DB_PASSWORD` is
 the password of the role `allfit_assistant`, which the migrator sets on every `push`;
