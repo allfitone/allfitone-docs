@@ -121,7 +121,7 @@ movilidad no se organizan en series y repeticiones.
 **Criterios**
 
 1. Al cerrar sesión no queda nada mío consultable en el teléfono.
-2. Si tengo un entrenamiento sin sincronizar, **se me avisa antes** de cerrar, para no perderlo.
+2. Si tengo un entrenamiento sin sincronizar, **se me avisa antes** de cerrar, para no perderlo. *Precisado el 23 de diciembre de 2026 (TECH-426).* El aviso sale con señal o sin ella, porque quien sabe qué falta por enviar es el teléfono; dice cuántas series faltan, cubre también el entrenamiento libre y me lleva a esa sesión.
 
 ### HU-SP-004 — Recuperar mi contraseña
 
@@ -1296,6 +1296,7 @@ y no por la persona— y se retiró a su vez tres días después, cuando quedó 
 1. Retomar **no crea otro intento**: continúo el mismo.
 2. Se conservan las horas originales de inicio.
 3. Una desconexión a mitad de sesión no puede multiplicar mis sesiones.
+4. *Añadido el 23 de diciembre de 2026 (TECH-421).* **Una sesión abierta nunca queda fuera de mi alcance.** La retomo desde Hoy aunque sea de otra semana, de otro programa o una repetición de un entrenamiento viejo. Si intento repetir un entrenamiento con otro abierto, el aviso me lleva al que está abierto.
 
 ### HU-SP-054 — Abandonar una sesión
 
