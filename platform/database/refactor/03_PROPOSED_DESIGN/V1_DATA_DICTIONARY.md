@@ -203,11 +203,12 @@ Cada ficha lista: propósito, dominio/fuente de verdad, clasificación, columnas
 - **Columnas:** `id` · `account_id uuid` · `person_id uuid` (nullable hasta crear el Fitness ID pendiente) · `status identity.onboarding_status` · `invitation_token_hash text` (nullable, SHA-256 en hexadecimal) · `terms_version text` (nullable) · `terms_accepted_at timestamptz` (nullable) · `privacy_notice_version text` (nullable) · `privacy_notice_accepted_at timestamptz` (nullable) · `expires_at timestamptz`.
 - **FKs y borrado:** `account_id → access_accounts(id) RESTRICT`; `person_id → people(id) RESTRICT`.
 - **Uniques y checks:** `UNIQUE parcial (account_id) WHERE status='open'` (un intento abierto por cuenta).
+- **Vencimiento:** `expires_at` es el inicio más 24 horas mientras no hay persona. `trg_onboarding_attempts_before_person_keep_open` lo pasa a `9999-12-31` cuando un intento `open` recibe `person_id`: desde ahí la cuenta ya no puede empezar otro intento, así que este sigue abierto hasta activarse. Es una fecha y no `null` porque el contrato de Space y de Studio la promete.
 - **Actores:** la propia cuenta lee; los cambios ocurren mediante funciones gobernadas; worker de privacidad dispone. Asociar el hash de una invitación conserva continuidad de navegación y nunca acepta la intención.
 - **RLS:** `account_id = app.actor_account_id`.
 - **Consultas:** por `account_id` y estado abierto.
 - **Índices:** parcial de intento abierto por cuenta.
-- **Retención:** intentos no activados se purgan; los datos de elegibilidad se minimizan.
+- **Retención:** intentos no activados se purgan; los datos de elegibilidad se minimizan. Borrar un intento y dejar su persona bloquea la cuenta: se van los dos o ninguno.
 - **Eventos:** `identity.onboarding_attempt_started.v1`, `identity.person_created_pending.v1`.
 - **Nota de diseño:** el intento guarda **lo que es del intento**: la cuenta, el estado, la invitación de referencia y las aceptaciones legales versionadas. Ningún dato de la persona vive aquí. `person_id` se llena en cuanto se crea el Fitness ID pendiente, así que desde ese momento el intento y la persona están relacionados y todo lo demás del onboarding escribe sobre ella. Por eso esta tabla **no crece cuando cambia el onboarding**: añadir o quitar preguntas de perfil no la toca.
 
