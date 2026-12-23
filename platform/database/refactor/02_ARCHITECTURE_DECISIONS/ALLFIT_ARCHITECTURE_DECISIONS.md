@@ -8025,7 +8025,8 @@ phases 0 and 1 on 22 December 2026. Phases 2 to 5 each wait for the exit of the 
 (allfitone#400), the actor of decision 1, with its first read (allfitone#401), the inbox of
 decision 2 (allfitone#404), the test of the erasure (allfitone#405), the plan functions of
 decision 4 (allfitone#406), the service of decision 13, `off` and evaluating nobody
-(allfitone#408), and the six rules and the census of decision 3 (allfitone#409).<br>
+(allfitone#408), and of decision 3 the six rules and the census (allfitone#409) and the signals of
+each person, with the clock of decision 2 (allfitone#412).<br>
 **Date:** 22 December 2026<br>
 **Complements:** ADR-053, which keeps the domain, the consent and the weekly summary.<br>
 **Modifies:** ADR-041 and ADR-045 (fallback between models and where a task's model is set) and
@@ -8105,6 +8106,9 @@ language and units per person, account erasure, and Studio's home, which already
   it: it is work to do, not evidence. While the exposure is `off` nothing is copied or claimed.
 - The clock runs inside the service: every hour, what stopped happening and what expired; every
   five minutes, runs whose lease ended; every day, the census, the outcomes and the purges.
+- As built, the clock takes one person whose local day ended at a time, each in its own
+  transaction, and purges inbox rows settled for 30 days and signals closed for 12 months. Somebody
+  whose data cannot be read waits for her next day and stops nobody.
 - EventBridge and SQS are stage 2, behind the thresholds of decision 13.
 
 **3. Signals are SQL rules, and their thresholds are data.**
@@ -8131,6 +8135,8 @@ language and units per person, account erasure, and Studio's home, which already
   on 4 of the 7 days before. A main lift is one with a step in her plan, trained in 4 of the last 6
   weeks. Away from the goal is 15 % outside it, in energy when the goal has it. Every one of these
   numbers is a row of `signal_rules`.
+- As built, the numbers of an open signal follow what is measured until it is told, and then stay as
+  they were told. What closes before being told may open again at once: only what was told rests.
 - As built, the census runs at any exposure level, because it tells nobody anything, and leaves no
   line in access logs, like the platform's metrics. It reads one person at a time, through a scope
   that shows her alone. It plants no week of a programme that repeats: whoever does not open the app

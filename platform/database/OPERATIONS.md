@@ -132,7 +132,7 @@ change; the worker log keeps 14 days, so it only shows the failures from 2026-12
 
 **The assistant.** `apps/assistant` (ADR-057) writes one line of JSON every 30 seconds to
 `/allfitone-production/assistant`. While its level is `off` it reports no figures, so only
-the last two of its four alarms can ring. They publish to the same topic:
+the last three of its five alarms can ring. They publish to the same topic:
 
 - `allfitone-production-assistant-dead`: an event failed five times and was given up.
   `intelligence.inbox` keeps the row and its `last_error_code`.
@@ -144,7 +144,14 @@ the last two of its four alarms can ring. They publish to the same topic:
   failed. The service tries again every hour and counts up to fourteen days late. The log
   gives the code: `57014` means it took more than ten minutes. It reads everybody in one
   transaction, about 0.2 seconds per day evaluated of a very active person, eight days
-  each time: past some 350 people like that it has to be split.
+  each time: past some 350 people like that it has to be split. Whoever cannot be read,
+  as with a time zone that does not exist, is counted in `people_unread` and stops nobody.
+- `allfitone-production-assistant-purge`: the hourly purge failed. It deletes inbox rows
+  settled for 30 days and signals closed for 12 months.
+
+Let out, the service also logs `measured`: how many people it looked at, `after` their
+`events` or the end of their `day`, how many signals opened and closed, and how many people
+`failed`. It never says who.
 
 The census is `intelligence.signal_census`: a row per day of Bogotá and rule, with sums
 only, and `any` for the six together. Its thresholds are `intelligence.signal_rules`. To
