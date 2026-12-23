@@ -1572,6 +1572,11 @@ reconozca los alimentos y sus porciones. En los tres, las calorías y los macros
 salen del catálogo, y la persona revisa todo antes de guardar. Los códigos de
 barras, los menús y las recetas de la persona siguen diferidos.
 
+*Precisado el 23 de diciembre de 2026 (TECH-425).* La aplicación ofrece hoy dos de
+los tres: buscar y tomar la foto, tanto al registrar como al corregir. Escribir a
+mano un alimento nuevo no está disponible. Los que ya se guardaron así se conservan
+y se pueden corregir.
+
 ### HU-SP-067 — Registrar una comida
 
 **Como** persona que quiere seguir su alimentación
@@ -1586,7 +1591,7 @@ barras, los menús y las recetas de la persona siguen diferidos.
 2. Solo puedo usar nutrientes del catálogo de V1, con unidades compatibles y valores no negativos.
 3. El momento en que comí, mi zona horaria y el día al que corresponde quedan fijados al registrar y no cambian después.
 4. Puedo registrar sin conexión y sincronizar luego; **la foto no forma parte de ese registro offline**, se adjunta aparte.
-5. Si algo del registro es inválido, no se guarda nada a medias: o entra completo o no entra.
+5. Si algo del registro es inválido, no se guarda nada a medias: o entra completo o no entra. *Precisado el 23 de diciembre de 2026 (TECH-425).* Si guardo y no hay respuesta, puedo cambiar la comida y volver a guardar: queda una sola, con lo que veo en pantalla.
 6. Mis resúmenes diarios se actualizan como parte del mismo registro, no más tarde.
 
 > **Sin conexión, diferido en V1** (`ADR-040`): por ahora la comida se guarda con señal.
@@ -1620,9 +1625,12 @@ barras, los menús y las recetas de la persona siguen diferidos.
 2. La corrección reemplaza la estructura, la foto, o ambas, de una sola vez: nunca queda a medio aplicar.
 3. Las fotos se guardan **sin metadatos de ubicación ni de dispositivo**, y eso lo hace el servidor antes de reemplazar la anterior.
 4. Si el saneamiento o el guardado de la imagen falla, ni la comida ni la foto cambian.
-5. Si mi versión quedó atrás porque corregí desde otro dispositivo, se me avisa y no se sobrescribe lo confirmado.
+5. Si mi versión quedó atrás porque corregí desde otro dispositivo, se me avisa y no se sobrescribe lo confirmado. *Precisado el 23 de diciembre de 2026 (TECH-425).* Ni la foto que esta misma aplicación terminó de subir ni un guardado mío que quedó sin respuesta cuentan como otro dispositivo.
 6. La foto anterior se elimina después de confirmar el cambio, no antes.
 7. Puedo sincronizar la corrección desde un borrador y adjuntar la foto al recuperar la conexión.
+8. *Añadido el 23 de diciembre de 2026 (TECH-425).* **Corrijo con lo mismo con lo que registro:** las mismas porciones y el mismo buscador. Si cambio la cantidad, cambian todos los nutrientes, también los que no están a la vista.
+9. *Añadido el 23 de diciembre de 2026 (TECH-425).* **Lo que no toco queda como estaba.** Añadir, quitar o cambiar un alimento nunca cambia otro, y si solo cambio la nota, los alimentos no se vuelven a guardar.
+10. *Añadido el 23 de diciembre de 2026 (TECH-425).* Si empiezo a cambiar un alimento y vuelvo atrás, no pasa nada: regreso a la comida tal como la llevaba.
 
 > **Sin conexión, diferido en V1** (`ADR-040`): por ahora la comida se guarda con señal.
 
