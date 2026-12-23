@@ -5514,7 +5514,7 @@ never a technical name. Rules that govern the whole domain:
 | --- | --- |
 | **Type** | Command |
 | **Surface** | `POST /space/v1/intelligence/weekly-summaries`, with the Monday of the week, the zone of the device and the language |
-| **Actor** | `A2`, with Allfit Pro and the AI consent in force |
+| **Actor** | `A2`, with a plan that opens `weekly_summary` and the AI consent in force |
 | **Required filters** | Own person. The current week or the one before, Monday to Sunday in the zone sent |
 | **Transaction** | Two, with the model between them. `intelligence.begin_weekly_summary` decides, reads and opens the run under the person's advisory lock; `intelligence.finish_weekly_summary` closes it and keeps the summary. None is open while the model is asked |
 | **Idempotency** | `Idempotency-Key` and `Command-Id`. The run's id is the `Command-Id`: a request sent again answers what its run became and asks no model twice |
@@ -5522,8 +5522,8 @@ never a technical name. Rules that govern the whole domain:
 | **Offline / concurrency** | Online only. Two requests at once for the last place under the ceiling: one takes it, the other is over the ceiling. The same request sent again while the model is asked waits (`409`) |
 | **Sensitive information** | The request carries none. The model is shown the context contract `weekly-summary/1` and nothing else: training and nutrition of two weeks and the active nutrition goal, with no identity, notes, body measures or health context. Neither the context nor the answer is logged |
 | **Domain event** | None |
-| **Rules** | One summary is kept a week; asking again replaces it. A week with nothing logged asks no model and answers so. A provisional ceiling of four runs a calendar week (ADR-053, decision 10); a failed or refused run takes no place. The summary records the exact model and which of her data it was written from. Reads go through `execution.read_my_sessions_between`, `nutrition.read_daily_summaries` and `nutrition.read_my_goals`, as herself. Story `HU-SP-126` |
-| **Fails closed** | Without Pro, `403 plan-limit-reached` naming `weekly_summary` (`AF402`). Without the consent in force, `403 consent-required` (`AF432`). Over the ceiling, `429` with `renews_at`. A week that is neither, or an unknown zone, `422`. No model configured, a model that does not answer, or an answer that may not be shown, `503`, and nothing is kept. Sent again after its summary was deleted, `410`. Another person, `403` |
+| **Rules** | One summary is kept a week; asking again replaces it. A week with nothing logged asks no model and answers so. The ceiling of a calendar week is what the plan declares in `weekly_summary` and three more tries; a plan that does not declare it opens it with Pro, for one (ADR-057, decision 4). A failed or refused run takes no place. The summary records the exact model and which of her data it was written from. Reads go through `execution.read_my_sessions_between`, `nutrition.read_daily_summaries` and `nutrition.read_my_goals`, as herself. Story `HU-SP-126` |
+| **Fails closed** | Without a plan that opens it, `403 plan-limit-reached` naming `weekly_summary` (`AF402`). Without the consent in force, `403 consent-required` (`AF432`). Over the ceiling, `429` with `renews_at`. A week that is neither, or an unknown zone, `422`. No model configured, a model that does not answer, or an answer that may not be shown, `503`, and nothing is kept. Sent again after its summary was deleted, `410`. Another person, `403` |
 
 #### `OP-ITL-005` — List my weekly summaries
 
