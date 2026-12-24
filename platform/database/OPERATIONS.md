@@ -178,6 +178,13 @@ and supersedes it when the plan is adjusted at that step or the signal closes. A
 late to read `expired` is not stuck: reads and commands take the 14 days from the clock,
 and the purge only writes it down.
 
+A confirmed proposal says what it wrote. `intelligence.proposal_changes.confirmed_value` is
+what entered next to what was proposed, and the row it wrote points back with `proposal_id`:
+one `planning.prescription_revisions` per change, or one
+`execution.professional_observations`. A proposal that reads `superseded` with
+`plan_changed` and has no such row was refused when it was confirmed, because the step no
+longer asked what it was written over.
+
 How far it is let out is `intelligence.exposure`: the last row without an organization is
 the level for everybody, and the last one of an organization says whether it is of the team
 (`internal`), invited (`beta`) or left out (`off`). To move it, insert a row as the master

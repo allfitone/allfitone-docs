@@ -8307,8 +8307,8 @@ the output.
   is withdrawn, the assignment ends, or a session of its evidence is annulled or hidden.
   One of a person who trained alone is cancelled when a professional is assigned to her.
 - Three weeks after a confirmation, SQL measures the outcome: `improved`, `flat` or `declined`.
-- As built in allfitone#434, a proposal is read and dismissed (`OP-ITL-007`, `008`, `011`, `012`);
-  confirming is not built. Only the membership it was written for reads one, while he attends her and
+- As built in allfitone#434, a proposal is read and dismissed (`OP-ITL-007`, `008`, `011`, `012`).
+  Only the membership it was written for reads one, while he attends her and
   she shares `relationship_training`, and the read is recorded. Whoever trains alone reads those with
   no relationship. A person with a professional never reads his, and nobody reads one in shadow.
 - As built, a dismissal takes one reason of `not_now`, `disagree`, `already_handled`, `wrong_data` and
@@ -8327,6 +8327,23 @@ the output.
   its reason: `relationship_ended`, `sharing_revoked`, `assignment_ended`, `session_annulled`,
   `session_hidden`, `professional_assigned` or `consent_withdrawn`; `plan_changed` or `signal_closed`.
   How it ended is never rewritten.
+- As built in allfitone#436, the professional confirms (`OP-ITL-009`). The part of the adjustment by
+  hand that checks a value and writes it, and the part of the observation that writes one, are
+  functions of their own that those commands and the confirmation call, so the rules exist once. He
+  needs what each asks by hand: the capability, her training shared at `contribute`, a program his
+  organization manages.
+- As built, the comparison is with what the step asks when he confirms, read with its adjustments:
+  the proposal keeps the value it was written over, not a revision number. A proposal counts working
+  sets and an adjustment every set the step draws, so the count is translated and the step read back.
+- As built, he may send another value for a change the proposal brings, never add one. His values
+  follow the rules of an adjustment by hand only: the limits the assistant writes under do not bind
+  him. `proposal_changes.confirmed_value` keeps what entered next to what was proposed.
+- As built, an observation proposed because she stopped coming names no session, and an observation
+  needs one. It is written on the last session she finished with that organization; without one it
+  cannot be confirmed, only dismissed.
+- As built, `proposal_id` is also in `execution.professional_observations`. In both tables it is
+  `on delete set null`: a proposal goes with her account, and then the pointer goes and the row
+  stays as it was. Whoever trains alone does not confirm yet (`OP-ITL-010`).
 
 **11. Delivery is the platform's.**
 
@@ -8500,7 +8517,8 @@ Nobody outside the team sees anything before phase 4. Phases 0 and 1 ask no mode
 | 3 | `run_steps`, `proposals`, `proposal_changes`, `notices`, `spend_days`; `runs` grows |
 
 Outside it: `privacy.access_events.actor_run_id` (phase 0) and `proposal_id` in
-`planning.prescription_revisions` and `planning.session_template_versions` (phase 4).
+`planning.prescription_revisions`, `execution.professional_observations` and
+`planning.session_template_versions` (phase 4).
 
 ### Alternatives considered
 
