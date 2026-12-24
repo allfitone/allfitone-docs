@@ -186,8 +186,8 @@ one `planning.prescription_revisions` per change, or one
 longer asked what it was written over.
 
 A proposal over a person's own routine writes one `planning.session_template_versions` with
-its `proposal_id`, a `planning.program_versions` for each programme of hers that held the
-version before, and moves her assignment onto the new one. It is `superseded` with
+its `proposal_id` and one `planning.program_versions` of the programme she follows, and
+moves her assignment onto it. No other programme of hers changes. It is `superseded` with
 `plan_changed` and no such version when she had published the routine again, put it away,
 or stopped following a programme that holds it. A confirmation answered
 `409 unpublished-changes` changed nothing and left the proposal `pending`: her routine's
