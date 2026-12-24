@@ -168,6 +168,16 @@ the password of the role `allfit_assistant`, which the migrator sets on every `p
 `ASSISTANT_DATABASE_URL` is the connection of the service, with that role and password. To
 rotate it, change both, run `Deploy database (AWS)` and then `Deploy AWS`.
 
+### Changing the assistant's model
+
+1. Add the model to the Terraform list of the `assistant` service and to `intelligence.model_catalog`.
+2. Run `bun run eval bedrock:<inference profile>` in `packages/coaching-proposals`. It costs under
+   USD 1 a pass. Read the answers in `eval/.cache/`: a pass says nothing about a dull or odd text.
+3. In a migration, insert the evaluation and then the route. The database refuses the route if the
+   model did not pass.
+
+A change to the prompt, the checks or the guide is a new `CONTRACT`, and needs all of step 2 and 3.
+
 ## Runtime connections
 
 Each API task opens two clients against `DATABASE_URL`
