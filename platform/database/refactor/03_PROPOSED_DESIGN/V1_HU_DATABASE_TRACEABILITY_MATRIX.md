@@ -71,6 +71,10 @@ Este compromiso no afirma que las 86 HU estén implementadas. Una HU cuenta como
 > and `HU-SP-129` to `HU-SP-133`, `HU-STUDIO-093` and `HU-STUDIO-094` are new. The owner ordered
 > phase 0 that day, which no person sees; the stories stay `deferred` until the phase that
 > delivers them.
+>
+> On 24 December 2026 the owner ordered the consent text published. allfitone#430 publishes
+> version `2026-12-23` and makes it the API's text in force. `HU-SP-124` and `HU-SP-125` stay
+> `deferred`: Space has no screen for them yet.
 
 ## 2. Reglas de clasificación
 

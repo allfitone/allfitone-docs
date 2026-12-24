@@ -7769,7 +7769,7 @@ failure shows the screen without the assistant's part, never a made-up answer.
 
 | Entity | What it holds |
 | --- | --- |
-| `intelligence.consent_versions` | Each published text, by its date. Built; none published |
+| `intelligence.consent_versions` | Each published text, by its date. Built; `2026-12-23` published on 24 December 2026 |
 | `intelligence.consents` | Who accepted which version and when, and how and when it ended: `replaced` or `withdrawn`. Built |
 | `intelligence.runs` | Decision 7. Built |
 | `intelligence.weekly_summaries` | Decision 8: one a person a week, its four parts, its sources and its model. Built |
@@ -7815,12 +7815,14 @@ For the design, before the first slice:
    reach the model too.
 3. The exact context contract of the client summary. The weekly summary's is settled
    (decision 6).
-4. Whether the consent screen tells the person that her professionals see when she has not
-   agreed (decision 5).
+4. Settled by the text of `2026-12-23`: the consent tells the person that her professional
+   will know when she has not agreed (decision 5).
 5. How a person who accepted only the meal-photo text is carried into the AI consent
    (decision 4).
 
-Pending, and not a question: the lawyer's review of decision 4.
+Not pending: a lawyer's review of decision 4. The owner approved the words of the consent on
+23 December 2026 and ordered them published the next day; a review is not a condition of it
+(owner, 22 December 2026).
 
 ### What is built
 
@@ -7832,8 +7834,10 @@ Pending, and not a question: the lawyer's review of decision 4.
   in the operations matrix, section 7.13.
 - Three Space routes: `GET` and `PUT /space/v1/intelligence/consent`, and
   `POST /space/v1/intelligence/consent/withdrawal`.
-- It is closed in production. No text is published and the API's text in force is null, so
-  the routes answer and nothing can be given.
+- It was closed in production until 24 December 2026: no text was published and the API's
+  text in force was null. Since then version `2026-12-23` is published and in force
+  (allfitone#430); [its words](../../../../products/space/ASSISTANT_CONSENT_TEXT.md) are kept with the stories of Space. Space has no
+  screen for it yet, so nobody is shown it.
 
 **The weekly summary, in the database and in the API (allfitone#271).** Stories `HU-SP-126`
 and `HU-SP-127`, as far as a person can reach them without a screen.
@@ -7845,8 +7849,9 @@ and `HU-SP-127`, as far as a person can reach them without a screen.
   the operations matrix, section 7.13.
 - Three Space routes: `POST` and `GET /space/v1/intelligence/weekly-summaries`, and
   `DELETE /space/v1/intelligence/weekly-summaries/{weekStartsOn}`.
-- It is closed in production. No model is configured, so asking answers `503` before anything
-  is read; and no consent text is in force.
+- It was closed in production until 24 December 2026. Its model is configured there since
+  22 December 2026 (allfitone#272) and a consent text is in force since the 24th, so a person
+  who holds the consent and has Pro can ask. Space has no screen for it yet.
 
 Decided while building it, and recorded in decisions 4, 7, 10 and 13: the entitlement asked of
 `payments.resolve_pro`, the ceiling as a constant and what it counts, `AF432`, the
@@ -7856,16 +7861,17 @@ Known limit: the week of the ceiling follows the zone the device sends, so chang
 midnight on a Sunday can move a request into the next week. It moves hours, never the number
 of places.
 
-Not built: the consent text and its screen in Space, the screens of the weekly summary, its
-model in production, the client summary, what a professional is told in Studio, and the
-meal-photo consent becoming part of this one.
+Not built: the screen of the consent in Space, the screens of the weekly summary, the client
+summary, what a professional is told in Studio, and the meal-photo consent becoming part of
+this one.
 
 ### What this decision does not do
 
 - It creates no scope and no permission, and nothing for a slice before that slice is built.
-- It does not write the texts a person reads; no consent text exists. The stories of the
-  first slice are `E-SP-18` (`HU-SP-124` to `HU-SP-128`) and `E-STUDIO-15` (`HU-STUDIO-089` to
-  `HU-STUDIO-091`); those of the other two slices are not written.
+- It does not write the texts a person reads; the consent text came later, as version
+  `2026-12-23`. The stories of the first slice are `E-SP-18` (`HU-SP-124` to `HU-SP-128`) and
+  `E-STUDIO-15` (`HU-STUDIO-089` to `HU-STUDIO-091`); those of the other two slices are not
+  written.
 - It does not choose a model for any capability. Meal-photo recognition has an eval and a
   model; so does the weekly summary, chosen by the owner after its eval (decision 11).
 - It does not bring the assistant to the Backoffice.
@@ -8207,6 +8213,8 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   phase 3, and the last fifty texts in shadow as their recipient would read them, with nobody named.
   Each person read about gets a line in her access log. Whether a proposal would do harm is said by
   whoever signs the guide when reading them: nothing marks it yet.
+- As built, the consent text in force is `2026-12-23` ([its words](../../../../products/space/ASSISTANT_CONSENT_TEXT.md)). It does not mention that
+  the team reads what is written in shadow, with nobody named.
 
 **6. Every step asks for a role, and a table says which model answers.**
 
@@ -8346,7 +8354,7 @@ the output.
 | --- | --- | --- | --- |
 | 1 | A seventh service | Yes, `assistant` | 13 |
 | 2 | Keeping the content of proposals and steps | Yes; steps, 90 days. It goes with the consent and with the account | 5, 12 |
-| 3 | The AI consent | One for everything. Its text is needed before phase 3 | 2, 6 |
+| 3 | The AI consent | One for everything. Its text is version `2026-12-23`, published on 24 December 2026 | 2, 6 |
 | 4 | Who signs the adjustment guide | A professional with experience programming strength | 9 |
 | 5 | Thresholds of the six signals | The starting ones, set with two weeks of census | 3 |
 | 6 | How version 1 is measured | Five figures. The first, confirmed over decided, aims at 50 % | «How it is measured» |
@@ -8420,8 +8428,8 @@ Nobody outside the team sees anything before phase 4. Phases 0 and 1 ask no mode
 ### What still depends on someone
 
 - The name of whoever signs the adjustment guide: stops phase 2.
-- The text of the single consent, with a lawyer: stops phase 3. Whoever reviews it also confirms
-  the census, which reads people with Allfit Pro and keeps only sums.
+- The text of the single consent: done. The owner approved it on 23 December 2026 and it is
+  published as `2026-12-23` (allfitone#430); a lawyer's review is not a condition of it.
 - Turning on push in production: stops phase 4.
 - The AWS case for the blocked models: stops nothing.
 
