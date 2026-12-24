@@ -168,6 +168,13 @@ the password of the role `allfit_assistant`, which the migrator sets on every `p
 `ASSISTANT_DATABASE_URL` is the connection of the service, with that role and password. To
 rotate it, change both, run `Deploy database (AWS)` and then `Deploy AWS`.
 
+### What the assistant may spend in a day
+
+`intelligence.model_roles.usd_a_day` holds it, in dollars and per role; `intelligence.spend_days` says
+what each day spent, in millionths of a dollar. Past the ceiling the assistant goes on telling with the
+notice a rule writes. Changing it is a migration. To stop it at once, add an `off` row to
+`intelligence.exposure`: open runs stop at their next step.
+
 ### Changing the assistant's model
 
 1. Add the model to the Terraform list of the `assistant` service and to `intelligence.model_catalog`.
