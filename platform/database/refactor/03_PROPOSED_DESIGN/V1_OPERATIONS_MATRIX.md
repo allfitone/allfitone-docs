@@ -3252,6 +3252,7 @@ Reglas que gobiernan todo el dominio:
 | **Reglas** | La adaptación personal **no edita** la plantilla ni el programa publicados: vive en la asignación. Los overrides son tipados, no un JSON opaco. Se conservan cuando la asignación se desacopla |
 | **Falla cerrada** | Sin periodo de gestión vigente, rechazo |
 | **Implemented** | `planning.revise_prescription` (migration `20261105090000_a_coach_manages_what_the_gym_assigned.sql`, STUDIO-42). Body `{planned_step_id, kind, value, unit_code?}`, `201` with the revision. `planned_step_id` is one `OP-PLN-037` reads. Actors, grant and `409` as in `OP-PLN-012`; the assignment is resolved through the contract scope `assignment_administration`. `kind` is one of the 14 `override_kind` values of DD §9.15 and must fit the step's target family: sets, reps and load for strength; RPE for strength and interval; distance, duration and pace for endurance; rounds, work and rest for interval; hold, repetitions and side for mobility; a note for any step. `value` is a JSON number or string as the kind requires, within the range its target table accepts; load, distance and pace require a catalogue `unit_code`, every other kind refuses one. Each problem names its field: `422` on `/planned_step_id`, `/kind`, `/value` or `/unit_code`. A step outside the assigned version is refused by the command and again by the constraint trigger `trg_prescription_revisions_after_insert_override` (`IX-13`). Revisions are append-only and the latest per step and kind is in force. **Space applies them** wherever it read the program's target (decision 2026-11-04): `execution.read_execution`, through `planning.effective_target` and `planning.effective_sets`, and the set count of `planning.read_week_plan`. For strength, a set count keeps the published sets and repeats the last one to grow, and reps and load apply to working (`normal`) sets only, so a warm-up stays light. The published template and program are never written (`T-ASG-7`), and adjustments survive detachment (HU-049 C3). Space's screens render sets and reps today; the other adjusted fields reach its projections but are not displayed yet. Event: `planning.prescription_revised.v1`. Tests: `T-PLN-MANAGE-01` (`API-02`, `INT-13..38`, `INT-53/54/56`, `RLS-08..12`, `RLS-16/17/20..23`, `IDEM-03/04`), `managed-assignment-concurrency.test.ts`, `T-PLN-API-178/179` |
+| **As built since allfitone#436** | The part that checks the value against the step, writes the revision and queues the event is `planning.write_prescription_revision`, which this command and `OP-ITL-009` both call: a confirmed proposal enters the plan through the same rules. `planning.prescription_revisions.proposal_id` names the proposal a revision was confirmed from and is null for one made by hand; when that proposal is deleted the pointer goes and the revision stays as it was, the only change its guard lets through |
 
 #### `OP-PLN-014` — Cancelar una asignación administrada
 
@@ -3763,6 +3764,7 @@ Reglas que gobiernan todo el dominio:
 | **Reglas** | La observación **coexiste** con lo declarado por la persona; no lo reemplaza ni lo edita. Un grant `read` **no** permite esta operación. Si el profesional transcribe algo que la persona dijo, conserva procedencia `person_declared` y se registra a sí mismo únicamente como **capturador** |
 | **Falla cerrada** | Sin `contribute`, rechazo |
 | **Implemented (STUDIO-50)** | `execution.record_observation(person, organization, subject, execution, category, provenance, content, idempotency_key, command_id, request_hash)` returning `(result, replayed)`, migration `20261111090000_a_coach_reads_progress_and_observes_a_session.sql`; `cookieAuth`, `no-store`, `Idempotency-Key` and `Command-Id`. **Who:** the coach who attends her (the holder or an accepted cover) with the `observe_training` capability (`42501` → `403`). Anyone else gets `404`. **Scope:** a `training` observation needs `relationship_training` at `contribute`. A `health` one (pain or a limitation) needs `health_context` at `contribute`, whatever the session's own category. A missing scope is AF430 → `403 scope-required` naming it, and a paused service is AF424 → `409 service-paused`. **Where (decision 2026-11-06, strict ADR-016):** only on a completed, non-annulled session produced inside this relationship. A session she trained on her own is `422` with `errors[].code = execution`, even with `prior_training_history`. The composite FK `fk_professional_observations_session_context` enforces it again. **What:** `content` is 1 to 2000 characters, trimmed. `provenance` is `professional_observation`, or `person_declared` for a transcription, which keeps her as the source and records the coach only as who captured it (`T-OBS-3`). Nothing she declared changes (`T-OBS-4`). The observation id is the `Command-Id`. **Termination:** the command locks the relationship `for share` and reads the author's assignment again under that lock, so a termination that commits meanwhile is refused as `404`, exactly as after it (`T-OBS-5`). The outbox event carries ids and the category only. Writes record no `ACCESS_EVENT`. |
+| **As built since allfitone#436** | The insert and its event are `execution.write_observation`, which this command and `OP-ITL-009` both call. `execution.professional_observations.proposal_id` names the proposal an observation was confirmed from and is null for one written by hand. It joins the columns an observation keeps; when that proposal is deleted the pointer goes, which is not a revision of the observation |
 
 #### `OP-EXE-011` — Revisar una observación profesional propia
 
@@ -5448,8 +5450,8 @@ never a technical name. Rules that govern the whole domain:
   can only be emptied.
 - A capability's own operations are written by the pull request that builds it. Today the
   domain has the consent and the weekly summary of Space, the proposals a person reads and
-  dismisses in Space and in Studio, and the census and the runs the Backoffice reads.
-  `OP-ITL-009`, `OP-ITL-010` and `OP-ITL-013` to `OP-ITL-020` are
+  dismisses in Space and in Studio, the confirmation of one in Studio, and the census and
+  the runs the Backoffice reads. `OP-ITL-010` and `OP-ITL-013` to `OP-ITL-020` are
   reserved by `ADR-057`, which also changes what a run keeps once its steps are built.
 
 | ID | Operation | Type | Actor |
@@ -5462,6 +5464,7 @@ never a technical name. Rules that govern the whole domain:
 | `OP-ITL-006` | Delete one of my weekly summaries | Command | `A2` |
 | `OP-ITL-007` | Read the proposals about my client | Query | `A3` |
 | `OP-ITL-008` | Dismiss a proposal about my client | Command | `A3` |
+| `OP-ITL-009` | Confirm a proposal about my client | Command | `A3` |
 | `OP-ITL-011` | Read my proposals | Query | `A2` |
 | `OP-ITL-012` | Dismiss a proposal of mine | Command | `A2` |
 | `OP-ITL-021` | Read what the rules would open | Query | `A10` |
@@ -5604,6 +5607,23 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | None. Nobody is told: neither his client nor anybody else of the team |
 | **Rules** | `reason` is one of `not_now`, `disagree`, `already_handled`, `wrong_data` or `other`. The plan does not change. Stories `HU-STUDIO-093` and `HU-STUDIO-094`, and `HU-STUDIO-091`, criterion 6 |
 | **Fails closed** | Not attending her, `404`. Written for another coach, about another client, or in `shadow`, `404`. She no longer shares her training, `403 scope-required`. It already ended, or waited more than fourteen days, `409`. Any other reason, `422` |
+
+#### `OP-ITL-009` — Confirm a proposal about my client
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `POST /studio/v1/organizations/{organizationId}/clients/{personId}/intelligence/proposals/{proposalId}/confirmation`, with `{}`, `{changes: [{kind, value}]}` or `{observation}` |
+| **Actor** | `A3`, as in `OP-ITL-007`, and only over a proposal written for him. For an adjustment, what `OP-PLN-013` asks: the capability `assign_programs` and a program his organization manages. For an observation, what `OP-EXE-010` asks: the capability `observe_training`. For both, her `relationship_training` shared at `contribute` |
+| **Required filters** | The organization and the client of the path: a proposal is never looked up across people |
+| **Transaction** | `intelligence.confirm_client_proposal`. An adjustment is written by `planning.write_prescription_revision`, once per change, and an observation by `execution.write_observation`: the functions `OP-PLN-013` and `OP-EXE-010` write with |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; the request hash covers the method, the path and the body, with the values in one order. A repeated command answers how the proposal stands, with `Idempotent-Replay: true`; one that ended as `superseded` is `409` every time |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. Locks go in the order of `OP-PLN-013`: her relationship, the assignment, then the proposal. Of two confirmations at once the first stands and the second gets `409`; an adjustment by hand that commits first supersedes the proposal, and one that arrives second goes after it |
+| **Sensitive information** | None in the answer: how the proposal ended and none of its words. It writes training content of hers |
+| **Domain event** | `planning.prescription_revised.v1` once per change, or `execution.observation_created.v1`: those of a change made by hand, and nothing of its own |
+| **Rules** | Only a proposal that waits, and only the person it was written for, moves it to `confirmed`. **An adjustment**: every change enters as a revision of his, or none does. He may send another value for a change it brings, never add one; his values follow the rules of `OP-PLN-013` and no other. A proposal counts working sets and a revision every set the step draws, so the count is translated and the step read back: if the plan would not ask what was confirmed, nothing is written. If the step no longer asks what the proposal was written over, the proposal ends as `superseded` with `plan_changed` and nothing is written. **An observation**: written as his, category `training`, on the last session she finished with that organization, with the words proposed or his own, 2 000 characters at most. What was proposed and what was confirmed are both kept: `intelligence.proposal_changes.confirmed_value`, and `proposal_id` in the revision or the observation. Stories `HU-STUDIO-093` and `HU-STUDIO-094` |
+| **Fails closed** | Not attending her, `404`. Written for another coach, about another client, or in `shadow`, `404`. She does not share her training at `contribute`, `403 scope-required`. Without the capability, `403`. It already ended, waited more than fourteen days, or the plan moved, `409`. An observation when she finished no session with that organization, `409`: it can only be dismissed. Values for an observation, words for an adjustment, a kind it does not bring or a value its kind does not take, `422` |
 
 #### `OP-ITL-011` — Read my proposals
 
