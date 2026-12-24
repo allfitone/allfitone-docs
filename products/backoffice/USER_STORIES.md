@@ -196,6 +196,27 @@ ni el contenido consultado. Si la auditoría falla, la lectura no ocurre.
 6. Solo hay sumas: ninguna cifra lleva a una persona. Nadie recibe nada por lo que se cuenta aquí.
 7. Exige el deber `view_platform_metrics`. Consultarlo no se registra, como el panel de negocio.
 
+### HU-BO-039 — Leer lo que Spot escribió en sombra
+
+**Como** fundador
+**quiero** ver cómo terminaron las ejecuciones de Spot y leer lo que escribió en sombra
+**para** decidir si puede empezar a avisarle a la gente.
+
+`E-BO-02` · importante
+
+*Historia nueva del 24 de diciembre de 2026. Sale de la fase 3 de `ADR-057`.*
+
+**Criterios**
+
+1. Veo los últimos catorce días: cuántas ejecuciones terminaron cada día, cuántas dejaron un texto de un modelo, cuántas el aviso de una regla, cuántas terminaron sin nada que decir y cuántas rotas, y lo que costaron.
+2. La pantalla dice si se puede avanzar: catorce días sin ejecuciones rotas, menos de uno de cada cinco textos escrito sin modelo, menos del 15 % de los borradores rechazados por la revisión y treinta propuestas en sombra.
+3. Veo por qué una ejecución no terminó en un texto de un modelo, lo más frecuente primero.
+4. Leo los últimos cincuenta textos en sombra como los leería quien los recibe: el mensaje, lo que el profesional podría enviarle a la persona y los cambios que propone.
+5. Ningún texto dice de quién es: donde nombra a la persona dice «tu cliente», y un ejercicio que alguien creó no se nombra. Tampoco lleva a la persona, a su plan ni a su profesional.
+6. Leer un texto es leer sobre alguien: cada persona cuyos textos se muestran recibe una línea en su registro de accesos, con quién leyó. Si esa línea no se puede escribir, no se lee nada.
+7. Que ninguna propuesta haría daño lo dice quien firma la guía al leerlas. La pantalla no lo marca.
+8. Exige el deber `view_platform_metrics`.
+
 ### HU-BO-005 — Ver qué necesita atención
 
 **Como** integrante del equipo
@@ -846,7 +867,7 @@ donde se ven sus efectos y sus fallos, en `HU-BO-005` y `HU-BO-031`.
 | Épica | Historias | Imprescindibles |
 | --- | --- | ---: |
 | `E-BO-01` Entrar | `HU-BO-001` – `HU-BO-003` | 3 de 3 |
-| `E-BO-02` Panel de inicio | `HU-BO-004` – `HU-BO-005`, `HU-BO-038` | 1 de 3 |
+| `E-BO-02` Panel de inicio | `HU-BO-004` – `HU-BO-005`, `HU-BO-038` – `HU-BO-039` | 1 de 4 |
 | `E-BO-03` Personas | `HU-BO-006` – `HU-BO-011` | 3 de 6 |
 | `E-BO-04` Gimnasios | `HU-BO-012` – `HU-BO-017` | 3 de 6 |
 | `E-BO-05` Suscripciones y pagos | `HU-BO-018` – `HU-BO-020` | 1 de 3 |
@@ -855,7 +876,7 @@ donde se ven sus efectos y sus fallos, en `HU-BO-005` y `HU-BO-031`.
 | `E-BO-08` Equipo de Allfit | `HU-BO-028` – `HU-BO-031` | 2 de 4 |
 | `E-BO-09` Obligaciones legales | `HU-BO-032` – `HU-BO-033` | 0 de 2 |
 | `E-BO-10` Lista de espera y lanzamiento | `HU-BO-035` – `HU-BO-037` | 3 de 3 |
-| **Total** | **38 historias** | **21 imprescindibles** |
+| **Total** | **39 historias** | **21 imprescindibles** |
 
 Las 21 imprescindibles son el Backoffice mínimo para lanzar: entrar, ver cómo va
 el negocio, encontrar a una persona y abrir su ficha y su entrenamiento, montar

@@ -5456,6 +5456,7 @@ never a technical name. Rules that govern the whole domain:
 | `OP-ITL-005` | List my weekly summaries | Query | `A2` |
 | `OP-ITL-006` | Delete one of my weekly summaries | Command | `A2` |
 | `OP-ITL-021` | Read what the rules would open | Query | `A10` |
+| `OP-ITL-022` | Read what the assistant did and wrote in shadow | Query | `A10` |
 
 ---
 
@@ -5577,6 +5578,23 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | None, and no `access_events`: nobody in particular was read |
 | **Rules** | A day counts with five people or more and the thresholds in force. With fourteen, it is `met` at three signals or fewer per person and week and no rule over one person in four in its worst week; otherwise `exceeded`. Story `HU-BO-038` |
 | **Fails closed** | Without the role or the duty, or through the session of somebody else, `403` |
+
+#### `OP-ITL-022` — Read what the assistant did and wrote in shadow
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /backoffice/v1/support/assistant-runs` |
+| **Actor** | `A10` with the base role and `view_platform_metrics` in force |
+| **Required filters** | None: it reads the last fourteen days of Bogotá and the last texts in shadow |
+| **Transaction** | `support.read_assistant_runs`, under the scope `assistant_review`, which only selects |
+| **Idempotency** | N/A |
+| **Pagination and order** | Fourteen days, newest first; reasons, the commonest first; up to fifty texts, newest first |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | The texts. Each leaves without its person, relationship, plan or run, and a movement somebody named leaves without its name. The API paints the figures and says «tu cliente» or «your client» for the person |
+| **Domain event** | None. One `access_events` row per person and kind of text shown, purpose `assistant_shadow_review`, mode `support_metadata`, written before the answer |
+| **Rules** | Only runs of `signal-response` that ended in the window, and only proposals and notices in shadow. It is `exceeded` with a broken run, with 20 % or more of what was written by a rule, or with 15 % or more of the drafts refused; else `waiting` until fourteen days and thirty proposals; else `met`. Story `HU-BO-039` |
+| **Fails closed** | Without the role or the duty, or through the session of somebody else, `403`. If the access line cannot be written, nothing is read |
 
 ## 8. Catálogo de eventos de dominio
 

@@ -8203,6 +8203,10 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   was refused and when the guardrail blocked it.
 - As built, the service writes one run at a time, for at most a minute at each look. Stopping, or
   losing the lease, leaves the run for whoever takes it next.
+- As built, the team reads the runs in the Backoffice (`OP-ITL-022`): fourteen days held to the exit of
+  phase 3, and the last fifty texts in shadow as their recipient would read them, with nobody named.
+  Each person read about gets a line in her access log. Whether a proposal would do harm is said by
+  whoever signs the guide when reading them: nothing marks it yet.
 
 **6. Every step asks for a role, and a table says which model answers.**
 
@@ -8389,6 +8393,7 @@ Each one is written in the operations matrix by the pull request that builds it.
 | `OP-ITL-019` | Read what the assistant knows about me, and forget a decided proposal | `A2` |
 | `OP-ITL-020` | Read and set my level in Space | `A2` |
 | `OP-ITL-021` | Read what the rules would open, in the Backoffice | `A10` |
+| `OP-ITL-022` | Read what the assistant did and wrote in shadow, in the Backoffice | `A10` |
 
 ### How it is measured
 
