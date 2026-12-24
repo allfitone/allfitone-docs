@@ -176,6 +176,26 @@ ni el contenido consultado. Si la auditoría falla, la lectura no ocurre.
 6. Si algo no se puede calcular aparece vacío, **no en cero**. Cero y "no sé" son cosas distintas.
 7. El panel exige el deber `view_platform_metrics`; sólo expone agregados con umbral mínimo y nunca permite navegar desde una cifra hasta el contenido de una persona.
 
+### HU-BO-038 — Ver cuántas señales abriría Spot
+
+**Como** fundador
+**quiero** ver cuántas señales abriría Spot cada día y de qué tipo
+**para** ajustar los umbrales antes de que le avise a alguien.
+
+`E-BO-02` · importante
+
+*Historia nueva del 23 de diciembre de 2026. Sale de la fase 1 de `ADR-057`.*
+
+**Criterios**
+
+1. Veo los últimos catorce días: cuántas personas tenían Allfit Pro, cuántas estaban activas, para cuántas había alguna señal y cuántas señales nuevas hubo.
+2. Veo cada tipo de señal con sus umbrales vigentes, sus señales por persona y semana, y su peor semana.
+3. La pantalla dice si se puede avanzar: catorce días medidos, tres señales o menos por persona y semana en promedio, y ningún tipo que en una semana se abra para más de una de cada cuatro personas.
+4. Un día cuenta con cinco personas o más y con los umbrales vigentes. Al cambiar un umbral, los días medidos empiezan de cero.
+5. Con una a cuatro personas el día no publica cifras. Con ninguna muestra cero.
+6. Solo hay sumas: ninguna cifra lleva a una persona. Nadie recibe nada por lo que se cuenta aquí.
+7. Exige el deber `view_platform_metrics`. Consultarlo no se registra, como el panel de negocio.
+
 ### HU-BO-005 — Ver qué necesita atención
 
 **Como** integrante del equipo
@@ -826,7 +846,7 @@ donde se ven sus efectos y sus fallos, en `HU-BO-005` y `HU-BO-031`.
 | Épica | Historias | Imprescindibles |
 | --- | --- | ---: |
 | `E-BO-01` Entrar | `HU-BO-001` – `HU-BO-003` | 3 de 3 |
-| `E-BO-02` Panel de inicio | `HU-BO-004` – `HU-BO-005` | 1 de 2 |
+| `E-BO-02` Panel de inicio | `HU-BO-004` – `HU-BO-005`, `HU-BO-038` | 1 de 3 |
 | `E-BO-03` Personas | `HU-BO-006` – `HU-BO-011` | 3 de 6 |
 | `E-BO-04` Gimnasios | `HU-BO-012` – `HU-BO-017` | 3 de 6 |
 | `E-BO-05` Suscripciones y pagos | `HU-BO-018` – `HU-BO-020` | 1 de 3 |
@@ -835,7 +855,7 @@ donde se ven sus efectos y sus fallos, en `HU-BO-005` y `HU-BO-031`.
 | `E-BO-08` Equipo de Allfit | `HU-BO-028` – `HU-BO-031` | 2 de 4 |
 | `E-BO-09` Obligaciones legales | `HU-BO-032` – `HU-BO-033` | 0 de 2 |
 | `E-BO-10` Lista de espera y lanzamiento | `HU-BO-035` – `HU-BO-037` | 3 de 3 |
-| **Total** | **37 historias** | **21 imprescindibles** |
+| **Total** | **38 historias** | **21 imprescindibles** |
 
 Las 21 imprescindibles son el Backoffice mínimo para lanzar: entrar, ver cómo va
 el negocio, encontrar a una persona y abrir su ficha y su entrenamiento, montar

@@ -5443,7 +5443,8 @@ never a technical name. Rules that govern the whole domain:
 - **No transaction is open while a model is asked.** Asking is two transactions with the
   model between them.
 - A capability's own operations are written by the pull request that builds it. Today the
-  domain has the consent and the weekly summary of Space. `OP-ITL-007` to `OP-ITL-020` are
+  domain has the consent and the weekly summary of Space, and the census the Backoffice
+  reads. `OP-ITL-007` to `OP-ITL-020` are
   reserved by `ADR-057`, which also changes what a run keeps once its steps are built.
 
 | ID | Operation | Type | Actor |
@@ -5454,6 +5455,7 @@ never a technical name. Rules that govern the whole domain:
 | `OP-ITL-004` | Ask for the summary of my week | Command | `A2` |
 | `OP-ITL-005` | List my weekly summaries | Query | `A2` |
 | `OP-ITL-006` | Delete one of my weekly summaries | Command | `A2` |
+| `OP-ITL-021` | Read what the rules would open | Query | `A10` |
 
 ---
 
@@ -5558,6 +5560,23 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | None |
 | **Rules** | Only the summary goes: no session and no meal is touched, and the run that wrote it stays. Never limited by a plan or by the consent. Story `HU-SP-127` |
 | **Fails closed** | No summary for that week, or another person's, `404` |
+
+#### `OP-ITL-021` — Read what the rules would open
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /backoffice/v1/support/signal-census` |
+| **Actor** | `A10` with the base role and `view_platform_metrics` in force |
+| **Required filters** | None: it reads the last fourteen days of the census |
+| **Transaction** | `support.read_signal_census` |
+| **Idempotency** | N/A |
+| **Pagination and order** | Up to fourteen days, newest first; the six rules in the order of `ADR-057` |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | None: sums only. A day with one to four people is `below_threshold`, with no figure |
+| **Domain event** | None, and no `access_events`: nobody in particular was read |
+| **Rules** | A day counts with five people or more and the thresholds in force. With fourteen, it is `met` at three signals or fewer per person and week and no rule over one person in four in its worst week; otherwise `exceeded`. Story `HU-BO-038` |
+| **Fails closed** | Without the role or the duty, or through the session of somebody else, `403` |
 
 ## 8. Catálogo de eventos de dominio
 
