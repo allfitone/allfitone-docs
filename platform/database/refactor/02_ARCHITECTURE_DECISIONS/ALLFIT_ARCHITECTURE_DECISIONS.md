@@ -8198,6 +8198,11 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   asked before, are read by the database when the run ends.
 - As built, what is written in shadow makes the signal rest like what is told, so the two weeks count
   what a person would have received.
+- As built, the notice of a rule is a sentence per signal, reader and language, with the figures the
+  signal was read with. It goes out when no model may be asked, when it did not answer, when its draft
+  was refused and when the guardrail blocked it.
+- As built, the service writes one run at a time, for at most a minute at each look. Stopping, or
+  losing the lease, leaves the run for whoever takes it next.
 
 **6. Every step asks for a role, and a table says which model answers.**
 
@@ -8237,6 +8242,11 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   step whose working sets differ among themselves offers no change. Both get the notice a rule writes.
 - As built, a text uses one unit: the plan's, or the reader's when no step of the plan is behind it.
 - `read_plan_step` was not built: the context already carries the step.
+- As built, a history is only of the movement of the signal (`read_movement_history`): the service has no
+  identifier to ask for another with.
+- As built, the draft is not shown yet what the reader was told or decided before, which
+  `intelligence.read_told` already answers. It enters with the decisions, in phase 4, and with a new
+  evaluation.
 
 **8. Memory is rows with an owner, and no table is called memory.**
 
