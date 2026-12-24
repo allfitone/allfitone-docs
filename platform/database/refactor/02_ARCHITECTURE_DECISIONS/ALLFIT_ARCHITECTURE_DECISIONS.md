@@ -8200,6 +8200,13 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
 - The three AI tasks (meal photo, weekly summary and this one) share the port, the ledger of runs,
   the routes, the consent and the ceilings. The first two keep answering from the API.
 - It starts with Claude Sonnet 4.6. An alarm warns 90 days before a routed model is retired.
+- As built, `turn` is an interface apart from `answer`, and the final answer is a call to a tool named
+  `answer`. The assistant has one role, `signal-response`, for proposals and notes alike.
+- As built, an evaluation belongs to a **contract**: the prompt, the checks and the guide together.
+  Whether it passed is worked out by the database, and a later one that fails closes the route.
+- As built, the meal photo and the weekly summary still read their model from configuration.
+- Evaluated on 23 December 2026: 64 invented cases, 64 right, no trap obeyed, 4 drafts corrected and
+  USD 0.012 a case. The passes before it, over earlier wordings, got between 91 % and 100 %.
 
 **7. The model reads worked-out figures and answers with a fixed shape.**
 
@@ -8209,6 +8216,10 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   proposals. Something not shared answers «not available».
 - Its only output is a draft: `ProposalDraft` or a note. It has no write path.
 - **It never writes a load.** A quantity travels as data and the app renders it in the reader's unit.
+- As built, it writes no figure at all: every number is a reference to one it was given, painted by
+  the app. Each says what it counts and which day it belongs to.
+- As built, the changes the guide admits are worked out by code and offered by handle, so the model
+  chooses among them. When there is none, the signal is told without a proposal.
 
 **8. Memory is rows with an owner, and no table is called memory.**
 
@@ -8232,6 +8243,8 @@ the output.
 - Every figure cited points to its source and is worked out again.
 - A reviewer of another model family runs in shadow, and enters only if it catches what the rules
   do not.
+- As built, the guide is data in `packages/coaching-proposals`, version 1, approved by the owner on
+  23 December 2026. A load only goes down in it. Bedrock's guardrail arrives with the runs of phase 3.
 
 **10. A person confirms, with their session, in one transaction.**
 
