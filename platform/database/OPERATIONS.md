@@ -172,7 +172,10 @@ guardrail publishes a new version, and the service uses it from the next `Deploy
 
 How far it is let out is `intelligence.exposure`: the last row without an organization is
 the level for everybody, and the last one of an organization says whether it is of the team
-(`internal`), invited (`beta`) or left out (`off`).
+(`internal`), invited (`beta`) or left out (`off`). To move it, insert a row as the master
+through the tunnel; the service says the new level in its log at its next look. While the
+level for everybody is `shadow` nobody is asked for a plan: whoever holds the consent is
+decided for, with 4 proposals and 8 notices a month.
 
 The census is `intelligence.signal_census`: a row per day of Bogotá and rule, with sums
 only, and `any` for the six together. Its thresholds are `intelligence.signal_rules`. To

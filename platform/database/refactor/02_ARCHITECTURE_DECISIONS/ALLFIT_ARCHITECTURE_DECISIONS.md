@@ -8181,6 +8181,11 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
 - As built, whoever set no level has `proposes`; a signal told to both counts once in the month; a
   plan that does not declare the two functions opens nothing; and in `internal` and `beta` it is told
   to who belongs to an organization let in. Who has no gym waits for `on`.
+- As built since allfitone#433, while the level for everybody is `shadow` her plan is not asked: the
+  ceilings are the agreed numbers, 4 and 8, whatever her plan says and also when she has none. Shadow
+  is read before a plan is on sale, and production had none when it reached that level on 24 December
+  2026, so the gate had nobody to decide for. Past `shadow` the plan is asked of everybody, also of
+  whoever is decided in shadow there.
 - The levels and the mutes have tables and no command yet: those arrive with the screens of phase 4,
   as does switching a signal off after three reactions. The ceiling on a day's spending arrives with
   the runs of phase 3.
