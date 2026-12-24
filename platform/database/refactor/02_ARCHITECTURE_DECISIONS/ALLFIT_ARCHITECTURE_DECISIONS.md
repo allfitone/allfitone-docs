@@ -8196,9 +8196,10 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
 - As built, the maximum is the owner's alone, by the capability `set_assistant_maximum`. Her level and
   her mutes are read by no professional; a coach's mutes about her are read by nobody else, her
   included. Turning it off takes back no consent and ends nothing that waits.
-- Switching a signal off after three reactions arrives with the notes, and the assistant's own
-  category in her notification preferences with the delivery of notices. The ceiling on a day's
-  spending arrived with the runs of phase 3.
+- As built in allfitone#439, three «no me sirve» in a row to notes of one kind mute that kind for
+  her (`OP-ITL-017`). It is a mute like any other, which she lifts with `OP-ITL-018`.
+- The assistant's own category in her notification preferences arrives with the delivery of
+  notices. The ceiling on a day's spending arrived with the runs of phase 3.
 
 **5. A run keeps its state in PostgreSQL and has a budget.**
 
@@ -8284,6 +8285,27 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
 - She sees every row in Space and corrects or deletes it. A deleted row does not enter the next
   context.
 - Free text and search by meaning wait for the chat.
+- As built in allfitone#439, a note and a notice are one row of `intelligence.notices` read from two
+  sides. What was written to her has no recipient and takes her answer; what was written to whoever
+  attends her has their membership and takes `seen_at`. The table refuses the other combination.
+- As built, she pages through her notes, answers one with `useful` or `not_useful` and deletes one
+  (`OP-ITL-016`, `OP-ITL-017`). The row of three is her last three answered notes of one kind, by
+  when she answered. The three that mute a kind are stamped, so after she lifts it, it takes three
+  new ones. Saying afterwards that one served her does not lift it: that is hers to do.
+- As built, she reads in one place what she declared and still holds, her limitations with their
+  kind and area and never her words, what she muted, her twenty latest notes and her proposals, each
+  with its date (`OP-ITL-019`). Nothing of whoever attends her is there: not what they muted about
+  her, what they were told or what they decided.
+- As built, deleting a note deletes what was read to write it; its run and what the gate decided
+  stay, with no content. Forgetting a proposal she applied empties it and keeps the row, which her
+  routine points to; one that ended any other way is deleted; one that waits is decided first.
+  `intelligence.read_told` shows the next run nothing that was deleted or emptied.
+- As built, a coach reads the twenty latest notices he was told about one client he attends, while
+  she shares her training and with each reading on her access log, and marks one seen
+  (`OP-ITL-023`, `OP-ITL-013`). Marking asks for her sharing too. What she answered reaches no
+  professional, and what a run is shown of it waits for a new evaluation of the draft.
+- Not built: correcting what she declared from that place, which stays with her profile; whether a
+  note was opened, which arrives with the delivery; and the outcome of each change.
 
 **9. Nothing a model writes arrives without passing seven checks its author has no part in.**
 Shape, references, limits of the guide, evidence, coherence, text, and Bedrock's guardrail over
@@ -8479,9 +8501,11 @@ Each one is written in the operations matrix by the pull request that builds it.
 | `OP-ITL-020` | Read and set my level in Space | `A2` |
 | `OP-ITL-021` | Read what the rules would open, in the Backoffice | `A10` |
 | `OP-ITL-022` | Read what the assistant did and wrote in shadow, in the Backoffice | `A10` |
+| `OP-ITL-023` | Read the notices about my client | `A3` |
 
-Of `OP-ITL-013`, muting is built and marking a notice as seen is not; of `OP-ITL-014`, the level is
-built and the email is not. `OP-ITL-014` is for any member of the organization, not only `A3`.
+`OP-ITL-023` was not reserved at first: allfitone#439 added it, because reading his notices had no
+operation. Of `OP-ITL-014`, the level is built and the email is not. `OP-ITL-014` is for any member
+of the organization, not only `A3`.
 
 ### How it is measured
 

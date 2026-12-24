@@ -5452,9 +5452,10 @@ never a technical name. Rules that govern the whole domain:
   can only be emptied.
 - A capability's own operations are written by the pull request that builds it. Today the
   domain has the consent and the weekly summary of Space, the proposals a person reads,
-  dismisses and confirms in Space and in Studio, the levels and the mutes each one sets, and
-  the census and the runs the Backoffice reads. `OP-ITL-016`, `OP-ITL-017` and `OP-ITL-019`
-  are reserved by `ADR-057`, which also changes what a run keeps once its steps are built.
+  dismisses and confirms in Space and in Studio, the levels and the mutes each one sets, what
+  the assistant said and knows, read and answered by whoever it was said to, and the census
+  and the runs the Backoffice reads. `ADR-057` also changes what a run keeps once its steps
+  are built.
 
 | ID | Operation | Type | Actor |
 | --- | --- | --- | --- |
@@ -5470,13 +5471,17 @@ never a technical name. Rules that govern the whole domain:
 | `OP-ITL-010` | Confirm a proposal over my own routine | Command | `A2` |
 | `OP-ITL-011` | Read my proposals | Query | `A2` |
 | `OP-ITL-012` | Dismiss a proposal of mine | Command | `A2` |
-| `OP-ITL-013` | Mute a kind of signal about my client | Query and command | `A3` |
+| `OP-ITL-013` | Mute a kind of signal about my client, and mark a notice about her as seen | Query and command | `A3` |
 | `OP-ITL-014` | Read and set my level in Studio | Query and command | `A3`, `A4`, `A5`, `A6` |
 | `OP-ITL-015` | Read and set the maximum of the organization | Query and command | `A5` |
+| `OP-ITL-016` | Read and delete my notes | Query and command | `A2` |
+| `OP-ITL-017` | React to a note | Command | `A2` |
 | `OP-ITL-018` | Read, set and lift my mutes | Query and command | `A2` |
+| `OP-ITL-019` | Read what the assistant knows about me, and forget a decided proposal | Query and command | `A2` |
 | `OP-ITL-020` | Read and set my level in Space | Query and command | `A2` |
 | `OP-ITL-021` | Read what the rules would open | Query | `A10` |
 | `OP-ITL-022` | Read what the assistant did and wrote in shadow | Query | `A10` |
+| `OP-ITL-023` | Read the notices about my client | Query | `A3` |
 
 ---
 
@@ -5684,22 +5689,22 @@ never a technical name. Rules that govern the whole domain:
 | **Rules** | `reason` is one of the five of `OP-ITL-008`; «ahora no» is `not_now`. Her routine does not change. Story `HU-SP-130` |
 | **Fails closed** | Written for a professional, or somebody else's, `404`. It already ended, or waited more than fourteen days, `409`. A body that is not one reason of the list, `400` |
 
-#### `OP-ITL-013` — Mute a kind of signal about my client
+#### `OP-ITL-013` — Mute a kind of signal about my client, and mark a notice about her as seen
 
 | Field | Value |
 | --- | --- |
 | **Type** | Query and command |
-| **Surface** | `GET /studio/v1/organizations/{organizationId}/clients/{personId}/intelligence/mutes`; `PUT` and `DELETE /studio/v1/organizations/{organizationId}/clients/{personId}/intelligence/mutes/{signalKind}`, with no body |
-| **Actor** | `A3` who attends her: a live membership in that organization and an assignment in force to her active relationship there, as holder or covering. Her sharing is not asked: a mute reads nothing of hers |
-| **Required filters** | His own membership and that client: only what he muted about her |
-| **Transaction** | `intelligence.list_client_mutes`, `intelligence.set_client_mute` |
-| **Idempotency** | `Idempotency-Key` and `Command-Id`; the request hash covers the method and the path, so muting and lifting are two requests. A repeated command answers the list as it stands, with `Idempotent-Replay: true` |
+| **Surface** | `GET /studio/v1/organizations/{organizationId}/clients/{personId}/intelligence/mutes`; `PUT` and `DELETE /studio/v1/organizations/{organizationId}/clients/{personId}/intelligence/mutes/{signalKind}`, with no body; `POST /studio/v1/organizations/{organizationId}/clients/{personId}/intelligence/notices/{noticeId}/acknowledgement`, with no body |
+| **Actor** | `A3` who attends her: a live membership in that organization and an assignment in force to her active relationship there, as holder or covering. Her sharing is not asked to mute, because a mute reads nothing of hers; it is asked to mark a notice seen, as it is to read it |
+| **Required filters** | His own membership and that client: only what he muted about her, and only a notice written to him, never one in `shadow` |
+| **Transaction** | `intelligence.list_client_mutes`, `intelligence.set_client_mute`, `intelligence.acknowledge_client_notice` |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; the request hash covers the method and the path, so muting and lifting are two requests, and each notice is its own. A repeated command answers the list as it stands, or the notice with when it was first seen, with `Idempotent-Replay: true` |
 | **Pagination and order** | Six at most, one per kind, in the order they were muted |
-| **Offline / concurrency** | Online only. Muting what is muted, or lifting what is not, changes nothing and answers the list |
-| **Sensitive information** | None: a kind of signal and when it was muted |
+| **Offline / concurrency** | Online only. Muting what is muted, or lifting what is not, changes nothing and answers the list. Marking what is seen changes nothing: seen stays as it was first seen |
+| **Sensitive information** | None: a kind of signal and when it was muted, or a notice and when it was seen |
 | **Domain event** | None |
-| **Rules** | `signalKind` is one of the six the gate answers for. From then on the gate silences that kind about her for him, with the reason `muted`; what was already told or already waits is left as it is. Nobody else reads it: not her, not another coach, not the owner. It is deleted with her account, and with his membership. Marking a notice as seen, the other half this operation reserves, is not built. Story `HU-STUDIO-091`, criteria 4 and 6 |
-| **Fails closed** | A client he does not attend, or of another organization, `404`. A kind there is not, `400`. A key used for another request, `409` |
+| **Rules** | `signalKind` is one of the six the gate answers for. From then on the gate silences that kind about her for him, with the reason `muted`; what was already told or already waits is left as it is. Nobody else reads it: not her, not another coach, not the owner. It is deleted with her account, and with his membership. Marking a notice seen answers the notice and `seen_at`; she learns nothing of it, and no access line is written, because it reads nothing. Stories `HU-STUDIO-091`, criteria 4 and 6, and `HU-STUDIO-089`, criterion 6 |
+| **Fails closed** | A client he does not attend, or of another organization, `404`. A kind there is not, `400`. A notice written to somebody else, to her, or in shadow, `404`. Marking one while she does not share `relationship_training`, `403 scope-required`. A key used for another request, `409` |
 
 #### `OP-ITL-014` — Read and set my level in Studio
 
@@ -5735,6 +5740,40 @@ never a technical name. Rules that govern the whole domain:
 | **Rules** | The most the assistant may do for anybody of the team; with no row it is `proposes`. Lowering it rewrites nobody's level: each professional gets the lower of theirs and this one from the next signal. `off` silences the assistant for the whole team. It limits nobody's client: what she set for herself in Space is hers, and is not touched. Everybody else of the team reads the maximum beside their own level, through `OP-ITL-014`. Story `HU-STUDIO-091`, criterion 2 |
 | **Fails closed** | Without the capability, `403`, to read and to set. A body that is not one level of the three, `422`. A key used for another request, `409` |
 
+#### `OP-ITL-016` — Read and delete my notes
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query and command |
+| **Surface** | `GET /space/v1/intelligence/notes`; `DELETE /space/v1/intelligence/notes/{noteId}`, with no body |
+| **Actor** | `A2` |
+| **Required filters** | Own person, and only what was written to her: never what whoever attends her was told, and never one in `shadow` |
+| **Transaction** | `intelligence.list_my_notes`, `intelligence.delete_my_note` |
+| **Idempotency** | The delete takes `Idempotency-Key` and `Command-Id`; the request hash covers the method and the path. A repeated command answers `204` with `Idempotent-Replay: true` |
+| **Pagination and order** | Newest first, twenty by default and fifty at most, with an opaque cursor that is the last note of the page. A note deleted meanwhile does not break the next page |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | Training: the texts written about her sessions and the figures they cite |
+| **Domain event** | None, and no `access_events`: she reads what is hers |
+| **Rules** | A note says its kind of signal, its movement when it has one, its language, its words, the figures they cite, when it was written and what she answered to it. Who wrote it, a rule or a model, is not said. Deleting one deletes what was read to write it; its run and what the gate decided stay, with no content, because the figures the Backoffice reads count them. What she deleted is not shown to the next run. Her consent is not asked to read or to delete. Stories `HU-SP-129`, criterion 2, and `HU-SP-133`, criteria 1 and 2 |
+| **Fails closed** | A token that resolves to no active person, `403`. A note that is not hers, that was written to her professional, in shadow or already gone, `404`. A page out of range or a cursor that is not of this list, `400`. A key used for another request, `409` |
+
+#### `OP-ITL-017` — React to a note
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `PUT /space/v1/intelligence/notes/{noteId}/reaction`, with `{reaction}` |
+| **Actor** | `A2` |
+| **Required filters** | Own person, and a note written to her |
+| **Transaction** | `intelligence.react_to_my_note` |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; the request hash covers the method, the path and the body. A repeated command answers the same, with `Idempotent-Replay: true` |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. The last answer stands. Two answers given at the same instant may each miss the other in the row of three; the next one counts both |
+| **Sensitive information** | None: an answer and when it was given |
+| **Domain event** | None |
+| **Rules** | `reaction` is `useful` or `not_useful`, and she may change it. The answer says the note, her reaction, when she gave it and `muted`: whether that kind is muted for her now. After a `not_useful`, her last three answered notes of that kind are read, by when she answered: three `not_useful` in a row mute the kind for her, as `OP-ITL-018` would. The three are stamped, so once she lifts the mute it takes three new ones. A `useful` in between starts the row over, and one given afterwards does not lift the mute. `muted` speaks of her own mute only, never of one a coach set about her. What she answered reaches no professional. Story `HU-SP-129`, criterion 6; TECH-350, criterion 6 |
+| **Fails closed** | A token that resolves to no active person, `403`. A note that is not hers, written to her professional, in shadow or gone, `404`. A body that is not one reaction of the two, `400`. A key used for another request, `409` |
+
 #### `OP-ITL-018` — Read, set and lift my mutes
 
 | Field | Value |
@@ -5751,6 +5790,23 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | None, and no `access_events`: she reads what is hers |
 | **Rules** | From then on the gate silences that kind for her, with the reason `muted`. Whoever attends her is still told, by their own level and mutes. Her consent is not asked: a mute is a preference, kept when she withdraws it and deleted with her account. Story `HU-SP-132`, criteria 3 and 5 |
 | **Fails closed** | A token that resolves to no active person, `403`. A kind there is not, or a command without its headers, `400`. A key used for another request, `409` |
+
+#### `OP-ITL-019` — Read what the assistant knows about me, and forget a decided proposal
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query and command |
+| **Surface** | `GET /space/v1/intelligence/memory`; `DELETE /space/v1/intelligence/proposals/{proposalId}`, with no body |
+| **Actor** | `A2` |
+| **Required filters** | Own person. Of the proposals, only those written for her, over her own routine |
+| **Transaction** | `intelligence.read_my_memory`, `intelligence.forget_my_proposal` |
+| **Idempotency** | The delete takes `Idempotency-Key` and `Command-Id`; the request hash covers the method and the path. A repeated command answers `204` with `Idempotent-Replay: true` |
+| **Pagination and order** | One document. Her twenty latest notes; the rest are read with `OP-ITL-016` |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | Training and health: what she declared, and of a limitation its kind, its area and since when. The words she wrote about it never leave |
+| **Domain event** | None, and no `access_events`: she reads what is hers |
+| **Rules** | The answer has five lists, each row with its date: `declared`, what she declared about her training and still holds; `limitations`, those in force; `mutes`, what she muted; `notes`; and `proposals`, as `OP-ITL-011` answers them. Nothing of whoever attends her is there: not what they muted about her, what they were told or what they decided. Forgetting a proposal she applied empties it, its words, figures, movement and changes, and keeps the row, which her routine points to: the change in her routine is not undone. One that ended any other way is deleted. One that still waits is refused: she says yes or no to it first. What is emptied or deleted is not shown to the next run. Correcting what she declared is done in her profile, not here. Story `HU-SP-133`, criteria 1 to 3 |
+| **Fails closed** | A token that resolves to no active person, `403`. A proposal that is not hers, or that a professional decided, `404`. One that waits, `409`. A key used for another request, `409` |
 
 #### `OP-ITL-020` — Read and set my level in Space
 
@@ -5802,6 +5858,23 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | None. One `access_events` row per person and kind of text shown, purpose `assistant_shadow_review`, mode `support_metadata`, written before the answer |
 | **Rules** | Only runs of `signal-response` that ended in the window, and only proposals and notices in shadow. It is `exceeded` with a broken run, with 20 % or more of what was written by a rule, or with 15 % or more of the drafts refused; else `waiting` until fourteen days and thirty proposals; else `met`. Story `HU-BO-039` |
 | **Fails closed** | Without the role or the duty, or through the session of somebody else, `403`. If the access line cannot be written, nothing is read |
+
+#### `OP-ITL-023` — Read the notices about my client
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /studio/v1/organizations/{organizationId}/clients/{personId}/intelligence/notices` |
+| **Actor** | `A3`: the coach who attends her now, as holder or accepted cover. Being administrator or owner is not attending |
+| **Required filters** | The organization and the client of the path. Only notices whose recipient is his membership, and never one in `shadow` |
+| **Transaction** | `intelligence.list_client_notices` |
+| **Idempotency** | N/A |
+| **Pagination and order** | Twenty at most, newest first, with no cursor |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | Training: the texts written about her sessions and the figures they cite |
+| **Domain event** | None. One `access_events` row, `allowed` or `denied`, purpose `studio_training_review`, resource `intelligence.notices`, written before the answer |
+| **Rules** | A notice says the same as a note, kind, movement, language, words, figures and date, and `seen_at` instead of an answer. Her own notes and what she answered to them are never here. Marking one seen is `OP-ITL-013`. Story `HU-STUDIO-089`, criteria 2 and 3 |
+| **Fails closed** | Not attending her, or no such client, `404`. She does not share `relationship_training`, `403 scope-required`, recorded as refused. Without a request id nothing is read |
 
 ## 8. Catálogo de eventos de dominio
 
