@@ -8343,7 +8343,28 @@ the output.
   cannot be confirmed, only dismissed.
 - As built, `proposal_id` is also in `execution.professional_observations`. In both tables it is
   `on delete set null`: a proposal goes with her account, and then the pointer goes and the row
-  stays as it was. Whoever trains alone does not confirm yet (`OP-ITL-010`).
+  stays as it was.
+- As built in allfitone#437, whoever trains alone confirms over her own routine (`OP-ITL-010`). The
+  part of publishing a routine that checks it and writes its version is a function of its own that
+  publishing by hand and the confirmation call. Every programme of hers whose latest version held
+  the old version gains one, and her assignment moves onto it, through the functions a programme
+  published by hand uses. `proposal_id` is in `planning.session_template_versions`, unique and
+  `on delete set null` like the other two.
+- As built, the proposal was written over one version of her routine, and that is what is compared:
+  if the routine has a later version, was put away, or the programme she follows no longer holds it,
+  the proposal ends as `superseded` and nothing is written. A version never changes, so the values
+  need no second comparison.
+- As built, a routine with changes she has not published refuses the confirmation and the proposal
+  goes on waiting: nothing of hers is published for her and nothing is overwritten. It is the
+  question her library answers as `has_unpublished_changes`, and the API names it
+  `unpublished-changes`.
+- As built, only a routine she owns is changed. A plan a gym left her when it stopped managing it is
+  the gym's content: a proposal over it cannot be confirmed, only dismissed. The assistant still
+  writes those.
+- As built, a proposal counts working sets and a routine draws every set: fewer sets drop the last
+  working ones, more repeat the last, a warm-up is never touched, and the step is read back. Values
+  that leave her routine as it is are refused. Confirming one proposal ends whatever else waited
+  over that exercise as `superseded`.
 
 **11. Delivery is the platform's.**
 

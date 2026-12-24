@@ -185,6 +185,15 @@ one `planning.prescription_revisions` per change, or one
 `plan_changed` and has no such row was refused when it was confirmed, because the step no
 longer asked what it was written over.
 
+A proposal over a person's own routine writes one `planning.session_template_versions` with
+its `proposal_id`, a `planning.program_versions` for each programme of hers that held the
+version before, and moves her assignment onto the new one. It is `superseded` with
+`plan_changed` and no such version when she had published the routine again, put it away,
+or stopped following a programme that holds it. A confirmation answered
+`409 unpublished-changes` changed nothing and left the proposal `pending`: her routine's
+draft differs from what is published, which is what her library shows as
+`has_unpublished_changes`. She publishes or discards the draft and applies it again.
+
 How far it is let out is `intelligence.exposure`: the last row without an organization is
 the level for everybody, and the last one of an organization says whether it is of the team
 (`internal`), invited (`beta`) or left out (`off`). To move it, insert a row as the master
