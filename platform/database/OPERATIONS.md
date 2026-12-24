@@ -160,6 +160,12 @@ It also logs `written`: how many `runs` it ended, how many left `proposals` and 
 how many of those were written `by_rule`, and how many were `cancelled` or `let_go`. Why a
 rule wrote is `intelligence.runs.outcome_reason`.
 
+The team reads the runs in the Backoffice, under «Ejecuciones de Spot», with the duty
+`view_platform_metrics`: fourteen days against what phase 3 asks, why a run did not end in
+a text of a model, and the last fifty texts in shadow with nobody named. It is
+`support.read_assistant_runs`; each read leaves a line per person in
+`privacy.access_events`, with the purpose `assistant_shadow_review`.
+
 No model is asked without `ASSISTANT_GUARDRAIL_ID` and `ASSISTANT_GUARDRAIL_VERSION`, which
 Terraform sets: every notice is then a rule's, with the reason `no-model`. A change to the
 guardrail publishes a new version, and the service uses it from the next `Deploy AWS`.
