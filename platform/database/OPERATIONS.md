@@ -131,8 +131,8 @@ nothing in the outbox moved for 26 days without anyone hearing. CloudTrail dates
 change; the worker log keeps 14 days, so it only shows the failures from 2026-12-07.
 
 **The assistant.** `apps/assistant` (ADR-057) writes one line of JSON every 30 seconds to
-`/allfitone-production/assistant`. While its level is `off` it reports no figures, so only
-the last three of its five alarms can ring. They publish to the same topic:
+`/allfitone-production/assistant`. While its level is `off` it reports no figures and
+writes nothing, so only `waiting`, `census` and `purge` can ring. They publish to the same topic:
 
 - `allfitone-production-assistant-dead`: an event failed five times and was given up.
   `intelligence.inbox` keeps the row and its `last_error_code`.
@@ -146,6 +146,8 @@ the last three of its five alarms can ring. They publish to the same topic:
   transaction, about 0.2 seconds per day evaluated of a very active person, eight days
   each time: past some 350 people like that it has to be split. Whoever cannot be read,
   as with a time zone that does not exist, is counted in `people_unread` and stops nobody.
+- `allfitone-production-assistant-runs`: three runs broke in five minutes. Each is tried
+  again, up to three times with a model and a fourth by rule. The log gives the code.
 - `allfitone-production-assistant-purge`: the hourly purge failed. It deletes inbox rows
   settled for 30 days and signals closed for 12 months.
 
@@ -153,6 +155,14 @@ Let out, the service also logs `measured`: how many people it looked at, `after`
 `events` or the end of their `day`, how many signals opened and closed, how many
 `proposals` and `notices` the gate let through and how many it `silenced`, and how many
 people `failed`. It never says who. Why each was silenced is `intelligence.gate_decisions`.
+
+It also logs `written`: how many `runs` it ended, how many left `proposals` and `notices`,
+how many of those were written `by_rule`, and how many were `cancelled` or `let_go`. Why a
+rule wrote is `intelligence.runs.outcome_reason`.
+
+No model is asked without `ASSISTANT_GUARDRAIL_ID` and `ASSISTANT_GUARDRAIL_VERSION`, which
+Terraform sets: every notice is then a rule's, with the reason `no-model`. A change to the
+guardrail publishes a new version, and the service uses it from the next `Deploy AWS`.
 
 How far it is let out is `intelligence.exposure`: the last row without an organization is
 the level for everybody, and the last one of an organization says whether it is of the team
