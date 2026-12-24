@@ -160,7 +160,8 @@ the level for everybody, and the last one of an organization says whether it is 
 
 The census is `intelligence.signal_census`: a row per day of Bogotá and rule, with sums
 only, and `any` for the six together. Its thresholds are `intelligence.signal_rules`. To
-change one, insert the whole rule again with the next `version`, in a migration.
+change one, insert the whole rule again with the next `version`, in a migration. The team
+reads it in the Backoffice, under «Señales de Spot»; a new version starts its two weeks again.
 
 Its credentials are two keys of the environment secret. `ALLFIT_ASSISTANT_DB_PASSWORD` is
 the password of the role `allfit_assistant`, which the migrator sets on every `push`;

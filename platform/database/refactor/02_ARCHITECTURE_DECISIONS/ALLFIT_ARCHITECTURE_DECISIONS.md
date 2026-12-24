@@ -8026,7 +8026,8 @@ phases 0 and 1 on 22 December 2026. Phases 2 to 5 each wait for the exit of the 
 decision 2 (allfitone#404), the test of the erasure (allfitone#405), the plan functions of
 decision 4 (allfitone#406), the service of decision 13, `off` and evaluating nobody
 (allfitone#408), and of decision 3 the six rules and the census (allfitone#409) and the signals of
-each person, with the clock of decision 2 (allfitone#412), and the gate of decision 4 (allfitone#414).<br>
+each person, with the clock of decision 2 (allfitone#412), the gate of decision 4 (allfitone#414), and the census in the
+Backoffice (allfitone#422).<br>
 **Date:** 22 December 2026<br>
 **Complements:** ADR-053, which keeps the domain, the consent and the weekly summary.<br>
 **Modifies:** ADR-041 and ADR-045 (fallback between models and where a task's model is set) and
@@ -8141,6 +8142,9 @@ language and units per person, account erasure, and Studio's home, which already
   line in access logs, like the platform's metrics. It reads one person at a time, through a scope
   that shows her alone. It plants no week of a programme that repeats: whoever does not open the app
   is found by her days without training.
+- As built, the team reads it in the Backoffice (`OP-ITL-021`): the last fourteen days and whether
+  they let the phase end. A day counts with five people or more and with the thresholds in force, so
+  changing one starts the two weeks again. A rule is held to the limit in its worst week.
 
 **4. A gate in SQL decides whether to speak, to whom and how.**
 It answers `suppress`, `notice` or `proposal`, with its reason, after eight checks in this order:
@@ -8342,6 +8346,7 @@ Each one is written in the operations matrix by the pull request that builds it.
 | `OP-ITL-018` | Read, set and lift my mutes | `A2` |
 | `OP-ITL-019` | Read what the assistant knows about me, and forget a decided proposal | `A2` |
 | `OP-ITL-020` | Read and set my level in Space | `A2` |
+| `OP-ITL-021` | Read what the rules would open, in the Backoffice | `A10` |
 
 ### How it is measured
 
