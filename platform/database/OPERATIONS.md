@@ -171,6 +171,14 @@ No model is asked without `ASSISTANT_GUARDRAIL_ID` and `ASSISTANT_GUARDRAIL_VERS
 Terraform sets: every notice is then a rule's, with the reason `no-model`. A change to the
 guardrail publishes a new version, and the service uses it from the next `Deploy AWS`.
 
+What each one asked of it is `intelligence.settings`: a row of a person, of a membership or
+of an organization, with `off`, `flags` or `proposes`, and no row means `proposes`. A
+professional gets the lower of their row and their organization's, which is its maximum. A
+decision silenced with `level_off` or told with `level_flags` comes from there, and one
+silenced with `muted` from `intelligence.mutes`: a row with a membership is a coach's about
+one client, and one without is hers. Nobody of the team changes these for another: a person
+sets hers in Space, a professional theirs in Studio, and the owner the maximum.
+
 How a proposal stands is `intelligence.proposals.status`, with `settled_at` and `reason`
 once it stopped waiting. A person dismisses it; the database expires it after 14 days,
 cancels it when the relationship, the sharing, the assignment or a session under it goes,
