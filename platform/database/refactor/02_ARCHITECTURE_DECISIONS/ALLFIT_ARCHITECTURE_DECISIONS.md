@@ -8186,9 +8186,19 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   is read before a plan is on sale, and production had none when it reached that level on 24 December
   2026, so the gate had nobody to decide for. Past `shadow` the plan is asked of everybody, also of
   whoever is decided in shadow there.
-- The levels and the mutes have tables and no command yet: those arrive with the screens of phase 4,
-  as does switching a signal off after three reactions. The ceiling on a day's spending arrives with
-  the runs of phase 3.
+- As built since allfitone#438, each one sets what the gate reads. A person reads and sets her level
+  and her mutes in Space (`OP-ITL-020`, `OP-ITL-018`). In Studio a professional reads and sets their
+  level in a gym (`OP-ITL-014`), its owner the most the team may have (`OP-ITL-015`), and a coach
+  mutes a kind about one client he attends (`OP-ITL-013`). No row is `proposes`.
+- As built, a professional may not set a level above the maximum, and keeps what they chose when the
+  owner lowers it: the gate obeys the lower of the two, and raising the maximum gives theirs back.
+  Anybody with a live membership in an open gym has a level there, whatever their role.
+- As built, the maximum is the owner's alone, by the capability `set_assistant_maximum`. Her level and
+  her mutes are read by no professional; a coach's mutes about her are read by nobody else, her
+  included. Turning it off takes back no consent and ends nothing that waits.
+- Switching a signal off after three reactions arrives with the notes, and the assistant's own
+  category in her notification preferences with the delivery of notices. The ceiling on a day's
+  spending arrived with the runs of phase 3.
 
 **5. A run keeps its state in PostgreSQL and has a budget.**
 
@@ -8469,6 +8479,9 @@ Each one is written in the operations matrix by the pull request that builds it.
 | `OP-ITL-020` | Read and set my level in Space | `A2` |
 | `OP-ITL-021` | Read what the rules would open, in the Backoffice | `A10` |
 | `OP-ITL-022` | Read what the assistant did and wrote in shadow, in the Backoffice | `A10` |
+
+Of `OP-ITL-013`, muting is built and marking a notice as seen is not; of `OP-ITL-014`, the level is
+built and the email is not. `OP-ITL-014` is for any member of the organization, not only `A3`.
 
 ### How it is measured
 

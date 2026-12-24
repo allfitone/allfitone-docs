@@ -5452,9 +5452,9 @@ never a technical name. Rules that govern the whole domain:
   can only be emptied.
 - A capability's own operations are written by the pull request that builds it. Today the
   domain has the consent and the weekly summary of Space, the proposals a person reads,
-  dismisses and confirms in Space and in Studio, and the census and the runs the Backoffice
-  reads. `OP-ITL-013` to `OP-ITL-020` are reserved by `ADR-057`, which also changes what a
-  run keeps once its steps are built.
+  dismisses and confirms in Space and in Studio, the levels and the mutes each one sets, and
+  the census and the runs the Backoffice reads. `OP-ITL-016`, `OP-ITL-017` and `OP-ITL-019`
+  are reserved by `ADR-057`, which also changes what a run keeps once its steps are built.
 
 | ID | Operation | Type | Actor |
 | --- | --- | --- | --- |
@@ -5470,6 +5470,11 @@ never a technical name. Rules that govern the whole domain:
 | `OP-ITL-010` | Confirm a proposal over my own routine | Command | `A2` |
 | `OP-ITL-011` | Read my proposals | Query | `A2` |
 | `OP-ITL-012` | Dismiss a proposal of mine | Command | `A2` |
+| `OP-ITL-013` | Mute a kind of signal about my client | Query and command | `A3` |
+| `OP-ITL-014` | Read and set my level in Studio | Query and command | `A3`, `A4`, `A5`, `A6` |
+| `OP-ITL-015` | Read and set the maximum of the organization | Query and command | `A5` |
+| `OP-ITL-018` | Read, set and lift my mutes | Query and command | `A2` |
+| `OP-ITL-020` | Read and set my level in Space | Query and command | `A2` |
 | `OP-ITL-021` | Read what the rules would open | Query | `A10` |
 | `OP-ITL-022` | Read what the assistant did and wrote in shadow | Query | `A10` |
 
@@ -5678,6 +5683,91 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | None |
 | **Rules** | `reason` is one of the five of `OP-ITL-008`; «ahora no» is `not_now`. Her routine does not change. Story `HU-SP-130` |
 | **Fails closed** | Written for a professional, or somebody else's, `404`. It already ended, or waited more than fourteen days, `409`. A body that is not one reason of the list, `400` |
+
+#### `OP-ITL-013` — Mute a kind of signal about my client
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query and command |
+| **Surface** | `GET /studio/v1/organizations/{organizationId}/clients/{personId}/intelligence/mutes`; `PUT` and `DELETE /studio/v1/organizations/{organizationId}/clients/{personId}/intelligence/mutes/{signalKind}`, with no body |
+| **Actor** | `A3` who attends her: a live membership in that organization and an assignment in force to her active relationship there, as holder or covering. Her sharing is not asked: a mute reads nothing of hers |
+| **Required filters** | His own membership and that client: only what he muted about her |
+| **Transaction** | `intelligence.list_client_mutes`, `intelligence.set_client_mute` |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; the request hash covers the method and the path, so muting and lifting are two requests. A repeated command answers the list as it stands, with `Idempotent-Replay: true` |
+| **Pagination and order** | Six at most, one per kind, in the order they were muted |
+| **Offline / concurrency** | Online only. Muting what is muted, or lifting what is not, changes nothing and answers the list |
+| **Sensitive information** | None: a kind of signal and when it was muted |
+| **Domain event** | None |
+| **Rules** | `signalKind` is one of the six the gate answers for. From then on the gate silences that kind about her for him, with the reason `muted`; what was already told or already waits is left as it is. Nobody else reads it: not her, not another coach, not the owner. It is deleted with her account, and with his membership. Marking a notice as seen, the other half this operation reserves, is not built. Story `HU-STUDIO-091`, criteria 4 and 6 |
+| **Fails closed** | A client he does not attend, or of another organization, `404`. A kind there is not, `400`. A key used for another request, `409` |
+
+#### `OP-ITL-014` — Read and set my level in Studio
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query and command |
+| **Surface** | `GET` and `PUT /studio/v1/organizations/{organizationId}/intelligence/level`, the second with `{level}` |
+| **Actor** | Anybody with a live membership in that organization, while it is active: `A3`, `A4`, `A5` or `A6`. No role is asked, because an assignment asks for none |
+| **Required filters** | Own membership in the organization of the path |
+| **Transaction** | `intelligence.read_professional_level`, `intelligence.set_professional_level` |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; the request hash covers the method, the path and the body. A repeated command answers how the level stands, with `Idempotent-Replay: true`, also after the maximum moved |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. The last command stands |
+| **Sensitive information** | None |
+| **Domain event** | None |
+| **Rules** | `level` is `off`, `flags` or `proposes`; who chose nothing has `proposes`. The answer carries `level`, what they chose; `maximum_level`, the most the organization allows; and `effective_level`, the lower of the two, which is what the gate obeys. With `flags`, what would have been a proposal reaches them as a notice. A level above the maximum is refused. When the owner lowers the maximum afterwards, what they chose is kept and the lower of the two is obeyed. The email outside Studio, which this operation also reserves, is not built. Story `HU-STUDIO-091`, criteria 1 to 3 |
+| **Fails closed** | No live membership there, or an organization that is not active, `403`. A level above the maximum, `409`. A body that is not one level of the three, `422`. A key used for another request, `409` |
+
+#### `OP-ITL-015` — Read and set the maximum of the organization
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query and command |
+| **Surface** | `GET` and `PUT /studio/v1/organizations/{organizationId}/intelligence/maximum-level`, the second with `{level}` |
+| **Actor** | `A5`, by the capability `set_assistant_maximum`, which only the role `owner` holds |
+| **Required filters** | The organization of the path, with a live membership in it |
+| **Transaction** | `intelligence.read_organization_level`, `intelligence.set_organization_level` |
+| **Idempotency** | As `OP-ITL-014` |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. The last command stands |
+| **Sensitive information** | None |
+| **Domain event** | None |
+| **Rules** | The most the assistant may do for anybody of the team; with no row it is `proposes`. Lowering it rewrites nobody's level: each professional gets the lower of theirs and this one from the next signal. `off` silences the assistant for the whole team. It limits nobody's client: what she set for herself in Space is hers, and is not touched. Everybody else of the team reads the maximum beside their own level, through `OP-ITL-014`. Story `HU-STUDIO-091`, criterion 2 |
+| **Fails closed** | Without the capability, `403`, to read and to set. A body that is not one level of the three, `422`. A key used for another request, `409` |
+
+#### `OP-ITL-018` — Read, set and lift my mutes
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query and command |
+| **Surface** | `GET /space/v1/intelligence/mutes`; `PUT` and `DELETE /space/v1/intelligence/mutes/{signalKind}`, with no body |
+| **Actor** | `A2` |
+| **Required filters** | Own person, and only what she muted: never what a professional muted about her |
+| **Transaction** | `intelligence.list_my_mutes`, `intelligence.set_my_mute` |
+| **Idempotency** | As `OP-ITL-013` |
+| **Pagination and order** | Six at most, one per kind, in the order they were muted |
+| **Offline / concurrency** | Online only. Muting what is muted, or lifting what is not, changes nothing and answers the list |
+| **Sensitive information** | None |
+| **Domain event** | None, and no `access_events`: she reads what is hers |
+| **Rules** | From then on the gate silences that kind for her, with the reason `muted`. Whoever attends her is still told, by their own level and mutes. Her consent is not asked: a mute is a preference, kept when she withdraws it and deleted with her account. Story `HU-SP-132`, criteria 3 and 5 |
+| **Fails closed** | A token that resolves to no active person, `403`. A kind there is not, or a command without its headers, `400`. A key used for another request, `409` |
+
+#### `OP-ITL-020` — Read and set my level in Space
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query and command |
+| **Surface** | `GET` and `PUT /space/v1/intelligence/level`, the second with `{level}` |
+| **Actor** | `A2` |
+| **Required filters** | Own person |
+| **Transaction** | `intelligence.read_my_level`, `intelligence.set_my_level` |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; the request hash covers the method, the path and the body. A repeated command answers her level, with `Idempotent-Replay: true` |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. The last command stands |
+| **Sensitive information** | None |
+| **Domain event** | None |
+| **Rules** | `level` is `off`, `flags` or `proposes`; who chose nothing has `proposes`. `off` silences what the assistant would tell her and nothing else: her consent stays, nothing is deleted, what already waits for her goes on waiting, and whoever attends her is still told. No maximum applies to her: a gym limits its team, not its clients. No professional reads it. Story `HU-SP-132`, criteria 1, 2 and 5 |
+| **Fails closed** | A token that resolves to no active person, `403`. A body that is not one level of the three, `400`. A key used for another request, `409` |
 
 #### `OP-ITL-021` — Read what the rules would open
 

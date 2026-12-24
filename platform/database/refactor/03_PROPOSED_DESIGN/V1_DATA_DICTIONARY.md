@@ -644,7 +644,7 @@ migration `20261122150000_the_worker_sweeps_photo_disposals.sql` (code branch
 - **Índices:** único `code`.
 - **Retención:** permanente.
 - **Eventos:** ninguno.
-- **As implemented.** The table has no `id`: its key is `code`, which `role_capabilities` references. Since migration `20261113090000_a_gym_names_its_own_movements.sql` (STUDIO-57..60) it holds 23 capabilities. The new one, `archive_movements` («Archivar movimientos propios»), lets owner and admin archive the organization's movements; coaches hold `manage_content` but do not retire content (`T-ORG-TEAM-DIRECTORY-01`).
+- **As implemented.** The table has no `id`: its key is `code`, which `role_capabilities` references. Since migration `20261113090000_a_gym_names_its_own_movements.sql` (STUDIO-57..60) it holds 23 capabilities. The new one, `archive_movements` («Archivar movimientos propios»), lets owner and admin archive the organization's movements; coaches hold `manage_content` but do not retire content (`T-ORG-TEAM-DIRECTORY-01`). Since migration `20270105090000_each_one_chooses_how_much_they_are_told.sql` (ADR-057) it holds 24: `set_assistant_maximum` («Fijar hasta dónde llega el asistente») lets the owner set the most the assistant may do for the team (`OP-ITL-015`).
 
 ### 5.7 `organizations.role_capabilities`
 
@@ -660,7 +660,7 @@ migration `20261122150000_the_worker_sweeps_photo_disposals.sql` (code branch
 - **Índices:** único compuesto.
 - **Retención:** permanente.
 - **Eventos:** ninguno.
-- **As implemented.** No `id` either: the key is `(role_code, capability_code)`. With `archive_movements` granted to owner and admin there are 43 grants: 17 for owner, 15 for admin, 8 for coach and 3 for staff (STUDIO-57..60).
+- **As implemented.** No `id` either: the key is `(role_code, capability_code)`. With `archive_movements` granted to owner and admin there are 43 grants: 17 for owner, 15 for admin, 8 for coach and 3 for staff (STUDIO-57..60). Since migration `20270105090000_each_one_chooses_how_much_they_are_told.sql` (ADR-057) there are 44: `set_assistant_maximum` is the owner's alone, which makes 18 for owner.
 
 ### 5.8 `organizations.membership_roles`
 
