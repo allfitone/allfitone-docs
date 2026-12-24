@@ -8220,6 +8220,13 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   the app. Each says what it counts and which day it belongs to.
 - As built, the changes the guide admits are worked out by code and offered by handle, so the model
   chooses among them. When there is none, the signal is told without a proposal.
+- As built, `intelligence.read_signal` gives the context of a run in one read. A professional gets the
+  figures of her training only when they see every session behind them, the test the gate applies, and
+  a day against its goal only with `nutrition_intake` and `nutrition_guidance` both.
+- As built, a movement that a person or a gym wrote reaches no model, because its name is free text; a
+  step whose working sets differ among themselves offers no change. Both get the notice a rule writes.
+- As built, a text uses one unit: the plan's, or the reader's when no step of the plan is behind it.
+- `read_plan_step` was not built: the context already carries the step.
 
 **8. Memory is rows with an owner, and no table is called memory.**
 
