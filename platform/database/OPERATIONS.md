@@ -179,6 +179,14 @@ silenced with `muted` from `intelligence.mutes`: a row with a membership is a co
 one client, and one without is hers. Nobody of the team changes these for another: a person
 sets hers in Space, a professional theirs in Studio, and the owner the maximum.
 
+What it said is `intelligence.notices`. A row without `recipient_membership_id` is a note
+written to the person, and takes her `reaction` with `reacted_at`; a row with one is a
+notice to whoever attends her, and takes `seen_at`. A mute of hers that she did not set by
+hand comes from three `not_useful` in a row to notes of one kind: those three rows carry
+`reaction_counted_at`. A note she deleted is gone with the content of the steps that read
+for it, and its run stays. A proposal she forgot is deleted, or, when she had applied it,
+left with `status` and dates and no `message`.
+
 How a proposal stands is `intelligence.proposals.status`, with `settled_at` and `reason`
 once it stopped waiting. A person dismisses it; the database expires it after 14 days,
 cancels it when the relationship, the sharing, the assignment or a session under it goes,
