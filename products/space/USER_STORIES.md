@@ -2474,6 +2474,9 @@ plan por terminar. Detectarlas es una regla con números, no la opinión de un m
 
 > **Por definir con la entrega:** cómo pasa a esta autorización quien solo había aceptado el
 > texto de la foto de comida.
+>
+> **Texto vigente:** versión `2026-12-23`, publicada el 24 de diciembre de 2026. Sus palabras
+> están en [ASSISTANT_CONSENT_TEXT.md](ASSISTANT_CONSENT_TEXT.md). Falta la pantalla que lo muestra.
 
 ### HU-SP-125 — Retirar mi autorización al asistente
 
