@@ -8307,6 +8307,26 @@ the output.
   is withdrawn, the assignment ends, or a session of its evidence is annulled or hidden.
   One of a person who trained alone is cancelled when a professional is assigned to her.
 - Three weeks after a confirmation, SQL measures the outcome: `improved`, `flat` or `declined`.
+- As built in allfitone#434, a proposal is read and dismissed (`OP-ITL-007`, `008`, `011`, `012`);
+  confirming is not built. Only the membership it was written for reads one, while he attends her and
+  she shares `relationship_training`, and the read is recorded. Whoever trains alone reads those with
+  no relationship. A person with a professional never reads his, and nobody reads one in shadow.
+- As built, a dismissal takes one reason of `not_now`, `disagree`, `already_handled`, `wrong_data` and
+  `other`, and tells nobody. It answers how the proposal ended and none of its words, so a command
+  never stands for a read.
+- As built, the 14 days are not stored: a proposal expires at `created_at` plus 14 days, reads and
+  commands take that from the clock, and the hourly purge writes `expired`.
+- As built, the sessions of its evidence are not stored either. They are her finished sessions with
+  that movement in the six weeks before it was written, twelve at most, read when the proposal is and
+  through what its reader may see. So annulling or hiding any of them cancels it. Only a session she
+  trained alone can be hidden from a relationship (`IX-36`), and hiding one cancels the proposal also
+  when the professional was not reading her earlier history.
+- As built, it is `superseded` at once when that step of the plan is adjusted by hand, or when the
+  signal that opened it closes. Her own routine published again is caught when confirming.
+- As built, it is also cancelled when the assignment leaves the gym's hands, and every ending keeps
+  its reason: `relationship_ended`, `sharing_revoked`, `assignment_ended`, `session_annulled`,
+  `session_hidden`, `professional_assigned` or `consent_withdrawn`; `plan_changed` or `signal_closed`.
+  How it ended is never rewritten.
 
 **11. Delivery is the platform's.**
 
@@ -8332,8 +8352,11 @@ the output.
 | The consent | Its closed row stays, as evidence | Kept, as evidence |
 
 - The content of a step lasts 90 days. A signal and a notice last 12 months.
-- As built, a proposal in shadow lasts 12 months, and until phase 4 lets somebody decide one, withdrawing
-  the consent deletes them all.
+- As built, a proposal in shadow lasts 12 months and goes when the consent is withdrawn. Since
+  allfitone#434 one that waited is cancelled instead, and every one left is emptied: its words, its
+  figures, its movement and its changes go, and the row stays with how it ended.
+- As built, a proposal that ended without being confirmed is deleted 12 months later, like a notice.
+  A confirmed one stays, because the plan points to it.
 - `intelligence.erase_person`, which exists since the weekly summary, grows with every table and is
   called inside `identity.erase_my_account`.
 - **No key of `intelligence` may stop an erasure.** A key cascades, becomes null, or its row is
