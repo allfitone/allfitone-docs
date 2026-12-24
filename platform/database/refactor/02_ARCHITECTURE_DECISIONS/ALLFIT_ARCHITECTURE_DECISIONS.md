@@ -8188,6 +8188,16 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
 - `intelligence.run_steps` keeps each step with its role, exact model, tokens, duration and typed
   result, so a run resumes after its last finished step.
 - The assembled prompt is not kept: it can be rebuilt from the steps.
+- As built, a run let go in the middle starts over instead of resuming, and what it spent stays counted.
+  What the recipient may see can change meanwhile, so nothing read before is used again.
+- As built, a lease lasts two minutes and each step renews it. Three tries ask a model, the fourth only
+  a rule, and past it the run is `failed`: that is a broken run in the exit of phase 3.
+- As built, the database says whether a model may be asked. A role has a ceiling a day
+  (`model_roles.usd_a_day`, USD 5 for this one), and past it a rule writes until the day ends in UTC.
+- As built, the service says which value to change and to what. Which step of which plan, and what it
+  asked before, are read by the database when the run ends.
+- As built, what is written in shadow makes the signal rest like what is told, so the two weeks count
+  what a person would have received.
 
 **6. Every step asks for a role, and a table says which model answers.**
 
@@ -8295,6 +8305,8 @@ the output.
 | The consent | Its closed row stays, as evidence | Kept, as evidence |
 
 - The content of a step lasts 90 days. A signal and a notice last 12 months.
+- As built, a proposal in shadow lasts 12 months, and until phase 4 lets somebody decide one, withdrawing
+  the consent deletes them all.
 - `intelligence.erase_person`, which exists since the weekly summary, grows with every table and is
   called inside `identity.erase_my_account`.
 - **No key of `intelligence` may stop an erasure.** A key cascades, becomes null, or its row is
