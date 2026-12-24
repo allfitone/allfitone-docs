@@ -5442,9 +5442,14 @@ never a technical name. Rules that govern the whole domain:
   force and the ceiling, in that order, in the transaction that would read.
 - **No transaction is open while a model is asked.** Asking is two transactions with the
   model between them.
+- **A proposal changes nothing by itself, and ends once.** Only the person it was written for
+  reads it, and only that person makes it `confirmed` or `dismissed`; the database makes it
+  `expired`, `superseded` or `cancelled`. How it ended is never rewritten, and what it said
+  can only be emptied.
 - A capability's own operations are written by the pull request that builds it. Today the
-  domain has the consent and the weekly summary of Space, and the census the Backoffice
-  reads. `OP-ITL-007` to `OP-ITL-020` are
+  domain has the consent and the weekly summary of Space, the proposals a person reads and
+  dismisses in Space and in Studio, and the census and the runs the Backoffice reads.
+  `OP-ITL-009`, `OP-ITL-010` and `OP-ITL-013` to `OP-ITL-020` are
   reserved by `ADR-057`, which also changes what a run keeps once its steps are built.
 
 | ID | Operation | Type | Actor |
@@ -5455,6 +5460,10 @@ never a technical name. Rules that govern the whole domain:
 | `OP-ITL-004` | Ask for the summary of my week | Command | `A2` |
 | `OP-ITL-005` | List my weekly summaries | Query | `A2` |
 | `OP-ITL-006` | Delete one of my weekly summaries | Command | `A2` |
+| `OP-ITL-007` | Read the proposals about my client | Query | `A3` |
+| `OP-ITL-008` | Dismiss a proposal about my client | Command | `A3` |
+| `OP-ITL-011` | Read my proposals | Query | `A2` |
+| `OP-ITL-012` | Dismiss a proposal of mine | Command | `A2` |
 | `OP-ITL-021` | Read what the rules would open | Query | `A10` |
 | `OP-ITL-022` | Read what the assistant did and wrote in shadow | Query | `A10` |
 
@@ -5561,6 +5570,74 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | None |
 | **Rules** | Only the summary goes: no session and no meal is touched, and the run that wrote it stays. Never limited by a plan or by the consent. Story `HU-SP-127` |
 | **Fails closed** | No summary for that week, or another person's, `404` |
+
+#### `OP-ITL-007` — Read the proposals about my client
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /studio/v1/organizations/{organizationId}/clients/{personId}/intelligence/proposals` |
+| **Actor** | `A3`: the coach who attends her now, as holder or accepted cover. Being administrator or owner is not attending |
+| **Required filters** | The organization and the client of the path. Only proposals whose recipient is his membership, and never one in `shadow` |
+| **Transaction** | `intelligence.list_client_proposals` |
+| **Idempotency** | N/A |
+| **Pagination and order** | Twenty at most, newest first, with no cursor |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | Training: loads, repetitions and dates of her sessions, and the texts written about them. Each session is read through `session_screening`, so one she hid from this relationship is not shown |
+| **Domain event** | None. One `access_events` row, `allowed` or `denied`, purpose `studio_training_review`, resource `intelligence.proposals`, written before the answer |
+| **Rules** | Each proposal says how it stands, what would change from which value to which in the unit of the plan, why, the figures its texts cite, and her finished sessions with that movement in the six weeks before it was written, twelve at most, and what he would send her. The sessions are not stored: they are read when the list is. One that waited past fourteen days reads `expired` at once. One that was emptied keeps how it ended and none of its words. Stories `HU-STUDIO-093` and `HU-STUDIO-094` |
+| **Fails closed** | Not attending her, or no such client, `404`. She does not share `relationship_training`, `403 scope-required`, recorded as refused. Without a request id nothing is read |
+
+#### `OP-ITL-008` — Dismiss a proposal about my client
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `POST /studio/v1/organizations/{organizationId}/clients/{personId}/intelligence/proposals/{proposalId}/dismissal`, with `{reason}` |
+| **Actor** | `A3`, as in `OP-ITL-007`, and only over a proposal written for him |
+| **Required filters** | The organization and the client of the path: a proposal is never looked up across people |
+| **Transaction** | `intelligence.dismiss_client_proposal` |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; the request hash covers the method, the path and the reason. A repeated command answers how the proposal stands, with `Idempotent-Replay: true` |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. The row is locked: of two answers at once the first stands and the second gets `409` |
+| **Sensitive information** | None: it answers how the proposal ended and none of its words, so a command never stands for a read |
+| **Domain event** | None. Nobody is told: neither his client nor anybody else of the team |
+| **Rules** | `reason` is one of `not_now`, `disagree`, `already_handled`, `wrong_data` or `other`. The plan does not change. Stories `HU-STUDIO-093` and `HU-STUDIO-094`, and `HU-STUDIO-091`, criterion 6 |
+| **Fails closed** | Not attending her, `404`. Written for another coach, about another client, or in `shadow`, `404`. She no longer shares her training, `403 scope-required`. It already ended, or waited more than fourteen days, `409`. Any other reason, `422` |
+
+#### `OP-ITL-011` — Read my proposals
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /space/v1/intelligence/proposals` |
+| **Actor** | `A2` |
+| **Required filters** | Own person, and only proposals with no relationship: those over her own routine. Never one in `shadow` |
+| **Transaction** | `intelligence.list_my_proposals` |
+| **Idempotency** | N/A |
+| **Pagination and order** | Twenty at most, newest first, with no cursor |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | Training, her own |
+| **Domain event** | None, and no `access_events`: she reads what is hers |
+| **Rules** | Each proposal says how it stands, what would change from which value to which in the unit of the plan, why, the figures its texts cite, and her finished sessions with that movement in the six weeks before it was written, twelve at most. What was written for a professional is never here: she learns of it when he confirms it. Neither her plan nor her consent is asked again: withdrawing the consent has already cancelled and emptied them. Story `HU-SP-130` |
+| **Fails closed** | A token that resolves to no active person, `403` |
+
+#### `OP-ITL-012` — Dismiss a proposal of mine
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `POST /space/v1/intelligence/proposals/{proposalId}/dismissal`, with `{reason}` |
+| **Actor** | `A2` |
+| **Required filters** | Own person, and only a proposal with no relationship |
+| **Transaction** | `intelligence.dismiss_my_proposal` |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; the request hash covers the method, the path and the body. A repeated command answers how the proposal stands, with `Idempotent-Replay: true` |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. The row is locked: of two answers at once the first stands and the second gets `409` |
+| **Sensitive information** | None: it answers how the proposal ended and none of its words |
+| **Domain event** | None |
+| **Rules** | `reason` is one of the five of `OP-ITL-008`; «ahora no» is `not_now`. Her routine does not change. Story `HU-SP-130` |
+| **Fails closed** | Written for a professional, or somebody else's, `404`. It already ended, or waited more than fourteen days, `409`. A body that is not one reason of the list, `400` |
 
 #### `OP-ITL-021` — Read what the rules would open
 

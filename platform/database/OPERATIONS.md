@@ -149,7 +149,8 @@ writes nothing, so only `waiting`, `census` and `purge` can ring. They publish t
 - `allfitone-production-assistant-runs`: three runs broke in five minutes. Each is tried
   again, up to three times with a model and a fourth by rule. The log gives the code.
 - `allfitone-production-assistant-purge`: the hourly purge failed. It deletes inbox rows
-  settled for 30 days and signals closed for 12 months.
+  settled for 30 days and signals closed for 12 months, writes `expired` on proposals that
+  waited 14 days, and deletes those that ended unconfirmed 12 months ago.
 
 Let out, the service also logs `measured`: how many people it looked at, `after` their
 `events` or the end of their `day`, how many signals opened and closed, how many
@@ -169,6 +170,13 @@ a text of a model, and the last fifty texts in shadow with nobody named. It is
 No model is asked without `ASSISTANT_GUARDRAIL_ID` and `ASSISTANT_GUARDRAIL_VERSION`, which
 Terraform sets: every notice is then a rule's, with the reason `no-model`. A change to the
 guardrail publishes a new version, and the service uses it from the next `Deploy AWS`.
+
+How a proposal stands is `intelligence.proposals.status`, with `settled_at` and `reason`
+once it stopped waiting. A person dismisses it; the database expires it after 14 days,
+cancels it when the relationship, the sharing, the assignment or a session under it goes,
+and supersedes it when the plan is adjusted at that step or the signal closes. A proposal
+late to read `expired` is not stuck: reads and commands take the 14 days from the clock,
+and the purge only writes it down.
 
 How far it is let out is `intelligence.exposure`: the last row without an organization is
 the level for everybody, and the last one of an organization says whether it is of the team
