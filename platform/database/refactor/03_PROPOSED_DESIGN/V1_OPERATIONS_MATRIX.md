@@ -3093,6 +3093,7 @@ Reglas que gobiernan todo el dominio:
 | **Reglas** | Publicar **no** actualiza programas existentes ni asignaciones históricas: quien apuntaba a v1 sigue en v1. Una versión publicada no se edita jamás; corregir exige publicar otra |
 | **Falla cerrada** | Borrador incompleto, rechazo con la lista de faltantes |
 | **Implemented** | Convergence compares only with the **latest** version, and only while it is `published`: when the latest is deprecated, the same content is published as a new version. A new version takes the draft's `derived_from_version_id` (see `OP-PLN-004`) |
+| **As built since allfitone#437** | In Space, the part that checks a routine, writes its version and queues the event is `planning.publish_session_content`, which this command and `OP-ITL-010` both call: a confirmed proposal enters her routine through the same rules. `planning.session_template_versions.proposal_id` names the proposal a version was confirmed from and is null for one published by hand; when that proposal is deleted the pointer goes and the version stays as it was, the only change its guard lets through |
 
 #### `OP-PLN-004` — Derivar una versión desde otra
 
@@ -5450,10 +5451,10 @@ never a technical name. Rules that govern the whole domain:
   `expired`, `superseded` or `cancelled`. How it ended is never rewritten, and what it said
   can only be emptied.
 - A capability's own operations are written by the pull request that builds it. Today the
-  domain has the consent and the weekly summary of Space, the proposals a person reads and
-  dismisses in Space and in Studio, the confirmation of one in Studio, and the census and
-  the runs the Backoffice reads. `OP-ITL-010` and `OP-ITL-013` to `OP-ITL-020` are
-  reserved by `ADR-057`, which also changes what a run keeps once its steps are built.
+  domain has the consent and the weekly summary of Space, the proposals a person reads,
+  dismisses and confirms in Space and in Studio, and the census and the runs the Backoffice
+  reads. `OP-ITL-013` to `OP-ITL-020` are reserved by `ADR-057`, which also changes what a
+  run keeps once its steps are built.
 
 | ID | Operation | Type | Actor |
 | --- | --- | --- | --- |
@@ -5466,6 +5467,7 @@ never a technical name. Rules that govern the whole domain:
 | `OP-ITL-007` | Read the proposals about my client | Query | `A3` |
 | `OP-ITL-008` | Dismiss a proposal about my client | Command | `A3` |
 | `OP-ITL-009` | Confirm a proposal about my client | Command | `A3` |
+| `OP-ITL-010` | Confirm a proposal over my own routine | Command | `A2` |
 | `OP-ITL-011` | Read my proposals | Query | `A2` |
 | `OP-ITL-012` | Dismiss a proposal of mine | Command | `A2` |
 | `OP-ITL-021` | Read what the rules would open | Query | `A10` |
@@ -5625,6 +5627,23 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | `planning.prescription_revised.v1` once per change, or `execution.observation_created.v1`: those of a change made by hand, and nothing of its own |
 | **Rules** | Only a proposal that waits, and only the person it was written for, moves it to `confirmed`. **An adjustment**: every change enters as a revision of his, or none does. He may send another value for a change it brings, never add one; his values follow the rules of `OP-PLN-013` and no other. A proposal counts working sets and a revision every set the step draws, so the count is translated and the step read back: if the plan would not ask what was confirmed, nothing is written. If the step no longer asks what the proposal was written over, the proposal ends as `superseded` with `plan_changed` and nothing is written. **An observation**: written as his, category `training`, on the last session she finished with that organization, with the words proposed or his own, 2 000 characters at most. What was proposed and what was confirmed are both kept: `intelligence.proposal_changes.confirmed_value`, and `proposal_id` in the revision or the observation. Stories `HU-STUDIO-093` and `HU-STUDIO-094` |
 | **Fails closed** | Not attending her, `404`. Written for another coach, about another client, or in `shadow`, `404`. She does not share her training at `contribute`, `403 scope-required`. Without the capability, `403`. It already ended, waited more than fourteen days, or the plan moved, `409`. An observation when she finished no session with that organization, `409`: it can only be dismissed. Values for an observation, words for an adjustment, a kind it does not bring or a value its kind does not take, `422` |
+
+#### `OP-ITL-010` — Confirm a proposal over my own routine
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `POST /space/v1/intelligence/proposals/{proposalId}/confirmation`, with `{}` or `{changes: [{kind, value}]}` |
+| **Actor** | `A2`, over a proposal written for her and a routine she owns |
+| **Required filters** | Own person, and only a proposal with no relationship |
+| **Transaction** | `intelligence.confirm_my_proposal`. The version of her routine is written by `planning.publish_session_content`, the function `OP-PLN-003` writes with. The programme she follows gains its version through `planning.publish_program_content` and her assignment moves through `planning.restate_assignment_onto`, as when she publishes a programme by hand (`OP-PLN-008`) |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; the request hash covers the method, the path and the body, with the values in one order. A repeated command answers how the proposal stands, with `Idempotent-Replay: true`; one that ended as `superseded` is `409` every time |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. Locks go in the order publishing by hand takes them: her routine, its draft, the draft of the programme she follows, her assignment, then the proposal. Of two confirmations at once the first stands and the second gets `409`. A routine she publishes first supersedes the proposal; one she publishes while it is being applied is told her draft moved |
+| **Sensitive information** | None in the answer: how the proposal ended and none of its words. It writes training content of hers |
+| **Domain event** | `planning.session_template_version_published.v1` and `planning.program_version_published.v1`: those of publishing by hand, and nothing of its own |
+| **Rules** | Only a proposal that waits, and only the person it was written for, moves it to `confirmed`. Every change enters, or none does. That exercise changes, her routine gains a version, the programme she follows gains a version too, and her assignment moves onto it: what she already trained keeps the version it was trained with, and the sessions she has left ask the change. Another programme of hers that holds the routine stays on the version it holds: carrying the change there is hers to say, as when she publishes a routine by hand. She may send another value for a change it brings, never add one. A proposal counts working sets and a routine draws every set: fewer sets drop the last working ones, more repeat the last, a warm-up is never touched, and the step is read back, so if her plan would not ask what she confirmed, nothing is written. If she published the routine again since, put it away, or the programme she follows no longer holds that version, the proposal ends as `superseded` with `plan_changed` and nothing is written. Whatever else waited over that exercise ends as `superseded` in the same act. What was proposed and what was confirmed are both kept: `intelligence.proposal_changes.confirmed_value`, and `proposal_id` in `planning.session_template_versions`. Story `HU-SP-130` |
+| **Fails closed** | Written for a professional, somebody else's, or in `shadow`, `404`. It already ended, waited more than fourteen days, or her routine moved, `409`. A plan a gym left her is not her content, and neither is a programme somebody else owns, `409`: it can only be dismissed. A routine with changes she has not published, `409 unpublished-changes`: nothing is applied and the proposal still waits. A kind it does not bring, a value its kind does not take, or values that leave her routine as it is, `422`. A body that is not empty or one value per kind, `400` |
 
 #### `OP-ITL-011` — Read my proposals
 
