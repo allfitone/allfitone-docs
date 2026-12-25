@@ -217,6 +217,17 @@ assistant proposes a change only over content she owns, because nothing else tak
 proposal that reads `cancelled` with `plan_not_own` waited over such a plan before
 allfitone#440.
 
+How a confirmed change went is `intelligence.proposals.outcome`, written once by the
+service's hourly clock three weeks after `settled_at`: the service logs `outcomes` with how
+many it measured, and `outcomes_failed` with the code when it could not. A confirmed
+proposal older than that with no outcome is an observation, was emptied, or the clock is
+failing. `unknown` is not a fault: she did not train that movement since, or nothing of the
+six weeks before is left to compare. `outcome_figures` keeps her best set on each side and
+its session; a reader is not shown them once one of the two was annulled or, for her
+professional, hidden from his relationship. The weeks and the tolerance are the newest row
+of `intelligence.outcome_rules`: a new version changes what is measured from then on, and
+nothing already measured.
+
 How far it is let out is `intelligence.exposure`: the last row without an organization is
 the level for everybody, and the last one of an organization says whether it is of the team
 (`internal`), invited (`beta`) or left out (`off`). To move it, insert a row as the master

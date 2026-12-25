@@ -5482,6 +5482,7 @@ never a technical name. Rules that govern the whole domain:
 | `OP-ITL-021` | Read what the rules would open | Query | `A10` |
 | `OP-ITL-022` | Read what the assistant did and wrote in shadow | Query | `A10` |
 | `OP-ITL-023` | Read the notices about my client | Query | `A3` |
+| `OP-ITL-024` | Read the changes my professional confirmed | Query | `A2` |
 
 ---
 
@@ -5601,7 +5602,7 @@ never a technical name. Rules that govern the whole domain:
 | **Offline / concurrency** | Online only |
 | **Sensitive information** | Training: loads, repetitions and dates of her sessions, and the texts written about them. Each session is read through `session_screening`, so one she hid from this relationship is not shown |
 | **Domain event** | None. One `access_events` row, `allowed` or `denied`, purpose `studio_training_review`, resource `intelligence.proposals`, written before the answer |
-| **Rules** | Each proposal says how it stands, what would change from which value to which in the unit of the plan, why, the figures its texts cite, and her finished sessions with that movement in the six weeks before it was written, twelve at most, and what he would send her. The sessions are not stored: they are read when the list is. One that waited past fourteen days reads `expired` at once. One that was emptied keeps how it ended and none of its words. Stories `HU-STUDIO-093` and `HU-STUDIO-094` |
+| **Rules** | Each proposal says how it stands, what would change from which value to which in the unit of the plan, why, the figures its texts cite, and her finished sessions with that movement in the six weeks before it was written, twelve at most, and what he would send her. The sessions are not stored: they are read when the list is. One he confirmed says how it went three weeks later (`outcome`, as `OP-ITL-024` describes it), without the figures of a session she hid from that relationship or that was annulled. One that waited past fourteen days reads `expired` at once. One that was emptied keeps how it ended and none of its words. Stories `HU-STUDIO-093` and `HU-STUDIO-094` |
 | **Fails closed** | Not attending her, or no such client, `404`. She does not share `relationship_training`, `403 scope-required`, recorded as refused. Without a request id nothing is read |
 
 #### `OP-ITL-008` — Dismiss a proposal about my client
@@ -5669,7 +5670,7 @@ never a technical name. Rules that govern the whole domain:
 | **Offline / concurrency** | Online only |
 | **Sensitive information** | Training, her own |
 | **Domain event** | None, and no `access_events`: she reads what is hers |
-| **Rules** | Each proposal says how it stands, what would change from which value to which in the unit of the plan, why, the figures its texts cite, and her finished sessions with that movement in the six weeks before it was written, twelve at most. What was written for a professional is never here: she learns of it when he confirms it. Neither her plan nor her consent is asked again: withdrawing the consent has already cancelled and emptied them. Story `HU-SP-130` |
+| **Rules** | Each proposal says how it stands, what would change from which value to which in the unit of the plan, why, the figures its texts cite, and her finished sessions with that movement in the six weeks before it was written, twelve at most. One she applied says how it went three weeks later (`outcome`, as `OP-ITL-024` describes it). What was written for a professional is never here: she learns of it when he confirms it, through `OP-ITL-024`. Neither her plan nor her consent is asked again: withdrawing the consent has already cancelled and emptied them. Story `HU-SP-130` |
 | **Fails closed** | A token that resolves to no active person, `403` |
 
 #### `OP-ITL-012` — Dismiss a proposal of mine
@@ -5875,6 +5876,23 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | None. One `access_events` row, `allowed` or `denied`, purpose `studio_training_review`, resource `intelligence.notices`, written before the answer |
 | **Rules** | A notice says the same as a note, kind, movement, language, words, figures and date, and `seen_at` instead of an answer. Her own notes and what she answered to them are never here. Marking one seen is `OP-ITL-013`. Story `HU-STUDIO-089`, criteria 2 and 3 |
 | **Fails closed** | Not attending her, or no such client, `404`. She does not share `relationship_training`, `403 scope-required`, recorded as refused. Without a request id nothing is read |
+
+#### `OP-ITL-024` — Read the changes my professional confirmed
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /space/v1/intelligence/changes` |
+| **Actor** | `A2` |
+| **Required filters** | Own person, and only proposals with a relationship that ended as `confirmed` and still hold their words. Never one that waits, was dismissed, expired, was superseded or cancelled, or was written in `shadow` |
+| **Transaction** | `intelligence.list_my_confirmed_changes` |
+| **Idempotency** | N/A |
+| **Pagination and order** | Twenty at most, the latest confirmation first, with no cursor |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | Training, her own: what entered her plan, the observation written to her, and her best sets |
+| **Domain event** | None, and no `access_events`: she reads what is hers |
+| **Rules** | Each one says what her plan asked and what it asks since, in the unit of the plan. `explanation` is the text written for her when the proposal was drafted, with only the figures it cites; it is null when her professional adjusted the values, and for an observation. `observation` is what he wrote, on its session. `outcome` is null until three weeks after the confirmation and for an observation; then it says `improved`, `flat`, `declined` or `unknown`, and her best working set before and after while neither session was annulled. The outcome is measured once, by `intelligence.measure_outcomes` on the service's clock, with the weeks and the tolerance of `intelligence.outcome_rules`. A change he made by hand is not here. Stories `HU-SP-131`, and `HU-SP-130` criterion 9 for the outcome |
+| **Fails closed** | A token that resolves to no active person, `403`. Asking as somebody else is refused by the function |
 
 ## 8. Catálogo de eventos de dominio
 

@@ -8304,8 +8304,10 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   she shares her training and with each reading on her access log, and marks one seen
   (`OP-ITL-023`, `OP-ITL-013`). Marking asks for her sharing too. What she answered reaches no
   professional, and what a run is shown of it waits for a new evaluation of the draft.
-- Not built: correcting what she declared from that place, which stays with her profile; whether a
-  note was opened, which arrives with the delivery; and the outcome of each change.
+- Not built: correcting what she declared from that place, which stays with her profile; and whether
+  a note was opened, which arrives with the delivery. The outcome of each change is measured and
+  read by people (decision 10); a run is shown it, and what was decided, after a new evaluation of
+  the draft.
 
 **9. Nothing a model writes arrives without passing seven checks its author has no part in.**
 Shape, references, limits of the guide, evidence, coherence, text, and Bedrock's guardrail over
@@ -8404,6 +8406,22 @@ the output.
   working ones, more repeat the last, a warm-up is never touched, and the step is read back. Values
   that leave her routine as it is are refused. Confirming one proposal ends whatever else waited
   over that exercise as `superseded`.
+- As built in allfitone#441, a person with a professional reads what he confirmed for her
+  (`OP-ITL-024`): the twenty latest changes and observations, each with what entered her plan, the
+  text written for her and how it went. Nothing that waits, was dismissed, expired, was written in
+  shadow or was emptied is there. That text was written and checked for the values that were
+  proposed: when he adjusted them she reads the change with what entered and no text, so nothing
+  cites a number that did not enter her plan. A confirmed observation is read as he wrote it.
+- As built in allfitone#441, the outcome is measured once, by the service's hourly clock, three
+  weeks after the confirmation: her best working set of that movement since then against the best
+  of the last week she trained it before, by the estimate the rules compare. Past two in a hundred
+  it is `improved` or `declined`, within it `flat`, and `unknown` when one side has no set. The
+  weeks and the tolerance are data (`intelligence.outcome_rules`). A session she hid from that
+  relationship is not counted for a professional's change. The word is kept; a reader gets the
+  figures only while both sessions still count for them, so one annulled since, or hidden from his
+  relationship since, takes them from what he reads, and she always reads her own. The card of a
+  proposal says it to whoever decided it. Emptying a proposal keeps the word and takes the figures.
+- Not built: telling her that an outcome is ready, which arrives with the delivery.
 
 **11. Delivery is the platform's.**
 
@@ -8508,9 +8526,11 @@ Each one is written in the operations matrix by the pull request that builds it.
 | `OP-ITL-021` | Read what the rules would open, in the Backoffice | `A10` |
 | `OP-ITL-022` | Read what the assistant did and wrote in shadow, in the Backoffice | `A10` |
 | `OP-ITL-023` | Read the notices about my client | `A3` |
+| `OP-ITL-024` | Read the changes my professional confirmed | `A2` |
 
 `OP-ITL-023` was not reserved at first: allfitone#439 added it, because reading his notices had no
-operation. Of `OP-ITL-014`, the level is built and the email is not. `OP-ITL-014` is for any member
+operation. Neither was `OP-ITL-024`: allfitone#441 added it, because what a professional confirmed
+reaches her through no note and no proposal of her own. Of `OP-ITL-014`, the level is built and the email is not. `OP-ITL-014` is for any member
 of the organization, not only `A3`.
 
 ### How it is measured
