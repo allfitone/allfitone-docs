@@ -5485,6 +5485,7 @@ never a technical name. Rules that govern the whole domain:
 | `OP-ITL-024` | Read the changes my professional confirmed | Query | `A2` |
 | `OP-ITL-025` | Read whether the assistant watches my client | Query | `A3` |
 | `OP-ITL-026` | Read and set my daily email in Studio | Query and command | `A3` |
+| `OP-ITL-027` | Read how the assistant is doing | Query | `A10` |
 
 ---
 
@@ -5929,6 +5930,23 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | None |
 | **Rules** | `enabled` is a boolean; who chose nothing has it on. It is a column of the professional's setting in that organization, `intelligence.settings.daily_email`, and a first row written for it carries the highest level, which is what no row means. The level is not changed, and nobody else of the team reads what they chose. Off, no email goes; what waits keeps waiting in Studio. The same answer again changes nothing and records `assistant-daily-email-unchanged` |
 | **Fails closed** | No live membership there, or an organization that is not active, `403`. A body that is not `{enabled}` with a boolean, `422`. A key used for another request, `409`. Only a professional's setting can turn it off: `ck_settings_daily_email` refuses it on an organization's or a person's row |
+
+#### `OP-ITL-027` — Read how the assistant is doing
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /backoffice/v1/support/assistant-figures` |
+| **Actor** | `A10` with the base role and `view_platform_metrics` in force |
+| **Required filters** | None: it reads the last ninety days of Bogotá, by when a proposal or a note was written |
+| **Transaction** | `support.read_assistant_figures`, under the scope `assistant_figures`, which only selects what is out of shadow |
+| **Idempotency** | N/A |
+| **Pagination and order** | The total, then whoever trains alone and the professionals, each with its kinds of signal in the order the rules are named. Only the kinds with something counted |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | None leaves: sums, shares and a median. No person, proposal, text or identifier |
+| **Domain event** | None, and no `access_events` row: there is nobody in a sum to have been read |
+| **Rules** | Decided is confirmed or dismissed; what expired is counted apart. Unadjusted is asked of the confirmed ones that still hold values; improved, of those with an outcome other than `unknown`; useful, of the notes with a reaction. A share or a time with nothing behind it is null. A line with one to four people behind it is `below_threshold` with every figure null, and so are both sides when one is small, and every kind of a side whose small kinds are under five people together. Story `HU-BO-040` |
+| **Fails closed** | Without the role or the duty, or through the session of somebody else, `403` |
 
 ## 8. Catálogo de eventos de dominio
 

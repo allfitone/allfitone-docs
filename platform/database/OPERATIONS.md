@@ -167,6 +167,15 @@ a text of a model, and the last fifty texts in shadow with nobody named. It is
 `support.read_assistant_runs`; each read leaves a line per person in
 `privacy.access_events`, with the purpose `assistant_shadow_review`.
 
+How the assistant is doing with what it already tells people is read under «Cifras de
+Spot», with the same duty: the five figures of ADR-057 over the last ninety days, for
+everybody, for each side and for each kind of signal. It is
+`support.read_assistant_figures`. It answers sums only and logs no access. A line with
+one to four people behind it comes back `below_threshold` with no figure, and so does a
+line that would give a small one away by subtraction, so a screen of dashes during the
+first weeks of beta is the rule working and not a fault. Only confirmed over decided has
+a goal, 50 %.
+
 No model is asked without `ASSISTANT_GUARDRAIL_ID` and `ASSISTANT_GUARDRAIL_VERSION`, which
 Terraform sets: every notice is then a rule's, with the reason `no-model`. A change to the
 guardrail publishes a new version, and the service uses it from the next `Deploy AWS`.
