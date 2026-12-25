@@ -210,6 +210,13 @@ or stopped following a programme that holds it. A confirmation answered
 draft differs from what is published, which is what her library shows as
 `has_unpublished_changes`. She publishes or discards the draft and applies it again.
 
+Somebody who trains alone and gets notes about an exercise but never a proposal is usually
+following a plan that is not hers: a routine or a programme a gym left her
+(`owner_person_id` of `planning.session_templates` and `planning.programs` is not her). The
+assistant proposes a change only over content she owns, because nothing else takes it. A
+proposal that reads `cancelled` with `plan_not_own` waited over such a plan before
+allfitone#440.
+
 How far it is let out is `intelligence.exposure`: the last row without an organization is
 the level for everybody, and the last one of an organization says whether it is of the team
 (`internal`), invited (`beta`) or left out (`off`). To move it, insert a row as the master

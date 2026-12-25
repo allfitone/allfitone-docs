@@ -8357,8 +8357,8 @@ the output.
   signal that opened it closes. Her own routine published again is caught when confirming.
 - As built, it is also cancelled when the assignment leaves the gym's hands, and every ending keeps
   its reason: `relationship_ended`, `sharing_revoked`, `assignment_ended`, `session_annulled`,
-  `session_hidden`, `professional_assigned` or `consent_withdrawn`; `plan_changed` or `signal_closed`.
-  How it ended is never rewritten.
+  `session_hidden`, `professional_assigned`, `consent_withdrawn` or `plan_not_own`; `plan_changed`
+  or `signal_closed`. How it ended is never rewritten.
 - As built in allfitone#436, the professional confirms (`OP-ITL-009`). The part of the adjustment by
   hand that checks a value and writes it, and the part of the observation that writes one, are
   functions of their own that those commands and the confirmation call, so the rules exist once. He
@@ -8393,7 +8393,13 @@ the output.
   `unpublished-changes`.
 - As built, only a routine she owns is changed, in a programme she owns. A plan a gym left her when
   it stopped managing it is the gym's content: a proposal over it cannot be confirmed, only
-  dismissed. The assistant still writes those.
+  dismissed.
+- As built in allfitone#440, the assistant does not write those. When nobody attends her, the step a
+  draft is about is looked for among what is hers, a routine she owns inside a programme she owns.
+  With no such step the draft offers no change and she is told what happened, in the document the
+  model already reads when her plan leaves nothing small to move. The scope of her signals opens
+  the routines and programmes she owns, which say whose they are, and no other. What already waited
+  over a plan that is not hers ends as `cancelled`, with `plan_not_own`.
 - As built, a proposal counts working sets and a routine draws every set: fewer sets drop the last
   working ones, more repeat the last, a warm-up is never touched, and the step is read back. Values
   that leave her routine as it is are refused. Confirming one proposal ends whatever else waited
