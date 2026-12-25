@@ -5484,6 +5484,7 @@ never a technical name. Rules that govern the whole domain:
 | `OP-ITL-023` | Read the notices about my client | Query | `A3` |
 | `OP-ITL-024` | Read the changes my professional confirmed | Query | `A2` |
 | `OP-ITL-025` | Read whether the assistant watches my client | Query | `A3` |
+| `OP-ITL-026` | Read and set my daily email in Studio | Query and command | `A3` |
 
 ---
 
@@ -5911,6 +5912,23 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | None. One `access_events` row, `allowed` or `denied`, purpose `studio_training_review`, resource `intelligence.client_state`, written before the answer |
 | **Rules** | One word: `active`, or the first reason nothing reaches the caller, asked in this order: `not_available` (the exposure level does not let this organization out), `off_for_organization`, `off_for_you`, `told_to_substitute` (another professional is the recipient of this relationship), `no_consent`, `not_in_plan`, `used_up`. Her choice is told only when it is the reason, and `no_consent` is the same answer whether she never agreed or took it back. `used_up` only when neither a proposal nor a notice can still be allowed this month, counted as the gate counts: each signal allowed outside `shadow` in her month. It reads only, and Studio has no operation to ask her for the consent. Story `HU-STUDIO-090`; `ADR-053`, decision 5 |
 | **Fails closed** | Not attending her, or no such client, `404`. She does not share `relationship_training`, `403 scope-required`, recorded as refused, with nothing of her choice or her plan. Without a request id nothing is read |
+
+#### `OP-ITL-026` — Read and set my daily email in Studio
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query and command |
+| **Surface** | `GET` and `PUT /studio/v1/organizations/{organizationId}/intelligence/daily-email`, the second with `{enabled}` |
+| **Actor** | Anybody with a live membership in that organization, while it is active: `A3`, `A4`, `A5` or `A6`. No role is asked here; whether an email ever goes is decided when one would (`intelligence.take_daily_email`), and only a role that sees training receives one |
+| **Required filters** | Own membership in the organization of the path |
+| **Transaction** | `intelligence.read_professional_daily_email`, `intelligence.set_professional_daily_email` |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; the request hash covers the method, the path and the body. A repeated command answers how the email stands, with `Idempotent-Replay: true` |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. The last command stands |
+| **Sensitive information** | None |
+| **Domain event** | None |
+| **Rules** | `enabled` is a boolean; who chose nothing has it on. It is a column of the professional's setting in that organization, `intelligence.settings.daily_email`, and a first row written for it carries the highest level, which is what no row means. The level is not changed, and nobody else of the team reads what they chose. Off, no email goes; what waits keeps waiting in Studio. The same answer again changes nothing and records `assistant-daily-email-unchanged` |
+| **Fails closed** | No live membership there, or an organization that is not active, `403`. A body that is not `{enabled}` with a boolean, `422`. A key used for another request, `409`. Only a professional's setting can turn it off: `ck_settings_daily_email` refuses it on an organization's or a person's row |
 
 ## 8. Catálogo de eventos de dominio
 
