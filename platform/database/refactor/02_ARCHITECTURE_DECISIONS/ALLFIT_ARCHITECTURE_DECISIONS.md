@@ -8195,6 +8195,11 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   25 December 2026, when the owner ordered the assistant opened for the team's organization: asked
   there, the plan told the team nothing and stopped what shadow wrote about everybody else. From
   `beta`, where the first gym outside the team is told, the plan is asked of everybody, told or not.
+- As built since allfitone#453, the weekly summary follows the same rule (ADR-053, decision 10). At
+  `shadow` and at `internal` her consent in force is enough, and the ceiling is the platform's own,
+  one summary a week and three more tries, whatever her plan says. At `off` and from `beta` her plan
+  is asked as before. Until then the summary asked for Pro at every level, and with no plan in
+  production nobody could ask for one, the team included.
 - As built since allfitone#438, each one sets what the gate reads. A person reads and sets her level
   and her mutes in Space (`OP-ITL-020`, `OP-ITL-018`). In Studio a professional reads and sets their
   level in a gym (`OP-ITL-014`), its owner the most the team may have (`OP-ITL-015`), and a coach
