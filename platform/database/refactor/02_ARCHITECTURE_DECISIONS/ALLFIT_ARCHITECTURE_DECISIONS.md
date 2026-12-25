@@ -8453,6 +8453,21 @@ the output.
 - As built, an entry is derived on each read: a notice seen, a proposal decided or one past its
   fourteen days no longer counts. Turning the assistant off ends nothing that waits, there as on
   her card.
+- As built in allfitone#448, Studio draws all of it. The home lists the entry, and a
+  client's chip opens a screen of the assistant of her own, beside her card: what waits for his
+  decision, what he decided and how it went, the notices, and what he muted. A proposal shows
+  each value as it is and as it would be, why, and the sessions it rests on; he confirms it as
+  written, with his own values or his own words, or dismisses it with a reason. The adjustment
+  is a dialog of the same form as the adjustment by hand, and not the same one: confirming takes
+  every value in one command, and names only those he changed.
+- As built, that screen never reads her again to redraw itself. Each of its reads is a line on
+  her access log, so it writes the answer of a command into the list it already holds. The one
+  exception is the refusal that stands for several facts: it reads once more to say how the
+  proposal ended. When the assistant is silent about her it says which reason it is (`OP-ITL-025`).
+- As built, the level and the daily email are chosen in his account, gym by gym, and the
+  maximum of the team in the organization by whoever holds `set_assistant_maximum`. The
+  assistant is drawn with the mark, the card and the line of the design system
+  (allfitone-design-system#117), and its name is copy that no route or component carries.
 - As built in allfitone#443, the assistant builds no delivery to the person. A row written for
   her and out of shadow enqueues an event with identifiers only, and the projection of ADR-054
   carries it as it carries an invitation: `intelligence.proposal_written.v1`,
