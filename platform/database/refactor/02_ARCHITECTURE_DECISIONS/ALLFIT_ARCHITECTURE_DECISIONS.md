@@ -8431,7 +8431,8 @@ the output.
   figures only while both sessions still count for them, so one annulled since, or hidden from his
   relationship since, takes them from what he reads, and she always reads her own. The card of a
   proposal says it to whoever decided it. Emptying a proposal keeps the word and takes the figures.
-- Not built: telling her that an outcome is ready, which arrives with the delivery.
+- As built in allfitone#443, an outcome that is measured is announced to her as a note in her
+  bell (decision 11). One that could not be measured, `unknown`, announces nothing.
 
 **11. Delivery is the platform's.**
 
@@ -8452,8 +8453,38 @@ the output.
 - As built, an entry is derived on each read: a notice seen, a proposal decided or one past its
   fourteen days no longer counts. Turning the assistant off ends nothing that waits, there as on
   her card.
-- Not built: her notices in the bell of Space, by push and by email, and the email to the
-  professional.
+- As built in allfitone#443, the assistant builds no delivery to the person. A row written for
+  her and out of shadow enqueues an event with identifiers only, and the projection of ADR-054
+  carries it as it carries an invitation: `intelligence.proposal_written.v1`,
+  `intelligence.notice_written.v1`, `intelligence.proposal_confirmed.v1` and
+  `intelligence.outcome_measured.v1`. Nothing written in shadow is announced, nor what is written
+  for a professional. She is not told of what she confirmed herself.
+- As built, `assistant_proposal` is a proposal for whoever trains alone, `assistant_alert` her
+  missed sessions or a drop, and `assistant_note` every other notice, a change her professional
+  confirmed and, three weeks later, how a confirmed change went. `identity.resolve_notice_target`
+  says whether a kind leaves the app; the projection reads it before it writes a push and
+  `identity.email_allowed_for_event` before it lets an email go. A note has neither.
+- As built, a proposal that waits is one entry, read as awaiting her decision for its fourteen
+  days. The note about a change her professional confirmed is another, and its outcome brings
+  that same entry back unread instead of adding one.
+- As built, an entry goes away with what it pointed to. A notice holds no words, so one whose
+  note was deleted, or whose proposal was deleted or emptied, would open on nothing: it leaves
+  her bell in the same transaction, with any push that still waited, and its email no longer
+  goes. It is the only notice that can be deleted outside an erasure, and only this way.
+- As built, the category `assistant` joins her preferences with email and push, on until she
+  says otherwise. The catalogue is fourteen pairs, and `OP-IDN-024` counts the catalogue instead
+  of naming a number. Turning a channel off for the assistant stops nothing else.
+- As built, a build reads the kinds it has words for. `GET /space/v1/notices` lists and counts
+  the assistant's only with `include=assistant`, so an app installed before these kinds never
+  receives one. Space does not ask yet: it names the three kinds and leaves them out.
+- As built, the email's event carries no address. The worker asks
+  `identity.email_contact_for_event`, which only it may call and which answers the address she
+  verified, or none, and only for an event of the assistant. One consumer claims the two events
+  that may leave, inside the delivery job and behind its switch. The push and the email say that
+  there is a proposal or a notice and where to read it: no figure, no movement, no date, no link.
+- Not built: the words of the three kinds in Space's bell and the assistant's row in its channels
+  screen, without which nobody can turn its channels off from the app; and the email to the
+  professional. Push stays off in production until its credentials exist.
 
 **12. What is kept, and two ways it goes away.**
 
