@@ -8190,6 +8190,11 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   is read before a plan is on sale, and production had none when it reached that level on 24 December
   2026, so the gate had nobody to decide for. Past `shadow` the plan is asked of everybody, also of
   whoever is decided in shadow there.
+- As built since allfitone#452, her plan is not asked at `internal` either. The only people told
+  there are those of the team's own organizations, and production still held no plan of any kind on
+  25 December 2026, when the owner ordered the assistant opened for the team's organization: asked
+  there, the plan told the team nothing and stopped what shadow wrote about everybody else. From
+  `beta`, where the first gym outside the team is told, the plan is asked of everybody, told or not.
 - As built since allfitone#438, each one sets what the gate reads. A person reads and sets her level
   and her mutes in Space (`OP-ITL-020`, `OP-ITL-018`). In Studio a professional reads and sets their
   level in a gym (`OP-ITL-014`), its owner the most the team may have (`OP-ITL-015`), and a coach
