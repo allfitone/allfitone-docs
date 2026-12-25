@@ -7036,7 +7036,10 @@ person finishes the onboarding, and that the store of the phone is recorded then
 from a person who already has her account, and that nobody inherits it (allfitone#268).
 15 November 2026, decisions 3 and 6: the counter says two figures, registered and active,
 as built in allfitone#269 (`TECH-334`). 18 November 2026, decision 6: the owner chose that
-a referral is active after logging on five different days, not after three records.<br>
+a referral is active after logging on five different days, not after three records.
+24 December 2026, decisions 2, 3, 6, 9, 10 and 11: the owner withdrew the referral programme.
+What a person sees and receives, and what the API records, are as built in allfitone#446;
+the section «Referrals withdrawn» says what stays in the database.<br>
 **Source:** the internal document «Estrategia de lanzamiento de Allfit Space» v1.0 (7 November
 2026), the epic `TECH-290` and its tickets.
 
@@ -7049,7 +7052,7 @@ things come with joining:
   to #100, in confirmation order. They keep it by creating their Space account within 7 days of
   the launch. The number is a permanent badge on their profile, and it unlocks Allfit Pro at
   COP 19.900 a month for as long as the subscription stays active.
-- **Referrals.** Each person gets a code and a link. A referral counts toward the counter once it
+- **Referrals, withdrawn on 24 December 2026.** Each person gets a code and a link. A referral counts toward the counter once it
   confirms its email, and toward the rewards once it creates a Space account after the launch.
   The levels are 5, 15, 30 and 100 referrals, rewarded with Allfit Pro months delivered as
   App Store or Google Play offer codes.
@@ -7345,6 +7348,38 @@ follow from it:
     - **«Has an account».** The answer carries `has_space_account`, true once linking
       (decision 7) has joined the sign-up to a person, and the totals count the linked
       sign-ups (`HU-BO-035`, criterion 4; allfitone#265).
+
+### Referrals withdrawn (24 December 2026)
+
+The owner withdrew the referral programme on 24 December 2026: «lo del tema de referidos ya
+no va». The waitlist keeps what does not depend on it: joining, confirming the email, the
+Founding Members with their number, the early access and the founder price, leaving the list,
+and the retention rule. Decision 6 no longer applies. The parts of decisions 2, 3, 9, 10 and
+11 that speak of an inviter, a code, a counter or a reward are history.
+
+What changed with allfitone#446:
+
+- **space-web.** No invite band, levels, share panel or joining code. The private page is
+  `/{lang}/waitlist/place`, «Tu lugar en la lista»: whether the email is confirmed, the
+  Founding Member number and the way out. `/{lang}/waitlist/referrals` redirects to it, so the
+  emails already sent keep working.
+- **Emails.** None carries a code, a share link, a counter or a reward. The email that
+  answered a repeated sign-up with the person's link now says the address is already on the
+  list.
+- **API.** Joining passes no inviter to `waitlist.join`, and `referral_code` in the request is
+  not read. The answers keep their referral fields, which nothing reads.
+- **Backoffice.** The review shows no code, no inviter, no count of valid referrals and no
+  shared-connection signal. The only discard it knows is the fraud a person of the team marked.
+- **Team notice.** It no longer says how the person arrived.
+
+What did not change is the database. `waitlist.signups` keeps the codes, who invited whom,
+the discards and `active_at`, and the functions still answer the referral columns. No new
+sign-up gets an inviter, so none of it is a live figure. A later change removes those columns
+together with the contract's fields.
+
+One consequence for the terms on the page: repeated sign-ups from one device were discarded
+only relative to an inviter, so nothing enforces that term now. Disposable emails are still
+refused.
 
 ### Earlier decisions this changes
 

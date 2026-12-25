@@ -2240,16 +2240,17 @@ Antes de que Allfit Space esté en las tiendas, la persona se une a una lista de
 aplicación. La fuente es el documento interno «Estrategia de lanzamiento de Allfit Space»
 v1.0, y las decisiones de diseño están en `ADR-050`.
 
-Cuatro reglas gobiernan la épica:
+*El 24 de diciembre de 2026 el dueño retiró los referidos de la lista de espera
+(allfitone#446). Quedan la lista, la confirmación del correo y los Founding Members, con su
+número, el acceso anticipado y el precio de fundador. `HU-SP-117` cambió y `HU-SP-121` quedó
+retirada.*
+
+Tres reglas gobiernan la épica:
 
 1. **Sin autorización no se guarda nada** (Ley 1581 de 2012).
 2. **Las primeras 100 personas que confirman su correo son Founding Members**, numeradas del #001
    al #100 en el orden en que confirman.
-3. **Un referido cuenta en tres momentos.** Suma al contador cuando confirma su correo, a los
-   premios cuando crea su cuenta de Allfit Space después del lanzamiento, y al bono de un
-   embajador cuando paga su primer mes de Pro. Lo que se descarta no suma a nadie.
-4. **Nada se sortea.** Los lugares van por orden y los premios por número de referidos: un sorteo
-   exige autorización de Coljuegos.
+3. **Nada se sortea.** Los lugares van por orden: un sorteo exige autorización de Coljuegos.
 
 **El lanzamiento** es la fecha que alguien del equipo marca en el Backoffice cuando Allfit Space
 ya está publicado en App Store y Google Play (`HU-BO-037`). Desde ella corren los 7 días de los
@@ -2261,20 +2262,18 @@ Los embajadores se escribirán como historias cuando se cierren sus reglas (`TEC
 
 **Como** persona interesada en Allfit Space
 **quiero** unirme a la lista de espera desde `space.allfit.one`
-**para** enterarme cuando abra y tener mi link para invitar.
+**para** enterarme cuando abra.
 
 `E-SP-17` · imprescindible
 
 **Criterios**
 
-1. Doy mi nombre, mi correo y mi autorización de datos. Si llegué con el link o el código de alguien, mi inscripción guarda quién me invitó. El idioma es el de la página en que me uní.
+1. Doy mi nombre, mi correo y mi autorización de datos. El idioma es el de la página en que me uní.
 2. Sin autorización no se guarda nada. Se registran la fecha y la versión de la política que acepté.
-3. Recibo un código propio de 4 a 16 letras y números, fácil de dictar, y un link con ese código.
-4. Al unirme veo mi código, mi link y mi contador, y me llega el correo para confirmar (`HU-SP-116`).
-5. Un correo no se inscribe dos veces, y para esto `ana.ruiz+x@gmail.com` y `anaruiz@gmail.com` son el mismo. Si vuelvo a escribir un correo que ya está, la página no muestra código ni contador: solo dice «Te enviamos tu link a tu correo», y me llega mi enlace privado (`HU-SP-117`). Así nadie ve los datos de otra persona escribiendo su correo. A cambio, esa respuesta distinta revela que el correo ya estaba en la lista, y solo eso.
-6. Con un correo desechable no me puedo inscribir.
-7. Inscribirme con mi propio código, o desde el mismo dispositivo que quien me invitó, no le suma a nadie.
-8. Hay un límite de intentos por conexión.
+3. Al unirme la página me dice que me falta confirmar, y me llega el correo para hacerlo (`HU-SP-116`).
+4. Un correo no se inscribe dos veces, y para esto `ana.ruiz+x@gmail.com` y `anaruiz@gmail.com` son el mismo. Si vuelvo a escribir un correo que ya está, la página dice que ya estaba en la lista y me llega un correo con mi enlace privado (`HU-SP-117`). Así nadie ve los datos de otra persona escribiendo su correo. A cambio, esa respuesta distinta revela que el correo ya estaba en la lista, y solo eso.
+5. Con un correo desechable no me puedo inscribir.
+6. Hay un límite de intentos por conexión.
 
 ### HU-SP-116 — Confirmar mi correo
 
@@ -2289,29 +2288,30 @@ Los embajadores se escribirán como historias cuando se cierren sus reglas (`TEC
 1. Al unirme recibo un correo con un enlace de confirmación de un solo uso, que vence a los 7 días.
 2. El enlace abre una página donde confirmo con un botón. Abrir el enlace no confirma nada: los filtros de correo abren los enlaces solos.
 3. La fecha en que confirmo queda registrada, y define el orden de los Founding Members.
-4. Hasta que confirmo, no cuento en el contador de quien me invitó ni puedo ser Founding Member.
-5. El correo va en el idioma en que me uní e incluye mi código, mi link, mi contador y el enlace privado «Ver mis referidos».
+4. Hasta que confirmo, no puedo ser Founding Member.
+5. El correo va en el idioma en que me uní y trae el enlace para salir de la lista (`HU-SP-123`).
 6. Si el enlace venció o perdí el correo, puedo pedir otro, con límite de intentos. El nuevo deja sin efecto el anterior.
 7. Confirmar otra vez no cambia nada: la página me dice que ya confirmé.
 
-### HU-SP-117 — Ver cuántas personas se han unido con mi link
+### HU-SP-117 — Ver mi lugar en la lista
+
+*Hasta el 24 de diciembre de 2026 esta historia era «Ver cuántas personas se han unido con mi
+link»: el contador de referidos, con registrados y activos, y sus niveles. El dueño retiró los
+referidos y de ella queda la página privada.*
 
 **Como** persona en la lista
-**quiero** saber cuántos referidos válidos llevo y cuántos me faltan para el siguiente nivel
-**para** seguir invitando.
+**quiero** ver si mi correo quedó confirmado y qué número tengo
+**para** saber cómo va mi lugar.
 
 `E-SP-17` · imprescindible · HU-SP-116
 
 **Criterios**
 
-1. El contador dice dos cifras: registrados y activos (`TECH-334`). Registrados son quienes se unieron con mi código y confirmaron su correo, sin contar lo descartado.
-2. Activos son los registrados que cuentan para los premios (`HU-SP-121`). Un referido pasa a activo una sola vez y no deja de serlo. Antes del lanzamiento nadie tiene activos.
-3. Los niveles son 5, 15, 30 y 100. Junto a los activos veo cuántos me faltan para el siguiente nivel y cuál es su premio; después del último, que alcancé todos. Los registrados no se muestran como avance hacia un nivel.
-4. Lo veo al unirme y en cada correo de la lista.
-5. Lo consulto cuando quiera en «mi link», una página a la que solo llego con el enlace privado «Ver mis referidos» de cada correo. No pide contraseña.
-6. Ese enlace es largo, aleatorio y solo mío. Sirve para ver mi código, mi link y mi contador, y para salir de la lista (`HU-SP-123`); para nada más.
-7. Nunca veo los nombres ni los correos de las personas que invité.
-8. Un enlace inválido responde igual que uno que no existe, y me ofrece pedir el correo de nuevo.
+1. Lo consulto en una página a la que solo llego con el enlace privado «Ver mi lugar en la lista» de los correos que lo traen. No pide contraseña.
+2. La página dice si confirmé mi correo y, si soy Founding Member, mi número.
+3. Ese enlace es largo, aleatorio y solo mío. Sirve para ver mi lugar y para salir de la lista (`HU-SP-123`); para nada más.
+4. Un enlace inválido responde igual que uno que no existe, y me ofrece pedir el correo de nuevo.
+5. Los correos enviados antes del cambio traen la dirección anterior de la página, que lleva a la nueva.
 
 ### HU-SP-118 — Ser Founding Member
 
@@ -2329,7 +2329,6 @@ Los embajadores se escribirán como historias cuando se cierren sus reglas (`TEC
 4. Si no la creo a tiempo, pierdo el número. Lo recibe la siguiente inscripción confirmada que no tiene número, con el mismo número y 7 días desde ese momento.
 5. Antes de que venza mi plazo, el número también pasa a la siguiente persona si salgo de la lista o si el equipo marca mi inscripción como fraude (`HU-BO-035`).
 6. Una vez creo mi cuenta, el número es mío y no se transfiere. Solo lo pierdo si borro mi cuenta o por fraude comprobado, y entonces nadie lo hereda.
-7. Ser Founding Member no me impide ganar premios por referidos.
 
 ### HU-SP-119 — Ver mi insignia de Founding Member en mi perfil
 
@@ -2345,7 +2344,6 @@ Los embajadores se escribirán como historias cuando se cierren sus reglas (`TEC
 2. Si tengo número, mi perfil muestra la insignia con el número de forma permanente, pague Pro o no.
 3. El número queda en mi cuenta: no se pierde cuando se borran los datos de la lista (`ADR-050`).
 4. Si borro mi cuenta, pierdo la insignia y el número.
-5. Enlazar mi cuenta también me cuenta como referido con cuenta para quien me invitó, si la creé después del lanzamiento (`HU-SP-121`).
 
 ### HU-SP-120 — Pagar Allfit Pro al precio de fundador
 
@@ -2362,24 +2360,12 @@ Los embajadores se escribirán como historias cuando se cierren sus reglas (`TEC
 3. Si la cancelo y vuelvo, ya no tengo el precio de fundador.
 4. La suscripción de fundador da Allfit Pro igual que la normal (`HU-SP-086`).
 
-### HU-SP-121 — Recibir mis premios por referidos
+### HU-SP-121 — Recibir mis premios por referidos — retirada
 
-**Como** persona que invitó a otras
-**quiero** recibir los meses de Allfit Pro que gané
-**para** usarlos en Allfit Space.
-
-`E-SP-17` · imprescindible · HU-SP-117, HU-SP-119
-
-**Criterios**
-
-1. Para los premios solo cuentan los referidos activos: confirmaron su correo, crearon su cuenta de Allfit Space después del lanzamiento, con el mismo correo, y registraron entrenamientos o comidas en al menos 5 días distintos de sus primeros 14 días (decisión del dueño del 18 de noviembre de 2026; la estrategia de lanzamiento v1.2 decía 3 registros).
-2. Niveles: 5 referidos dan 1 mes, 15 dan 2 meses, 30 dan 3 meses y 100 dan 1 año de Allfit Pro y merch de Allfit One.
-3. **Los niveles se suman:** recibo el premio de cada nivel que alcanzo. Con 30 referidos recibo 1 + 2 + 3 = 6 meses; con 100, 18 meses y el merch.
-4. Cada premio me llega por correo como un código de oferta de la tienda del teléfono en que creé mi cuenta, tomado de la bolsa que carga el equipo (`HU-BO-036`). Cada código se entrega una sola vez y queda registrado a quién.
-5. Necesito mi propia cuenta para recibir premios. Si llego a un nivel antes de crearla, el premio me espera hasta que la cree.
-6. Si la bolsa se queda sin códigos, el premio queda pendiente y se entrega cuando el equipo cargue más.
-7. Un premio entregado no se retira. Un referido marcado como fraude deja de contar para los siguientes.
-8. Del merch se encarga el equipo, que me escribe para pedir los datos de envío.
+Pedía entregar meses de Allfit Pro por niveles de referidos activos: 5, 15, 30 y 100, con
+códigos de oferta de las tiendas. El dueño retiró los referidos de la lista de espera el 24 de
+diciembre de 2026 (allfitone#446), antes de que la entrega de premios se construyera. No hay
+niveles, premios ni códigos de oferta.
 
 ### HU-SP-122 — Enterarme de que Allfit Space abrió
 
@@ -2393,10 +2379,10 @@ Los embajadores se escribirán como historias cuando se cierren sus reglas (`TEC
 
 1. Cuando el equipo marca el lanzamiento (`HU-BO-037`), me llega un correo una sola vez, aunque la acción se repita.
 2. Solo lo reciben las inscripciones confirmadas, porque las demás nunca probaron su correo.
-3. Dice que Allfit Space ya está disponible, enlaza a las dos tiendas y pide crear la cuenta con el mismo correo de la inscripción, para que mi número y mis referidos queden en ella.
+3. Dice que Allfit Space ya está disponible, enlaza a las dos tiendas y pide crear la cuenta con el mismo correo de la inscripción, para que mi número quede en ella.
 4. Si soy Founding Member, dice mi número y la fecha exacta en que vence mi plazo de 7 días.
 5. Dice que, si no creo mi cuenta, mis datos de la lista se borran 90 días después del lanzamiento.
-6. Va en mi idioma e incluye mi contador y el enlace «Ver mis referidos», como todos los correos de la lista.
+6. Va en mi idioma e incluye el enlace «Ver mi lugar en la lista».
 
 ### HU-SP-123 — Salir de la lista de espera
 
@@ -2411,13 +2397,12 @@ la autorización.*
 
 **Criterios**
 
-1. Cada correo de la lista trae un enlace para salir, y «mi link» también lo ofrece.
+1. Cada correo de la lista trae un enlace para salir, y la página de mi lugar en la lista también lo ofrece (`HU-SP-117`).
 2. Salgo con un botón en la página. Abrir el enlace no borra nada, por la misma razón que en `HU-SP-116`.
-3. Al salir se borran mi nombre, mi correo, mi código y las huellas de mi dispositivo y mi conexión, y dejo de recibir correos de la lista.
+3. Al salir se borran mi nombre, mi correo y las huellas de mi dispositivo y mi conexión, y dejo de recibir correos de la lista.
 4. Si era Founding Member y mi plazo no había vencido, mi número pasa a la siguiente persona (`HU-SP-118`).
-5. Las personas que invité siguen en la lista, pero ya no le suman a nadie.
-6. Si ya creé mi cuenta de Allfit Space, salir de la lista no la toca. Mi número y mis premios entregados se quedan en la cuenta.
-7. Si nunca creo mi cuenta, mis datos se borran solos 90 días después del lanzamiento.
+5. Si ya creé mi cuenta de Allfit Space, salir de la lista no la toca. Mi número se queda en la cuenta.
+6. Si nunca creo mi cuenta, mis datos se borran solos 90 días después del lanzamiento.
 
 ---
 

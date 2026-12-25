@@ -786,9 +786,11 @@ has no limit: every gym that existed before was sold without one.*
 
 ## E-BO-10 · Lista de espera y lanzamiento
 
-Lo que el equipo hace con la lista de espera de Allfit Space (`E-SP-17`, `ADR-050`): revisarla,
-cargar los códigos de los premios y marcar el día en que Allfit Space abre. La lista es interna:
-nunca se publica como ranking.
+Lo que el equipo hace con la lista de espera de Allfit Space (`E-SP-17`, `ADR-050`): revisarla
+y marcar el día en que Allfit Space abre. La lista es interna: nunca se publica como ranking.
+
+*El 24 de diciembre de 2026 el dueño retiró los referidos de la lista de espera
+(allfitone#446). La revisión ya no muestra nada de ellos y `HU-BO-036` quedó retirada.*
 
 ### HU-BO-035 — Revisar la lista de espera
 
@@ -800,33 +802,21 @@ nunca se publica como ranking.
 
 **Criterios**
 
-1. Veo cada inscripción con su nombre, su correo, su fecha, si confirmó, su número de Founding Member, si ya creó su cuenta de Allfit Space y cuántos referidos válidos lleva.
-2. Busco por nombre, correo o código.
-3. Puedo marcar una inscripción como fraude, con un motivo. Deja de sumar a quien la invitó y, si era Founding Member y su plazo no había vencido, su número pasa a la siguiente persona (`HU-SP-118`). Si ya tenía cuenta de Allfit Space, pierde el número y nadie lo hereda; si después quito la marca, lo recupera.
-4. Veo los totales: inscritas, confirmadas, con cuenta y por canal de origen. El canal sale del link con el que llegó la persona, o es «referido» o «directo».
-5. Nunca veo las huellas de dispositivo ni de conexión: solo si una inscripción se descartó y por qué.
+1. Veo cada inscripción con su nombre, su correo, su fecha, si confirmó, su número de Founding Member y si ya creó su cuenta de Allfit Space.
+2. Busco por nombre o correo.
+3. Puedo marcar una inscripción como fraude, con un motivo. Si era Founding Member y su plazo no había vencido, su número pasa a la siguiente persona (`HU-SP-118`). Si ya tenía cuenta de Allfit Space, pierde el número y nadie lo hereda; si después quito la marca, lo recupera.
+4. Veo los totales: inscritas, confirmadas, con cuenta y por canal de origen. El canal sale del link con el que llegó la persona, o es «directo».
+5. Nunca veo las huellas de dispositivo ni de conexión: solo si una inscripción está marcada como fraude.
 6. Exige `manage_platform_commercial`, AAL2 y actor humano auditado. Marcar fraude y quitar la marca quedan registrados con su motivo y con quien lo hizo. Ese registro se borra con la inscripción. Consultar la lista no se registra.
-7. Puedo quitar una marca de fraude, con un motivo. La inscripción vuelve a como estaba antes de la marca y vuelve a sumar a quien la invitó. Si había confirmado su correo, recibe el siguiente número de Founding Member que quede libre, no el que tenía.
-8. Una conexión compartida entre varios referidos se me muestra como señal para revisar. Nunca descarta una inscripción por sí sola.
+7. Puedo quitar una marca de fraude, con un motivo. La inscripción vuelve a como estaba antes de la marca. Si había confirmado su correo, recibe el siguiente número de Founding Member que quede libre, no el que tenía.
 
 Una inscripción tiene cuenta cuando su persona termina el onboarding de Allfit Space con el mismo correo (`HU-SP-119`, `TECH-299`).
 
-### HU-BO-036 — Cargar los códigos de oferta de las tiendas
+### HU-BO-036 — Cargar los códigos de oferta de las tiendas — retirada
 
-**Como** fundador
-**quiero** subir los códigos de oferta que generan App Store y Google Play
-**para** que los premios por referidos se entreguen solos.
-
-`E-BO-10` · imprescindible
-
-**Criterios**
-
-1. Los subo por archivo, separados por tienda y por premio: 1, 2, 3 o 12 meses.
-2. Veo cuántos quedan de cada tipo, cuántos se entregaron y a quién.
-3. Me avisa cuando quedan pocos de un tipo, y muestra los premios pendientes por falta de códigos.
-4. Un código repetido o ya entregado no se carga dos veces.
-5. Los códigos nunca se muestran completos, porque cada uno vale un premio.
-6. Exige `manage_platform_commercial`, AAL2 y actor humano auditado.
+Pedía subir los códigos de oferta de App Store y Google Play para que los premios por
+referidos se entregaran solos (`HU-SP-121`). El dueño retiró los referidos de la lista de
+espera el 24 de diciembre de 2026 (allfitone#446), antes de que esta carga se construyera.
 
 ### HU-BO-037 — Marcar el lanzamiento de Allfit Space
 
@@ -869,8 +859,7 @@ donde se ven sus efectos y sus fallos, en `HU-BO-005` y `HU-BO-031`.
 | Registro de cobros de gimnasios | Webhook de la pasarela | Un cobro fallido suspende de forma indefinida. **Nunca termina nada** ni toca permisos |
 | Registro de cobros de Allfit | Webhook | Un cobro fallido baja a plan gratuito. **Bajar a gratis nunca elimina datos** |
 | Números de Founding Member | Al confirmar, al vencer cada plazo y dos días antes | Nunca hay más de 100 números con dueño. Un número sin cuenta a tiempo pasa a la siguiente persona confirmada; uno ya enlazado a una cuenta no se mueve nunca |
-| Premios por referidos | Al enlazar una cuenta y al cargar códigos | Cada nivel se entrega una vez por persona y cada código una vez. Sin códigos, el premio queda pendiente y el Backoffice lo muestra |
-| Borrado de la lista de espera | Una vez, 90 días después del lanzamiento | Borra las inscripciones que nunca crearon cuenta y deja de las demás solo lo que necesitan la insignia y los premios. Quedan totales diarios sin datos personales |
+| Borrado de la lista de espera | Una vez, 90 días después del lanzamiento | Borra las inscripciones que nunca crearon cuenta y deja de las demás solo lo que necesita la insignia. Quedan totales diarios sin datos personales |
 
 ---
 
