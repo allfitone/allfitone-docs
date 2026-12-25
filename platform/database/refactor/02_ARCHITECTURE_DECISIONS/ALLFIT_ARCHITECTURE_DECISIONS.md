@@ -8198,6 +8198,16 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   included. Turning it off takes back no consent and ends nothing that waits.
 - As built in allfitone#439, three «no me sirve» in a row to notes of one kind mute that kind for
   her (`OP-ITL-017`). It is a mute like any other, which she lifts with `OP-ITL-018`.
+- As built in allfitone#442, a coach reads why nothing reaches him about a client he attends
+  (`OP-ITL-025`): one word, `active` or the first reason, asked from the widest to the one about her.
+  `not_available` while nobody in the gym is told, `off_for_organization`, `off_for_you`,
+  `told_to_substitute` while somebody covers for him, `no_consent`, `not_in_plan` and `used_up`.
+  Her choice is told only when it is the reason, is the same answer whether she never agreed or
+  took it back, and carries no date (ADR-053, decision 5). `used_up` is told only when nothing more
+  can reach him this month, counted as the gate counts. Asked only while she shares her training,
+  and each reading is on her access log.
+- As built in allfitone#442, what her plan brings in a month is read in one place,
+  `intelligence.allowance_of`, by the gate and by that door.
 - The assistant's own category in her notification preferences arrives with the delivery of
   notices. The ceiling on a day's spending arrived with the runs of phase 3.
 
@@ -8431,6 +8441,19 @@ the output.
 - To the professional: two more entries in Studio's home and at most one email every 24 hours.
 - Push and email carry fixed text, with no figure and no movement's name. The content is read with
   the session of whoever opens it.
+- As built in allfitone#442, Studio's home (`OP-REL-020`) carries one entry of the assistant, not
+  two: the clients about whom a proposal waits for the caller's decision or a notice was not seen
+  by him, each with both counts, whoever has something to decide first and then the newest. It
+  counts and names, and the words are read on her card. It comes out of the look the home already
+  takes at each client he attends and already records, so it writes no second line on her log.
+- As built, what the assistant left about her missed sessions is counted on the entry the home
+  already lists for them, and not again on the assistant's. When the home does not list her for
+  them it stays on the assistant's, so nothing waits where nobody sees it.
+- As built, an entry is derived on each read: a notice seen, a proposal decided or one past its
+  fourteen days no longer counts. Turning the assistant off ends nothing that waits, there as on
+  her card.
+- Not built: her notices in the bell of Space, by push and by email, and the email to the
+  professional.
 
 **12. What is kept, and two ways it goes away.**
 
@@ -8527,10 +8550,12 @@ Each one is written in the operations matrix by the pull request that builds it.
 | `OP-ITL-022` | Read what the assistant did and wrote in shadow, in the Backoffice | `A10` |
 | `OP-ITL-023` | Read the notices about my client | `A3` |
 | `OP-ITL-024` | Read the changes my professional confirmed | `A2` |
+| `OP-ITL-025` | Read whether the assistant watches my client | `A3` |
 
 `OP-ITL-023` was not reserved at first: allfitone#439 added it, because reading his notices had no
 operation. Neither was `OP-ITL-024`: allfitone#441 added it, because what a professional confirmed
-reaches her through no note and no proposal of her own. Of `OP-ITL-014`, the level is built and the email is not. `OP-ITL-014` is for any member
+reaches her through no note and no proposal of her own. `OP-ITL-025` is the number of what
+HU-STUDIO-090 had reserved as `NEW-ITL-CLIENT-STATE`, built in allfitone#442. Of `OP-ITL-014`, the level is built and the email is not. `OP-ITL-014` is for any member
 of the organization, not only `A3`.
 
 ### How it is measured
