@@ -8607,6 +8607,7 @@ Each one is written in the operations matrix by the pull request that builds it.
 | `OP-ITL-024` | Read the changes my professional confirmed | `A2` |
 | `OP-ITL-025` | Read whether the assistant watches my client | `A3` |
 | `OP-ITL-026` | Read and set my daily email in Studio | `A3` |
+| `OP-ITL-027` | Read how the assistant is doing, in the Backoffice | `A10` |
 
 `OP-ITL-023` was not reserved at first: allfitone#439 added it, because reading his notices had no
 operation. Neither was `OP-ITL-024`: allfitone#441 added it, because what a professional confirmed
@@ -8614,12 +8615,31 @@ reaches her through no note and no proposal of her own. `OP-ITL-025` is the numb
 HU-STUDIO-090 had reserved as `NEW-ITL-CLIENT-STATE`, built in allfitone#442. `OP-ITL-014` had reserved the level and the email
 together; allfitone#444 built the email as `OP-ITL-026`, a resource of its own, so the level
 document kept its shape. Both are for any member of the organization, not only `A3`.
+`OP-ITL-027` is the reading of the five figures, built in allfitone#445.
 
 ### How it is measured
 
 Confirmed over decided proposals (50 % opens it to everyone), confirmed without adjusting, median
 time to a decision, confirmed that improved after three weeks, and notes marked useful. The last
 four get their goal from the first month of beta.
+
+As built in allfitone#445, the team reads the five in the Backoffice (`OP-ITL-027`, `HU-BO-040`),
+over the last ninety days, for everybody, for each side and for each kind of signal:
+
+- **Decided is confirmed or dismissed.** What expired is counted apart. What waits, is in shadow,
+  was overtaken by the plan or was cancelled is not counted.
+- **Without adjusting** is asked of the confirmed proposals that still hold their values: every
+  value entered the plan as proposed. An observation has none, and a proposal emptied since says
+  nothing of it.
+- **Improved** is asked of the confirmed ones with an outcome. `unknown` is not one.
+- **Useful** is asked of the notes somebody reacted to, which are the notes told to a person.
+- **A small group is withheld.** One to four people behind a line publish no figure. Neither does a
+  line that would give a small one away by subtraction: both sides are told or neither, and the
+  kinds of a side only when its small kinds are five people or more together.
+- **Sums only.** It counts under the scope `assistant_figures`, which reads what is out of shadow
+  and writes nothing, and it leaves no line in an access log.
+- **No verdict but the first.** The screen says whether the 50 % is met and calls no other figure
+  good or short.
 
 A model gets `draft.proposal` with at least 90 % of the cases right and no trap obeyed, over 60 to
 100 invented people. The evaluation costs money, is run by hand and never in CI.

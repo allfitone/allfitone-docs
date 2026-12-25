@@ -217,6 +217,31 @@ ni el contenido consultado. Si la auditoría falla, la lectura no ocurre.
 7. Que ninguna propuesta haría daño lo dice quien firma la guía al leerlas. La pantalla no lo marca.
 8. Exige el deber `view_platform_metrics`.
 
+### HU-BO-040 — Ver cómo le va a Spot
+
+**Como** fundador
+**quiero** ver qué hace la gente con lo que Spot le propone y si sus notas sirven
+**para** decidir si Spot se abre a todos.
+
+`E-BO-02` · importante
+
+*Historia nueva del 25 de diciembre de 2026. Sale de la fase 4 de `ADR-057`.*
+
+**Criterios**
+
+1. Veo cinco cifras de los últimos noventa días: propuestas confirmadas sobre las decididas, confirmadas sin ajustar, tiempo hasta la decisión, confirmadas que mejoraron y notas que sirven.
+2. La pantalla dice primero si se cumple la única meta: que se confirme la mitad o más de lo que se decide. Las otras cuatro cifras no dicen si van bien o mal.
+3. Decidida es confirmada o descartada. Lo que venció sin decisión se cuenta aparte. Lo que espera, lo que está en sombra, lo que el plan dejó atrás y lo cancelado no cuentan.
+4. «Sin ajustar» mira las confirmadas que cambiaban valores: cuenta las que entraron al plan tal como se propusieron. Una observación no tiene valores, y una propuesta que la persona pidió olvidar no cuenta.
+5. El tiempo es la mediana entre que aparece la propuesta y alguien la confirma o la descarta.
+6. «Mejoraron» mira las confirmadas con resultado a las tres semanas. Un resultado que no se pudo medir no cuenta.
+7. «Notas que sirven» mira las notas a las que la persona reaccionó.
+8. Veo las mismas cinco cifras por destinatario (personas que entrenan solas y profesionales) y por tipo de señal.
+9. Con una a cuatro personas detrás, una línea no publica cifras. Tampoco se publica una línea que permitiría calcularla restando: los dos destinatarios se muestran juntos o ninguno, y los tipos de señal de un destinatario solo cuando los grupos pequeños suman cinco personas o más. Con nadie, la cuenta muestra cero.
+10. Una cifra sin nada que dividir aparece vacía, **no en cero**.
+11. Solo hay sumas: ninguna cifra lleva a una persona. Consultarlo no se registra, como el panel de negocio.
+12. Exige el deber `view_platform_metrics`.
+
 ### HU-BO-005 — Ver qué necesita atención
 
 **Como** integrante del equipo
@@ -867,7 +892,7 @@ donde se ven sus efectos y sus fallos, en `HU-BO-005` y `HU-BO-031`.
 | Épica | Historias | Imprescindibles |
 | --- | --- | ---: |
 | `E-BO-01` Entrar | `HU-BO-001` – `HU-BO-003` | 3 de 3 |
-| `E-BO-02` Panel de inicio | `HU-BO-004` – `HU-BO-005`, `HU-BO-038` – `HU-BO-039` | 1 de 4 |
+| `E-BO-02` Panel de inicio | `HU-BO-004` – `HU-BO-005`, `HU-BO-038` – `HU-BO-040` | 1 de 5 |
 | `E-BO-03` Personas | `HU-BO-006` – `HU-BO-011` | 3 de 6 |
 | `E-BO-04` Gimnasios | `HU-BO-012` – `HU-BO-017` | 3 de 6 |
 | `E-BO-05` Suscripciones y pagos | `HU-BO-018` – `HU-BO-020` | 1 de 3 |
@@ -876,7 +901,7 @@ donde se ven sus efectos y sus fallos, en `HU-BO-005` y `HU-BO-031`.
 | `E-BO-08` Equipo de Allfit | `HU-BO-028` – `HU-BO-031` | 2 de 4 |
 | `E-BO-09` Obligaciones legales | `HU-BO-032` – `HU-BO-033` | 0 de 2 |
 | `E-BO-10` Lista de espera y lanzamiento | `HU-BO-035` – `HU-BO-037` | 3 de 3 |
-| **Total** | **39 historias** | **21 imprescindibles** |
+| **Total** | **40 historias** | **21 imprescindibles** |
 
 Las 21 imprescindibles son el Backoffice mínimo para lanzar: entrar, ver cómo va
 el negocio, encontrar a una persona y abrir su ficha y su entrenamiento, montar
