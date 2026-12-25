@@ -264,6 +264,16 @@ what each day spent, in millionths of a dollar. Past the ceiling the assistant g
 notice a rule writes. Changing it is a migration. To stop it at once, add an `off` row to
 `intelligence.exposure`: open runs stop at their next step.
 
+The weekly summary has its own lines there, under the role `weekly-summary`, and each of its runs keeps
+its cost in `intelligence.runs.cost_micro_usd`. The ceiling of a day is asked of `signal-response` alone:
+nothing stops a summary at it, and what bounds it is the ceiling of a week her plan gives each person.
+To read what a day and a month spent, by role and by model:
+
+```sql
+select day, role, model, requests, round(cost_micro_usd / 1000000.0, 4) as usd
+from intelligence.spend_days order by day desc, role, model;
+```
+
 ### Changing the assistant's model
 
 1. Add the model to the Terraform list of the `assistant` service and to `intelligence.model_catalog`.

@@ -8266,6 +8266,14 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   not point to a passing evaluation of that model in that role.
 - The three AI tasks (meal photo, weekly summary and this one) share the port, the ledger of runs,
   the routes, the consent and the ceilings. The first two keep answering from the API.
+- As built since allfitone#454, a weekly summary counts what it cost. Closing its run works the cost
+  out from `intelligence.model_catalog`, keeps it on the run and adds it to `intelligence.spend_days`
+  under its own role, `weekly-summary`. A model the catalogue does not price, or one that gave no usage,
+  leaves the cost unknown rather than zero; a run that asked a model is one request, also when its answer
+  was refused or never came. The role is declared with the bar of its evaluation (ADR-053, decision 11)
+  and its model is still the one the configuration names: no route is set. Nothing stops a summary at the
+  ceiling of a day yet; the ceiling of a week bounds it. A person's request reads and writes the
+  summary's line of `spend_days` and no other. Until then the run kept its tokens and no cost.
 - It starts with Claude Sonnet 4.6. An alarm warns 90 days before a routed model is retired.
 - As built, `turn` is an interface apart from `answer`, and the final answer is a call to a tool named
   `answer`. The assistant has one role, `signal-response`, for proposals and notes alike.
