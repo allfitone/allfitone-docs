@@ -8491,7 +8491,23 @@ the output.
   of naming a number. Turning a channel off for the assistant stops nothing else.
 - As built, a build reads the kinds it has words for. `GET /space/v1/notices` lists and counts
   the assistant's only with `include=assistant`, so an app installed before these kinds never
-  receives one. Space does not ask yet: it names the three kinds and leaves them out.
+  receives one. Space asks since allfitone#449, the build that has their words.
+- As built in allfitone#449, Space draws what the assistant leaves a person. A place of its own,
+  reached from her profile, holds the consent, the week's summary, what waits for her, her
+  notes, what her professional confirmed, her level and what the assistant knows of her. With
+  no consent in force it invites her and shows nothing new. Whoever has a professional is never
+  offered a change, only told.
+- As built, a notice in her bell says that something waits and nothing of what: no figure, no
+  movement, no date. The words are read on the screen it opens, with her session.
+- As built, a note does not name its session. The one shown under a session she finished is the
+  training note written within three hours of its end, among her ten latest; an older one is
+  read in what the assistant knows of her.
+- As built, a card reads in one unit: the routine's when it changes a load, hers otherwise. An
+  adjustment names only the values she changed, and the rest enter as proposed.
+- As built, each thing is corrected where it lives. What she declared and a limitation open in
+  her profile; what is the assistant's alone, a note, a decided proposal or a mute, is deleted
+  or lifted in its own place. The pieces under a session and above her plan stay silent when
+  they have nothing to say or cannot be read.
 - As built, the email's event carries no address. The worker asks
   `identity.email_contact_for_event`, which only it may call and which answers the address she
   verified, or none, and only for an event of the assistant. One consumer claims the two events
