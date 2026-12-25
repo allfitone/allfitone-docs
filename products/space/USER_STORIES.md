@@ -2468,15 +2468,17 @@ plan por terminar. Detectarlas es una regla con números, no la opinión de un m
 6. Se registran la fecha y la versión del texto que acepté.
 7. Una sola autorización sirve para todas las funciones del asistente: las mías en Space y las de un profesional que me atiende, sobre lo que yo le comparto. No se me pregunta de nuevo por función.
 8. Si cambia el proveedor o lo que cubre, es un texto nuevo y se me pregunta otra vez. Mientras no lo acepte, no se envía nada.
-9. Puedo autorizar desde «Mis datos» sin tener Pro.
+9. Puedo autorizar desde «Privacidad», en mi perfil, sin tener Pro.
 10. Esta autorización no le da a ningún gimnasio ni profesional acceso a algo que yo no le comparta ya.
 11. Quien tiene esta autorización no ve otra ventana al reconocer una comida con foto (`HU-SP-113`).
 
 > **Por definir con la entrega:** cómo pasa a esta autorización quien solo había aceptado el
 > texto de la foto de comida.
 >
-> **Texto vigente:** versión `2026-12-23`, publicada el 24 de diciembre de 2026. Sus palabras
-> están en [ASSISTANT_CONSENT_TEXT.md](ASSISTANT_CONSENT_TEXT.md). Falta la pantalla que lo muestra.
+> **Texto vigente:** versión `2026-12-25` (allfitone#450). Es la primera, `2026-12-23`, con un solo
+> nombre cambiado: dice «Privacidad», como se llama el grupo en mi perfil. Sus palabras están en
+> [ASSISTANT_CONSENT_TEXT.md](ASSISTANT_CONSENT_TEXT.md). La pantalla que lo muestra está
+> construida (allfitone#449) y aún no se ha visto en un teléfono.
 
 ### HU-SP-125 — Retirar mi autorización al asistente
 
@@ -2488,7 +2490,7 @@ plan por terminar. Detectarlas es una regla con números, no la opinión de un m
 
 **Criterios**
 
-1. En «Mis datos» veo si tengo la autorización, desde cuándo y con qué versión del texto.
+1. En «Privacidad», en mi perfil, veo si tengo la autorización, desde cuándo y con qué versión del texto.
 2. La retiro cuando quiera, sin dar motivo y sin importar mi plan.
 3. Desde ese momento ninguna función del asistente mira ni envía datos míos, ni en Space ni para un profesional.
 4. Las propuestas pendientes sobre mí se cancelan, y se borran las notas del asistente y lo que guardaba para escribirlas.

@@ -7769,7 +7769,7 @@ failure shows the screen without the assistant's part, never a made-up answer.
 
 | Entity | What it holds |
 | --- | --- |
-| `intelligence.consent_versions` | Each published text, by its date. Built; `2026-12-23` published on 24 December 2026 |
+| `intelligence.consent_versions` | Each published text, by its date. Built; `2026-12-23` published on 24 December 2026, `2026-12-25` with allfitone#450 |
 | `intelligence.consents` | Who accepted which version and when, and how and when it ended: `replaced` or `withdrawn`. Built |
 | `intelligence.runs` | Decision 7. Built |
 | `intelligence.weekly_summaries` | Decision 8: one a person a week, its four parts, its sources and its model. Built |
@@ -7838,6 +7838,10 @@ Not pending: a lawyer's review of decision 4. The owner approved the words of th
   text in force was null. Since then version `2026-12-23` is published and in force
   (allfitone#430); [its words](../../../../products/space/ASSISTANT_CONSENT_TEXT.md) are kept with the stories of Space. Space has no
   screen for it yet, so nobody is shown it.
+- Since allfitone#450 the text in force is `2026-12-25`: the first with one name changed. The
+  first sent a person to «Mis datos» to take the consent back; her profile calls that group
+  «Privacidad», which the owner kept on 25 December 2026. The first version stays published,
+  as the record of what whoever accepted it was told.
 
 **The weekly summary, in the database and in the API (allfitone#271).** Stories `HU-SP-126`
 and `HU-SP-127`, as far as a person can reach them without a screen.
@@ -8239,7 +8243,7 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   phase 3, and the last fifty texts in shadow as their recipient would read them, with nobody named.
   Each person read about gets a line in her access log. Whether a proposal would do harm is said by
   whoever signs the guide when reading them: nothing marks it yet.
-- As built, the consent text in force is `2026-12-23` ([its words](../../../../products/space/ASSISTANT_CONSENT_TEXT.md)). It does not mention that
+- As built, the consent text in force is `2026-12-25` since allfitone#450, and was `2026-12-23` before ([their words](../../../../products/space/ASSISTANT_CONSENT_TEXT.md)). Neither mentions that
   the team reads what is written in shadow, with nobody named.
 
 **6. Every step asks for a role, and a table says which model answers.**
@@ -8586,7 +8590,7 @@ the output.
 | --- | --- | --- | --- |
 | 1 | A seventh service | Yes, `assistant` | 13 |
 | 2 | Keeping the content of proposals and steps | Yes; steps, 90 days. It goes with the consent and with the account | 5, 12 |
-| 3 | The AI consent | One for everything. Its text is version `2026-12-23`, published on 24 December 2026 | 2, 6 |
+| 3 | The AI consent | One for everything. Its text is version `2026-12-25` (allfitone#450); the first, `2026-12-23`, was published on 24 December 2026 | 2, 6 |
 | 4 | Who signs the adjustment guide | A professional with experience programming strength | 9 |
 | 5 | Thresholds of the six signals | The starting ones, set with two weeks of census | 3 |
 | 6 | How version 1 is measured | Five figures. The first, confirmed over decided, aims at 50 % | «How it is measured» |
