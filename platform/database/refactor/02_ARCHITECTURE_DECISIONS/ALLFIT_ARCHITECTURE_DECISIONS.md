@@ -8482,9 +8482,32 @@ the output.
   verified, or none, and only for an event of the assistant. One consumer claims the two events
   that may leave, inside the delivery job and behind its switch. The push and the email say that
   there is a proposal or a notice and where to read it: no figure, no movement, no date, no link.
+- As built in allfitone#444, a proposal or an alert written for a professional and out of shadow
+  enqueues `intelligence.left_for_professional.v1`, with identifiers only. A note opens no email.
+  The platform's notices do not read that event: a professional has no bell.
+- As built, the 24 hours are kept by PostgreSQL, one row per professional in
+  `intelligence.daily_emails`. The worker asks `intelligence.take_daily_email` for each event and
+  is answered where the email goes, the language, the organization and how many things wait, or
+  nothing. The statement that finds the day free takes it, so of two events at once one is
+  answered nothing, and the same event asked again finds it taken. The provider takes no
+  idempotency key; the day is what keeps a retry from sending twice.
+- As built, a refusal spends no day. When the provider answers that it did not take the email
+  the worker gives the day back (`intelligence.return_daily_email`), and only the event that took
+  it can. After a send nobody answered the day stays, so that email is not repeated.
+- As built, "per professional" is per membership: the level and the email are chosen in each
+  organization, the email names it and counts what waits there. Somebody who coaches in two may
+  receive one a day from each.
+- As built, nothing is answered when what the event pointed to no longer waits, when she no
+  longer shares her training or he no longer attends her, when his role does not see training,
+  when he or the organization turned the assistant off, when he turned the email off
+  (`OP-ITL-026`), or when no address of his was verified. What is counted as waiting is what
+  Studio's home counts, about the clients he still attends.
+- As built, the email names the organization, says how many things wait and links to Studio's
+  home of that organization: no client, no movement, no figure of anybody's training. It does
+  not say where it is turned off, because Studio has no screen for the switch yet.
 - Not built: the words of the three kinds in Space's bell and the assistant's row in its channels
-  screen, without which nobody can turn its channels off from the app; and the email to the
-  professional. Push stays off in production until its credentials exist.
+  screen, without which nobody can turn its channels off from the app; and Studio's screen for
+  the level and the email. Push stays off in production until its credentials exist.
 
 **12. What is kept, and two ways it goes away.**
 
@@ -8498,6 +8521,7 @@ the output.
 | Figures of each run | Kept | Kept, against a person who is already anonymous |
 | **Weekly summaries** | **Kept until she deletes them** (ADR-053, decision 8) | Deleted |
 | Level and mutes | Kept: they are her preferences | Deleted |
+| The day of a professional's last email | Not hers: it names a professional | Deleted with the professional's account |
 | The consent | Its closed row stays, as evidence | Kept, as evidence |
 
 - The content of a step lasts 90 days. A signal and a notice last 12 months.
@@ -8570,7 +8594,7 @@ Each one is written in the operations matrix by the pull request that builds it.
 | `OP-ITL-011` | Read my proposals | `A2` |
 | `OP-ITL-012` | Dismiss a proposal of mine | `A2` |
 | `OP-ITL-013` | Mark a notice about my client as seen, or mute its kind | `A3` |
-| `OP-ITL-014` | Read and set my level and my email in Studio | `A3` |
+| `OP-ITL-014` | Read and set my level in Studio | `A3` |
 | `OP-ITL-015` | Read and set the maximum of the organization | `A5` |
 | `OP-ITL-016` | Read and delete my notes | `A2` |
 | `OP-ITL-017` | React to a note | `A2` |
@@ -8582,12 +8606,14 @@ Each one is written in the operations matrix by the pull request that builds it.
 | `OP-ITL-023` | Read the notices about my client | `A3` |
 | `OP-ITL-024` | Read the changes my professional confirmed | `A2` |
 | `OP-ITL-025` | Read whether the assistant watches my client | `A3` |
+| `OP-ITL-026` | Read and set my daily email in Studio | `A3` |
 
 `OP-ITL-023` was not reserved at first: allfitone#439 added it, because reading his notices had no
 operation. Neither was `OP-ITL-024`: allfitone#441 added it, because what a professional confirmed
 reaches her through no note and no proposal of her own. `OP-ITL-025` is the number of what
-HU-STUDIO-090 had reserved as `NEW-ITL-CLIENT-STATE`, built in allfitone#442. Of `OP-ITL-014`, the level is built and the email is not. `OP-ITL-014` is for any member
-of the organization, not only `A3`.
+HU-STUDIO-090 had reserved as `NEW-ITL-CLIENT-STATE`, built in allfitone#442. `OP-ITL-014` had reserved the level and the email
+together; allfitone#444 built the email as `OP-ITL-026`, a resource of its own, so the level
+document kept its shape. Both are for any member of the organization, not only `A3`.
 
 ### How it is measured
 
@@ -8656,6 +8682,7 @@ Nobody outside the team sees anything before phase 4. Phases 0 and 1 ask no mode
 | 1 | `signals`, `signal_rules`, `signal_census`, `settings`, `mutes` |
 | 2 | `guide_versions`, `model_catalog`, `model_evaluations`, `model_routes` |
 | 3 | `run_steps`, `proposals`, `proposal_changes`, `notices`, `spend_days`; `runs` grows |
+| 4 | `daily_emails`; `settings` gains `daily_email` |
 
 Outside it: `privacy.access_events.actor_run_id` (phase 0) and `proposal_id` in
 `planning.prescription_revisions`, `execution.professional_observations` and
