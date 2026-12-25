@@ -242,9 +242,10 @@ the level for everybody, and the last one of an organization says whether it is 
 (`internal`), invited (`beta`) or left out (`off`). To move it, insert a row as the master
 through the tunnel; the service says the new level in its log at its next look. While the
 level for everybody is `shadow` or `internal` nobody is asked for a plan: whoever holds the
-consent is decided for, with 4 proposals and 8 notices a month. From `beta` the plan is asked
-of everybody, so do not raise it to `beta` or `on` before a plan that declares the two
-functions is published: with none, the assistant tells nobody and writes nothing in shadow.
+consent is decided for, with 4 proposals and 8 notices a month, and may ask for the weekly
+summary, one a week. From `beta` the plan is asked of everybody, so do not raise it to `beta`
+or `on` before a plan that declares the three functions of the assistant is published: with
+none, it tells nobody, writes nothing in shadow and refuses every weekly summary.
 
 The census is `intelligence.signal_census`: a row per day of Bogotá and rule, with sums
 only, and `any` for the six together. Its thresholds are `intelligence.signal_rules`. To

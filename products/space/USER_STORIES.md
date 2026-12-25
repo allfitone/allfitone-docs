@@ -2519,6 +2519,8 @@ plan por terminar. Detectarlas es una regla con números, no la opinión de un m
 9. Sin Pro veo qué es y que viene con Pro (`HU-SP-084`); no se envía nada.
 10. Hay un límite de usos por plan. Al alcanzarlo se me dice cuándo vuelvo a tener, y no se envía nada.
 
+Nota del 25 de diciembre de 2026: mientras el asistente solo esté abierto al equipo de Allfit One, antes de invitar al primer gimnasio, no se pide plan para el resumen. Basta la autorización vigente (`HU-SP-124`) y el límite es uno por semana. Los criterios 9 y 10 vuelven a aplicar desde ese momento.
+
 ### HU-SP-127 — Ver y borrar mis resúmenes
 
 **Como** persona que ha pedido resúmenes
