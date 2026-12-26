@@ -825,7 +825,7 @@ Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera 
 
 1. Veo quién me lo pide, qué categoría y en qué nivel, con la misma claridad que en la invitación: qué incluye, para qué y si es lectura o también cambios a mi plan.
 2. Si ya comparto esa categoría en lectura, veo que lo que me piden es **subir el nivel**, no empezar a compartirla.
-3. Respondo cada permiso por separado y confirmo todas mis respuestas en una sola acción. Lo que no acepto queda rechazado.
+3. Respondo cada permiso por separado, con un «Sí» o un «No» que elijo yo: **ninguno viene marcado**, y no puedo confirmar hasta haber respondido todos. Confirmo todas mis respuestas en una sola acción.
 4. **Mientras no responda, no cambia nada.** No responder nunca cuenta como aceptar.
 5. Si digo que no, lo que ya compartía sigue igual: rechazar un nivel más alto no me quita la lectura.
 6. Si digo que sí a un nivel más alto, el permiso que ya tenía sube. Si digo que sí a una categoría nueva, empieza a compartirse desde ese momento.
@@ -833,12 +833,22 @@ Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera 
 8. Si rechazo algo, no me lo vuelven a pedir durante treinta días.
 9. Lo que acepté aquí lo puedo quitar después como cualquier otro permiso (`HU-SP-031`).
 10. Mi respuesta queda guardada con el texto exacto que se me presentó.
+11. Si dije que no, **puedo cambiarlo por un sí** mientras la solicitud siga viva (siete días desde que me la pidieron) y la relación siga activa. Vale lo mismo que haberlo aceptado la primera vez, y quedan guardadas mis dos respuestas. Un sí no lo cambio aquí: lo quito como cualquier otro permiso (`HU-SP-031`).
 
 > **Implemented (TECH-452).** `GET /space/v1/scope-requests` (`OP-PRV-028`) and `POST
 > /space/v1/scope-requests/{scopeRequestId}/decision` (`OP-PRV-029`). In Space a request
 > that waits is a row on «Hoy» and on «Tus gimnasios», and its screen takes an answer per
 > category and one confirmation. No notice reaches her phone: the request waits until she
 > opens Space. Seven and thirty days are defaults of the build, not yet a product decision.
+>
+> **Amended by TECH-454 (owner's order, 2026-12-26).** Criterion 3 said «lo que no acepto
+> queda rechazado», and the screen arrived with «No» chosen: the first request made in
+> production was declined eighteen seconds after it was asked, by confirming without
+> choosing, and nothing could undo it. Now no category arrives answered, the button stays
+> off until each has an answer, and the database refuses a first answer that leaves one out.
+> Criterion 11 is new: a request she answered with a no stays on «Tus gimnasios» until it
+> lapses and opens on those noes. Migration
+> `20270119090000_her_no_may_become_a_yes_while_the_request_lives.sql`; no new operation.
 
 ### HU-SP-032 — Ocultar una sesión propia para una organización
 

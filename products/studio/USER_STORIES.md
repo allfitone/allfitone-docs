@@ -910,7 +910,7 @@ y la decisión sigue siendo solo de ella.
 5. Solo hay **una solicitud en espera por persona**. Mientras espera, no puedo mandar otra.
 6. La solicitud espera **siete días**. Si no responde, vence y puedo volver a pedir.
 7. Veo qué pedí, desde cuándo espera y, cuando responde, qué aceptó y qué no.
-8. Si rechaza una categoría, o si la retiró ella misma, **no puedo volver a pedírsela durante treinta días**. Veo desde cuándo puedo.
+8. Si rechaza una categoría, o si la retiró ella misma, **no puedo volver a pedírsela durante treinta días**. Veo desde cuándo puedo. Ella sí puede cambiar su «No» por un «Sí» mientras la solicitud siga viva (`HU-SP-134`): si lo hace, lo veo aceptado y la espera deja de aplicar a esa categoría.
 9. Si acepta un nivel más alto, el permiso que ya tenía sube: no se corta ni empieza de cero.
 10. Si la relación terminó, no hay nada que pedir.
 
@@ -921,6 +921,10 @@ y la decisión sigue siendo solo de ella.
 > nothing she does not share (`HU-STUDIO-083`), and «Pedirle el permiso» on the programs
 > screen where a program cannot be assigned. Nobody is told: she finds the request when she
 > opens Space. Seven and thirty days are defaults of the build, not yet a product decision.
+>
+> **Amended by TECH-454 (2026-12-26).** The thirty days of criterion 8 hold the gym back,
+> not her: `privacy.requestable_scopes` stops counting a no she later turned into a yes.
+> Studio's screens did not change.
 
 ---
 
