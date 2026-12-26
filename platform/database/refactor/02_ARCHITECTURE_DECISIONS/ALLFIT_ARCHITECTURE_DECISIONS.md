@@ -5547,6 +5547,12 @@ la persona recibe el gratuito. Nunca al revés.
 **Supersede:** la fila «Importar historial masivo desde un tercero» de
 `V1_OPERATIONS_MATRIX.md` §9, que dejaba toda importación fuera de V1.
 
+> **Amended on 25 December 2026**, in «Amendment of 25 December 2026» at the end of this ADR:
+> a session the database refuses no longer blocks an import, nothing is asked before
+> importing and a name is given its movement afterwards (`OP-EXE-031`, `OP-EXE-032`), the
+> worker empties what nobody confirmed (`OP-SYS-012`), and the upload has a ceiling of its
+> own. Decisions 3, 4, 5 and 7 and two invariants read with it.
+
 ### Contexto
 
 Quien llega a Space desde otra app de fuerza trae años de entrenamiento. Si empieza de cero
@@ -5730,6 +5736,157 @@ que quedó sin movimiento.
 11. Otra persona no puede leer, confirmar ni deshacer una importación ajena.
 12. Repetir cualquier comando con la misma clave no crea otro efecto.
 13. Deshacer una importación a medias anula lo que entró y descarta lo que faltaba.
+
+### Amendment of 25 December 2026 — no session blocks an import, and its names are said afterwards
+
+**Status:** scope and screens agreed with the owner on 25 December 2026. Built in
+allfitone#151.<br>
+**Operations:** adds `OP-EXE-031`, `OP-EXE-032` and `OP-SYS-012`; changes `OP-EXE-027`,
+`OP-EXE-028` and `OP-EXE-030`.<br>
+**Stays as it was:** decisions 1, 2, 6, 8 and 9, and the rule that a header or a date the
+reader does not know refuses the whole file.
+
+#### Why
+
+Before it reached any shared database, the import was run over a real export of four years.
+It did not get through, and it asked more of the person than bringing a file:
+
+- **One session kept the whole history out.** Hevy's superset id can come back later in a
+  session, with another exercise in between. The database refuses a superset that is not
+  contiguous (`IX-50`), so the batch of 25 holding that session failed, and the same batch
+  failed on every retry. The only way out was to undo the import.
+- **The file barely fitted.** Outside the photo routes the platform refuses a body over
+  1 MB. Once JSON escaped its text the export was 1.8 % under that, although decision 3
+  admits 4,000,000 characters.
+- **About a hundred names stood before «Importar».** The preview listed every exercise name
+  with its resolution, and the app asked for a review of them before confirming.
+- **A staging area nobody confirmed stayed.** Decision 4 says it is deleted after seven
+  days, and nothing deleted it: the person read it as expired while everything she trained
+  in that file stayed in the table.
+- **Leaving the screen lost the import.** The loop that repeats `OP-EXE-028` lived in the
+  screen, and a lost connection ended it with a button to press.
+
+#### Decision
+
+**A1. A session the database refuses is left out and said.** Inside a batch each session
+enters on its own. One the database refuses is removed from the staging area and added to
+the import's issues as `refused_session`, with its local start and no row; the sessions
+around it enter, and the import ends. A batch is still one transaction of at most 25
+sessions. A fingerprint already alive in the history is still skipped quietly, as decision 8
+says. What the *reader* cannot read still refuses the whole file: a file read half way would
+be a guess, and a session left out is said.
+
+The reader also stopped producing the case that showed it. A superset is numbered as its
+exercises are kept and only a neighbour joins one, so an id that comes back after another
+exercise is another superset.
+
+**A2. Nothing is asked before importing.** The preview still says how each name was
+resolved, and Space shows it as two counts: the exercises the catalogue knows and the ones
+that keep the name they had. `OP-EXE-028` still accepts choices; Space sends none. A
+suggestion (layer 3 of decision 7) is therefore never applied on its own: it needs the
+person's word, and without the review nobody gives it. An exercise that only had a
+suggestion enters with its source name.
+
+**A3. A name is said afterwards, once, for all of it.** `OP-EXE-032` lists the names of the
+person's live imported exercises that carry no movement, the most trained first, with how
+many sessions and sets each has. `OP-EXE-031` says which published global movement a name
+is. Every live imported exercise of hers from that source with that name takes the movement,
+and so do its sets, in every import still in her history. The choice is kept as layer 1 of
+decision 7 for the next import, and an import still `committing` hears it for what is still
+to enter. `null` takes the movement back, and the name waits again.
+
+**A4. Naming is not correcting.** Under `ADR-038` a correction revises a session. Saying
+that a name is a movement changes no load, no repetition and no time, and the name each
+exercise came with stays beside it. So `OP-EXE-031` writes no revision and announces
+nothing. The records, which are derived from the finished sessions (`ADR-036`), count those
+sets from then on.
+
+**A5. The worker empties what nobody confirmed** (`OP-SYS-012`). Each minute it expires the
+`staged` imports that waited seven days and deletes their staged sessions. Four policies let
+the worker see an import only when it is `staged` or `expired` and past its seven days,
+change it only from `staged` to `expired`, and read and delete staged sessions only of an
+import it sees. It reads no finished session, and an import that is `committing` is never
+its to touch, however old: that one is the person's to continue or to undo. The reason
+decision 4 gives for not confirming in the worker stands, because no process writes a
+person's training. The sweep only deletes what she never confirmed.
+
+**A6. An import says what it brought.** The detail of a committed import (`OP-EXE-030`) adds
+its marks — up to three movements, the ones it trained most, each with its heaviest work set
+and its day — and the local day of the earliest session it brought. The list of imports no
+longer carries a preview: building one searched the catalogue once for each unrecognised
+name of each import listed.
+
+**A7. The upload has a ceiling of its own.** `POST /space/v1/history-imports` admits a body
+of 6 MB, which is the reader's 4,000,000 characters plus what JSON adds, and answers `413`
+past it. Space refuses a longer file on the phone, before uploading it. Confirming keeps the
+platform's ordinary limit.
+
+**A8. The file may come from the other app's share sheet.** Hevy's export ends in the
+phone's share sheet, and Space is a destination there. It is still a file the person
+exported and chose to hand over (decision 1): nothing connects to her account in the other
+app. The copy the system leaves for the app is deleted once it is read. Receiving a share is
+experimental in `expo-sharing`, and on iOS it rests on a share extension opening the main
+app, which Apple does not officially support. The file picker stays as the other way in.
+
+**A9. The app keeps the import going.** Repeating `OP-EXE-028` is no longer a screen's job.
+A call that fails for the network is tried again after a growing pause, from 2 s to 30 s, and
+at once when the app comes back to the front or the person asks. An app closed half way
+resumes when it opens, from a marker on the device that holds the import's id and nothing
+else. Every call is still the person's own command.
+
+**A10. The time zone is the phone's.** Decision 5 has the person confirm the time zone, with
+the phone's as the default. Space now sends the phone's without showing it. `OP-EXE-028`
+still takes the time zone from the call and fixes it in the first one.
+
+**A11. An erasure takes it.** Erasing an account (`OP-PRV-008`) deletes the person's
+imports, what still waited in them and the names she said were hers.
+
+#### Invariants, as they read now
+
+- «Cada tanda es todo o nada» narrows: a batch commits or it does not, and a session the
+  database refuses inside it is left out and said, and never waits to fail again.
+- «La resolución de cada nombre se fija en la primera tanda y vale para todas» narrows: only
+  the person's own word (`OP-EXE-031`) changes it afterwards. The time zone is still fixed by
+  the first call.
+- New: the worker reads and writes no finished session, and never sees an import that is
+  `committing`, `committed` or `undone`.
+- New: `OP-EXE-031` changes which movement an imported exercise is, and nothing else of it.
+- Unchanged: the original file is never stored, a date the reader does not know refuses the
+  file, and `allfit_api` has no privilege on the tables.
+
+#### What this amendment does not do
+
+- It does not handle an export made with the other app set to pounds. No real one has been
+  analysed, so nothing about its header or its numbers is assumed.
+- It does not show a suggestion beside each name that `OP-EXE-032` lists.
+- It does not add movements to the catalogue. The names an import cannot resolve are where a
+  curation pass starts.
+- It does not treat a workout renamed in the other app as the same one: the fingerprint of
+  decision 8 still includes the title.
+
+#### Mandatory test scenarios, added
+
+14. A session the database refuses is left out and reported; its neighbours enter, the
+    import ends, and nothing of it stays in the staging area.
+15. A committed import says its marks and its first day. The list of imports says neither
+    and builds no preview.
+16. The names without a movement are listed with their sessions and sets, and only to their
+    person.
+17. Saying which movement a name is reaches every live exercise with that name and its sets,
+    writes no revision, keeps the source name and is remembered by the next import; a
+    heavier set of it is a record from then on, and `null` takes it back.
+18. Said while an import is half way, it reaches what already entered and what is still to
+    enter.
+19. The worker expires a staged import past its seven days and deletes what waited. It
+    cannot see or touch one within its seven days, nor one half way, and a person cannot run
+    the sweep.
+20. A body past the route's ceiling answers `413`, and confirming keeps the ordinary limit.
+21. An erasure leaves no import, no staged session and no choice of that person, and her
+    neighbour keeps his.
+
+Covered by `T-EXE-IMP-41..74`, `T-EXE-PHY-02`, `T-EXE-API-34`, `T-EXE-API-49..53`,
+`T-EXE-IDEM-14`, `T-API-LIMIT-05..06`, `T-PRV-ERASE-06`, `T-IMP-UNIT-20` and
+`T-SPC-UNIT-IMP-03..23`.
 
 ---
 
