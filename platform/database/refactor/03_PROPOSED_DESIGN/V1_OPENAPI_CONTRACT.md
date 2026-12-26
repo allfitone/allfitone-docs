@@ -108,6 +108,10 @@ generado son el inventario exhaustivo.
 | Close a historical access case | `POST …/historical-access-cases/{caseId}/closure` | `OP-PRV-019` | command headers, no body | `HistoricalAccessCase` | `no-store` |
 | Read an ended relationship through a case | `GET /studio/v1/organizations/{organizationId}/historical-relationships/{relationshipId}` | `OP-PRV-020` | header `X-Historical-Access-Case` | `HistoricalRelationship` | `private, no-store` |
 | List its frozen sessions | `GET …/historical-relationships/{relationshipId}/executions` | `OP-PRV-020` | header `X-Historical-Access-Case`; query `limit`, `cursor` | `FrozenExecutionPage` | `private, no-store` |
+| Read what could be asked of a client | `GET /studio/v1/organizations/{organizationId}/relationships/{relationshipId}/scope-requests` | `OP-PRV-027` | path | `RelationshipScopeRequestState` | `private, no-store` |
+| Ask a client for more | `POST …/relationships/{relationshipId}/scope-requests` | `OP-PRV-026` | `ScopeRequestCreate` + command headers | `201 ScopeRequest` | `no-store` |
+| List what her gyms ask her | `GET /space/v1/scope-requests` | `OP-PRV-028` | bearer | `SpaceScopeRequestList` | `private, no-store` |
+| Answer a scope request | `POST /space/v1/scope-requests/{scopeRequestId}/decision` | `OP-PRV-029` | `SpaceScopeRequestDecisionCreate` + command headers | `SpaceScopeRequestDecision` | `no-store` |
 | Read one frozen session | `GET …/historical-relationships/{relationshipId}/executions/{executionId}` | `OP-PRV-020` | header `X-Historical-Access-Case` | `FrozenExecution` | `private, no-store` |
 | List its frozen body measurements | `GET …/historical-relationships/{relationshipId}/body-progress` | `OP-PRV-020` | header `X-Historical-Access-Case`; query `limit`, `cursor` | `FrozenBodyProgressPage` | `private, no-store` |
 
