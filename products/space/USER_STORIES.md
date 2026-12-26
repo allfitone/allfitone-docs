@@ -834,11 +834,11 @@ Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera 
 9. Lo que acepté aquí lo puedo quitar después como cualquier otro permiso (`HU-SP-031`).
 10. Mi respuesta queda guardada con el texto exacto que se me presentó.
 
-> **Implemented in the backend (TECH-452, part 1).** `GET /space/v1/scope-requests`
-> (`OP-PRV-028`) and `POST /space/v1/scope-requests/{scopeRequestId}/decision`
-> (`OP-PRV-029`). The screen is not built yet and no notice reaches her phone: the request
-> waits until she opens Space. Seven and thirty days are defaults of the build, not yet a
-> product decision.
+> **Implemented (TECH-452).** `GET /space/v1/scope-requests` (`OP-PRV-028`) and `POST
+> /space/v1/scope-requests/{scopeRequestId}/decision` (`OP-PRV-029`). In Space a request
+> that waits is a row on «Hoy» and on «Tus gimnasios», and its screen takes an answer per
+> category and one confirmation. No notice reaches her phone: the request waits until she
+> opens Space. Seven and thirty days are defaults of the build, not yet a product decision.
 
 ### HU-SP-032 — Ocultar una sesión propia para una organización
 
