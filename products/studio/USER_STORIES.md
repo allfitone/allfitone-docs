@@ -70,7 +70,11 @@ La relación y los grants se deciden dentro del mismo flujo, pero son decisiones
 distintas. **Aceptar la relación no concede por sí solo ninguna categoría.** La
 persona ve antes qué se solicita y acepta o rechaza cada scope y nivel de acceso
 de forma independiente. Todo puede confirmarse en una sola pantalla y con una
-sola acción; no hace falta un segundo flujo de solicitudes después.
+sola acción.
+
+Si después hace falta algo que ella no comparte, el profesional que la atiende
+puede **pedírselo** (`HU-STUDIO-095`). Pedir no concede nada: hasta que ella
+responde en Space, todo sigue como estaba.
 
 Lo que ella conserva es poder **revocar** una categoría cuando quiera, **ocultar**
 una sesión concreta, y **ver quién miró sus datos**. Cada consulta queda
@@ -207,6 +211,7 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 | `HU-STUDIO-092` | `HU-STUDIO-001` |
 | `HU-STUDIO-093` | `HU-STUDIO-049`, `HU-STUDIO-089` |
 | `HU-STUDIO-094` | `HU-STUDIO-057`, `HU-STUDIO-089` |
+| `HU-STUDIO-095` | `HU-STUDIO-027`, `HU-STUDIO-035` |
 
 ---
 
@@ -849,12 +854,15 @@ La resolución y decisión se realizan en Studio mediante `HU-STUDIO-085` y
 
 ## E-STUDIO-05 · Qué nos autorizó cada persona
 
-Un coach no inicia un segundo flujo de solicitudes después de la invitación. La
-persona decide la relación y cada scope de forma independiente dentro de la
-misma confirmación. Desde ese momento el coach puede trabajar únicamente con los
-grants que quedaron vigentes.
+La persona decide la relación y cada scope de forma independiente dentro de la
+misma confirmación. Desde ese momento el coach trabaja únicamente con los grants
+que quedaron vigentes.
 
-Lo que queda de este lado es solo saber qué autorizó y qué no.
+De este lado queda saber qué autorizó y qué no, y **pedirle lo que falte**. Hasta
+el 25 de diciembre de 2026 un coach no podía pedir nada después de la invitación:
+a una persona invitada sin programa no se le podía asignar uno nunca, salvo
+terminando la relación e invitándola de nuevo (`TECH-452`). Ahora puede pedirlo,
+y la decisión sigue siendo solo de ella.
 
 ### HU-STUDIO-034 — Saber qué abarca cada categoría de información
 
@@ -884,6 +892,34 @@ Lo que queda de este lado es solo saber qué autorizó y qué no.
 3. Muestra el **estado**, no el contenido: saber que autorizó su contexto de salud no es ver su contexto de salud.
 4. Si alguien revocó algo, lo veo aquí y entiendo por qué dejé de ver esa parte.
 5. Esta información nunca se usa desde datos desactualizados para decidir si puedo leer algo.
+
+### HU-STUDIO-095 — Pedirle a un cliente un permiso que no comparte
+
+**Como** coach que atiende a una persona
+**quiero** pedirle un permiso que no me dio, o un nivel más alto de uno que sí
+**para** poder hacer mi trabajo sin terminar la relación e invitarla de nuevo.
+
+`E-STUDIO-05` · imprescindible
+
+**Criterios**
+
+1. Solo lo pide **el profesional que la atiende**, y solo si puede invitar clientes. Un colega que no la atiende no puede, tampoco siendo admin.
+2. Pido **más de lo que comparte**: una categoría que no comparte, o cambios a su plan donde hoy solo comparte lectura. No puedo pedir lo que ya tengo.
+3. Elijo la categoría y el nivel, nada más. **El texto que ella lee no lo escribo yo**: es el de la categoría publicada, y queda guardado tal como se le presentó.
+4. Pedir no cambia nada. Sigo viendo y haciendo exactamente lo mismo hasta que ella responde.
+5. Solo hay **una solicitud en espera por persona**. Mientras espera, no puedo mandar otra.
+6. La solicitud espera **siete días**. Si no responde, vence y puedo volver a pedir.
+7. Veo qué pedí, desde cuándo espera y, cuando responde, qué aceptó y qué no.
+8. Si rechaza una categoría, o si la retiró ella misma, **no puedo volver a pedírsela durante treinta días**. Veo desde cuándo puedo.
+9. Si acepta un nivel más alto, el permiso que ya tenía sube: no se corta ni empieza de cero.
+10. Si la relación terminó, no hay nada que pedir.
+
+> **Implemented in the backend (TECH-452, part 1).** `GET` and `POST
+> /studio/v1/organizations/{organizationId}/relationships/{relationshipId}/scope-requests`
+> (`OP-PRV-027`, `OP-PRV-026`), migration `20270117090000_a_gym_asks_a_client_for_more_and_she_decides.sql`.
+> The screen on the client's card is not built yet, and nobody is told: she finds the
+> request when she opens Space. Seven and thirty days are defaults of the build, not yet a
+> product decision.
 
 ---
 
@@ -1686,7 +1722,7 @@ estado de pago de una persona no es un dato de entrenamiento.
 4. **Lo que veo depende de mi rol.** Un coach no ve cobros; un staff no ve nada de entrenamiento.
 5. Desde cada aviso llego directo a donde se resuelve.
 6. Si no hay nada pendiente se dice, en lugar de mostrar una pantalla vacía.
-7. Un scope rechazado o revocado nunca reaparece como “permiso pendiente” ni como una acción para que el coach vuelva a solicitarlo. Las decisiones de scopes ocurren únicamente dentro de la aceptación de una nueva relación.
+7. Un scope rechazado o revocado nunca reaparece como “permiso pendiente” ni como un aviso que me empuje a volver a solicitarlo. Pedir un permiso es una decisión mía desde la ficha del cliente (`HU-STUDIO-095`), nunca una sugerencia de este resumen.
 8. Además de lo pendiente, veo cómo va lo que me corresponde según mi rol: como coach, cuánto cumplieron mis clientes en sus últimas ocho semanas cerradas; como admin, cuántas relaciones empezaron y terminaron cada mes y cuántos clientes tiene cada profesional. Es estado, no trabajo pendiente: no cambia lo que dice el criterio 6.
 
 > **Implemented as (STUDIO-74, backend).** `GET /studio/v1/organizations/{organizationId}/today`
@@ -1926,7 +1962,7 @@ dos entran por las mismas reglas que si se hicieran a mano.
 | `E-STUDIO-02` Equipo, roles y membresías | `HU-STUDIO-014` – `HU-STUDIO-022`, `HU-STUDIO-085` – `HU-STUDIO-086` | 9 de 11 |
 | `E-STUDIO-03` Invitación de personas y directorio | `HU-STUDIO-023` – `HU-STUDIO-026`, `HU-STUDIO-087` | 4 de 5 |
 | `E-STUDIO-04` Responsable, suplencias y terminación | `HU-STUDIO-027` – `HU-STUDIO-033` | 3 de 7 |
-| `E-STUDIO-05` Qué nos autorizó cada persona | `HU-STUDIO-034` – `HU-STUDIO-035` | 1 de 2 |
+| `E-STUDIO-05` Qué nos autorizó cada persona | `HU-STUDIO-034` – `HU-STUDIO-035`, `HU-STUDIO-095` | 2 de 3 |
 | `E-STUDIO-06` Contenido versionado | `HU-STUDIO-036` – `HU-STUDIO-045` | 6 de 10 |
 | `E-STUDIO-07` Asignación y seguimiento | `HU-STUDIO-046` – `HU-STUDIO-050` | 2 de 5 |
 | `E-STUDIO-08` Ver los datos de mi cliente | `HU-STUDIO-051` – `HU-STUDIO-056` | 3 de 6 |
@@ -1937,7 +1973,7 @@ dos entran por las mismas reglas que si se hicieran a mano.
 | `E-STUDIO-13` Planes y cobro | `HU-STUDIO-073` – `HU-STUDIO-080`, `HU-STUDIO-088` | 5 de 9 |
 | `E-STUDIO-14` Resumen del día | `HU-STUDIO-081` – `HU-STUDIO-084` | 3 de 4 |
 | `E-STUDIO-15` Asistente | `HU-STUDIO-089` – `HU-STUDIO-091`, `HU-STUDIO-093` – `HU-STUDIO-094` | 0 de 5 |
-| **Total** | **94 historias** | **45 imprescindibles** |
+| **Total** | **95 historias** | **46 imprescindibles** |
 
 El camino mínimo para lanzar es: entrar, crear el gimnasio con su equipo,
 invitar a una persona dentro del cupo, armar un programa y asignárselo, y ver

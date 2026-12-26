@@ -1089,7 +1089,7 @@ flowchart TD
 3. La persona decide cada scope independientemente.
 4. La relación y todos sus scopes se confirman en una sola acción autenticada; Privacidad registra un evento por opción y materializa únicamente grants concedidos.
 5. Aceptar uno no concede los demás ni usos secundarios.
-6. Studio no puede iniciar otra solicitud de permisos para una relación ya activa.
+6. Sobre una relación ya activa, Studio solo puede **pedir**: el profesional que atiende a la persona solicita una categoría o un nivel que ella no comparte, y nada cambia hasta que ella lo decide en Space (`OP-PRV-026` a `OP-PRV-029`, `TECH-452`). Hasta el 25 de diciembre de 2026 no podía pedir nada.
 
 #### Reasignación profesional interna
 
