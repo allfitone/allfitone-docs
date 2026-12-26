@@ -5748,18 +5748,23 @@ reader does not know refuses the whole file.
 
 #### Why
 
-Before it reached any shared database, the import was run over a real export of four years.
-It did not get through, and it asked more of the person than bringing a file:
+Before it reached any shared database, the import was read again against the platform as it
+is now and against a third real export, of four years. That export went through. What the
+reading found are edges that keep a person from her history, and a flow that asks more of
+her than bringing a file:
 
-- **One session kept the whole history out.** Hevy's superset id can come back later in a
-  session, with another exercise in between. The database refuses a superset that is not
-  contiguous (`IX-50`), so the batch of 25 holding that session failed, and the same batch
-  failed on every retry. The only way out was to undo the import.
+- **One session could keep the whole history out.** A session the database refuses failed
+  its batch of 25, and the same batch failed on every retry; the only way out was to undo
+  the import. The reader could produce one: it numbered a superset by the id in the file, so
+  an id that comes back later in a session, with another exercise in between, became one
+  superset that is not contiguous, which the database refuses (`IX-50`). None of the exports
+  analysed has that case.
 - **The file barely fitted.** Outside the photo routes the platform refuses a body over
-  1 MB. Once JSON escaped its text the export was 1.8 % under that, although decision 3
-  admits 4,000,000 characters.
+  1 MB. Once JSON escaped its text the export was 1.8 % under that, so a few more sessions
+  would have been refused, although decision 3 admits 4,000,000 characters.
 - **About a hundred names stood before «Importar».** The preview listed every exercise name
-  with its resolution, and the app asked for a review of them before confirming.
+  with its resolution, 108 in that export, and the app asked for a review of them before
+  confirming.
 - **A staging area nobody confirmed stayed.** Decision 4 says it is deleted after seven
   days, and nothing deleted it: the person read it as expired while everything she trained
   in that file stayed in the table.
@@ -5776,9 +5781,9 @@ sessions. A fingerprint already alive in the history is still skipped quietly, a
 says. What the *reader* cannot read still refuses the whole file: a file read half way would
 be a guess, and a session left out is said.
 
-The reader also stopped producing the case that showed it. A superset is numbered as its
-exercises are kept and only a neighbour joins one, so an id that comes back after another
-exercise is another superset.
+The reader also stopped producing that case. A superset is numbered as its exercises are
+kept and only a neighbour joins one, so an id that comes back after another exercise is
+another superset.
 
 **A2. Nothing is asked before importing.** The preview still says how each name was
 resolved, and Space shows it as two counts: the exercises the catalogue knows and the ones

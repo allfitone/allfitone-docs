@@ -209,7 +209,7 @@ Toda sesión conserva la zona horaria de la persona en el momento del hecho. La 
 | Soporte | 6 | 5 | 11 |
 | Lista de espera | 12 | 3 | 15 |
 | Asistente | 2 | 1 | 3 |
-| **Total** | **149** | **80** | **229** |
+| **Total** | **151** | **82** | **233** |
 
 Algunas fichas cubren dos identificadores cuando la operación es simétrica —crear y editar un borrador, listar y consultar el detalle—. En esos casos el encabezado nombra ambos y el contenido aplica a los dos.
 
