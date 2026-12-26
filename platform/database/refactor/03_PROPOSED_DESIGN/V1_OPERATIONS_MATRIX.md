@@ -2759,13 +2759,13 @@ Added with TECH-452. Until 2026-12-25 a permission could only be offered inside 
 | **Filtros obligatorios** | The person of the session |
 | **Transacción** | One, read only |
 | **Idempotencia** | N/A |
-| **Paginación y orden** | None; newest first. At most one per live relationship |
+| **Paginación y orden** | None; newest first. At most one that waits per live relationship, plus the ones she answered with a no in the last seven days |
 | **Offline / concurrencia** | `private, no-store` |
 | **Información sensible** | Who asks, which categories and levels, and the level she already shares |
 | **Evento de dominio** | Ninguno |
-| **Reglas** | Only requests still open: not answered, not past their seven days, of a relationship still active. Each option carries the snapshot frozen when it was asked, the same shape an invitation option has, plus `shared_access_level` so Space can say «raise» instead of «start sharing» |
+| **Reglas** | Only requests she can still act on, not past their seven days and of a relationship still active: one that waits (`status = pending`), and, since `TECH-454`, one she answered while it keeps a category she declined (`status = decided`), because that no may still become a yes. One with no no left is not listed. Each option carries the snapshot frozen when it was asked, the same shape an invitation option has, plus `shared_access_level` so Space can say «raise» instead of «start sharing», and `decision`, what she answered (null until she does) |
 | **Falla cerrada** | `42501` → `403` when the person is not the actor |
-| **Implemented (TECH-452)** | `privacy.list_my_scope_requests(person)`, answered as `SpaceScopeRequestList`. Tests: `T-PRV-ANSWER-01`, `T-PRV-API-ANSWER-01..02`, `T-PRV-ANSWER-INT-01` |
+| **Implemented (TECH-452, TECH-454)** | `privacy.list_my_scope_requests(person)`, answered as `SpaceScopeRequestList`; `status` and `decision` since `20270119090000`. Tests: `T-PRV-ANSWER-01`, `T-PRV-ANSWER-19`, `T-PRV-ANSWER-35`, `T-PRV-ANSWER-50..53`, `T-PRV-API-ANSWER-01..02`, `T-PRV-ANSWER-INT-01` |
 
 #### `OP-PRV-029` — Answer a scope request
 
@@ -2775,15 +2775,15 @@ Added with TECH-452. Until 2026-12-25 a permission could only be offered inside 
 | **Superficie** | `POST /space/v1/scope-requests/{scopeRequestId}/decision` |
 | **Actor** | `A2`, the person the request was made to |
 | **Filtros obligatorios** | The request of the route, hers |
-| **Transacción** | One: decides every option, writes one `CONSENT_EVENT` per option, inserts or raises the grants, closes the request, enqueues the event |
+| **Transacción** | One: decides every option, writes one `CONSENT_EVENT` per option, inserts or raises the grants, closes the request, enqueues the event. A later call (`TECH-454`) moves the named options from `rejected` to `accepted`, writes one more `CONSENT_EVENT` for each, inserts or raises their grants and enqueues the event again |
 | **Idempotencia** | `Idempotency-Key` and `Command-Id`; the hash covers the request and every answer. A replay answers the same decision with `Idempotent-Replay: true` |
 | **Paginación y orden** | N/A |
-| **Offline / concurrencia** | `no-store`. The request row is locked; an answered request cannot be answered again |
+| **Offline / concurrencia** | `no-store`. The request row is locked; a category she accepted cannot be answered again |
 | **Información sensible** | Her answers |
-| **Evento de dominio** | `privacy.scope_request_decided.v1`: request, relationship, organization and the categories accepted. No worker consumes it yet |
-| **Reglas** | The body is `{ scope_decisions: { <scope_code>: accepted \| rejected } }`. Every option is decided at once; a category left out is a no. **A yes to a category she did not share inserts a grant. A yes to a higher level raises the grant she already has in place**: same grant, same `granted_at`, now with the new level, version, purpose and consent event. A no changes nothing. A grant she revoked while the request waited stays revoked and a yes opens a new one. Each answer is a `CONSENT_EVENT` whose origin is the request option |
-| **Falla cerrada** | `P0002` → `404` (somebody else's request reads as one that does not exist). `22023` → `422` (an answer naming what was not asked). `23514` (already answered or lapsed) and `55000` (the relationship ended) → `409`. `42501` → `403` |
-| **Implemented (TECH-452)** | `privacy.decide_my_scope_request(person, scope_request, scope_decisions, idempotency_key, command_id, request_hash)` returning `(scope_request_id, status, relationship_id, organization_id, granted_scope_codes, replayed)`, answered as `SpaceScopeRequestDecision`. After her yes `planning.require_training_grant(…, 'contribute')` passes and `OP-PLN-010` assigns. Tests: `T-PRV-ANSWER-01` (32), `T-PRV-API-ANSWER-03..09`, `T-PRV-ANSWER-INT-02..03` |
+| **Evento de dominio** | `privacy.scope_request_decided.v1`: request, relationship, organization and the categories this call accepted and declined. Written once per call that changes something, so a no turned into a yes is a second event that names only that category. No worker consumes it yet |
+| **Reglas** | The body is `{ scope_decisions: { <scope_code>: accepted \| rejected } }`. Every option is decided at once, and since `TECH-454` **the first answer names every category asked: one left out is refused, not read as a no**. Until the request lapses and while the relationship lives she may call again naming categories she declined, each as `accepted`: **her no becomes a yes and does what a first yes does**; the ledger keeps both answers against the same option. A yes is final here (she takes it back with `OP-PRV-005`), and a call that turns a yes into a no or changes nothing is refused. **A yes to a category she did not share inserts a grant. A yes to a higher level raises the grant she already has in place**: same grant, same `granted_at`, now with the new level, version, purpose and consent event. A no changes nothing. A grant she revoked while the request waited stays revoked and a yes opens a new one. Each answer is a `CONSENT_EVENT` whose origin is the request option |
+| **Falla cerrada** | `P0002` → `404` (somebody else's request reads as one that does not exist). `22023` → `422` (an answer naming what was not asked, or a first answer that leaves a category out). `23514` (lapsed, a yes turned into a no, or nothing to change) and `55000` (the relationship ended) → `409`. `42501` → `403` |
+| **Implemented (TECH-452)** | `privacy.decide_my_scope_request(person, scope_request, scope_decisions, idempotency_key, command_id, request_hash)` returning `(scope_request_id, status, relationship_id, organization_id, granted_scope_codes, replayed)`, answered as `SpaceScopeRequestDecision`. After her yes `planning.require_training_grant(…, 'contribute')` passes and `OP-PLN-010` assigns. Tests: `T-PRV-ANSWER-01` (32), `T-PRV-API-ANSWER-03..09`, `T-PRV-ANSWER-INT-02..03`. **TECH-454:** `20270119090000_her_no_may_become_a_yes_while_the_request_lives.sql` replaces the function, lets `privacy.enforce_scope_request_option` move an option from `rejected` to `accepted` and nowhere else, and makes `privacy.requestable_scopes` stop counting a no followed by a yes. Tests: `T-PRV-ANSWER-33` (25) |
 
 ### 7.5 Catálogo
 
