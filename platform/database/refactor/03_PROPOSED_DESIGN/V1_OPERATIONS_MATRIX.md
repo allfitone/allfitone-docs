@@ -4147,7 +4147,7 @@ Reglas que gobiernan todo el dominio:
 | **Paginación y orden** | N/A |
 | **Offline / concurrencia** | Requiere conexión. La importación queda `committing` y responde cuántas sesiones faltan; la app repite la llamada con una clave nueva hasta `committed`, y continúa una importación a medias al reabrirla. Las llamadas de una misma importación se serializan |
 | **Información sensible** | Entrenamiento propio |
-| **Evento de dominio** | Ninguno |
+| **Evento de dominio** | `execution.history_imported.v1`, una vez, cuando la importación queda `committed` habiendo traído al menos una sesión. Ninguno por sesión |
 | **Reglas** | Cada sesión entra `completed` y `valid`, autónoma, con `capture_source = 'import'` y procedencia `person_declared`, en la zona horaria elegida. Un ejercicio sin movimiento conserva su nombre de origen. Lo importado cuenta para récords, racha y número. Una llamada que continúa no lee elecciones. Por tandas y no en el worker, para que cada escritura sea un comando de la persona (`ADR-044`) |
 | **Falla cerrada** | Ajena o inexistente: no encontrada. Confirmada, deshecha, expirada, o una continuación en otra zona horaria: rechazo sin efecto |
 
@@ -4158,6 +4158,13 @@ Reglas que gobiernan todo el dominio:
 > accepts choices and Space sends none, so a suggestion is never applied on its own. Space
 > repeats the call outside any screen, with a growing pause after a network failure, and
 > resumes an import half way when it opens.
+
+> **Amended 25 December 2026 (`ADR-057`, decision 2; TECH-453).** A committed import said
+> nothing, so the assistant did not look at the person until her next daily look. The call
+> that leaves the import `committed` now writes `execution.history_imported.v1` with the
+> import, the person, the instant and the zone, if the import brought at least one session.
+> A call that leaves it `committing` writes none, nor does a file that found everything
+> already here. Its sessions are still not announced one by one (`T-ITL-EVENT-25..33`).
 
 #### `OP-EXE-029` — Deshacer una importación de historial
 
