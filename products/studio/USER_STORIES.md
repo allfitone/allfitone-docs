@@ -914,12 +914,13 @@ y la decisión sigue siendo solo de ella.
 9. Si acepta un nivel más alto, el permiso que ya tenía sube: no se corta ni empieza de cero.
 10. Si la relación terminó, no hay nada que pedir.
 
-> **Implemented in the backend (TECH-452, part 1).** `GET` and `POST
+> **Implemented (TECH-452).** `GET` and `POST
 > /studio/v1/organizations/{organizationId}/relationships/{relationshipId}/scope-requests`
 > (`OP-PRV-027`, `OP-PRV-026`), migration `20270117090000_a_gym_asks_a_client_for_more_and_she_decides.sql`.
-> The screen on the client's card is not built yet, and nobody is told: she finds the
-> request when she opens Space. Seven and thirty days are defaults of the build, not yet a
-> product decision.
+> In Studio it is a panel on the client's card, closed at rest so the card still names
+> nothing she does not share (`HU-STUDIO-083`), and «Pedirle el permiso» on the programs
+> screen where a program cannot be assigned. Nobody is told: she finds the request when she
+> opens Space. Seven and thirty days are defaults of the build, not yet a product decision.
 
 ---
 
