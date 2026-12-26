@@ -202,14 +202,14 @@ Toda sesión conserva la zona horaria de la persona en el momento del hecho. La 
 | Privacidad | 13 | 7 | 20 |
 | Catálogo | 4 | 8 | 12 |
 | Planificación | 19 | 10 | 29 |
-| Ejecución | 17 | 13 | 30 |
+| Ejecución | 18 | 14 | 32 |
 | Nutrición | 8 | 5 | 13 |
 | Pagos | 16 | 7 | 23 |
-| Sistema | 10 | 1 | 11 |
+| Sistema | 11 | 1 | 12 |
 | Soporte | 6 | 5 | 11 |
 | Lista de espera | 12 | 3 | 15 |
 | Asistente | 2 | 1 | 3 |
-| **Total** | **147** | **79** | **226** |
+| **Total** | **151** | **82** | **233** |
 
 Algunas fichas cubren dos identificadores cuando la operación es simétrica —crear y editar un borrador, listar y consultar el detalle—. En esos casos el encabezado nombra ambos y el contenido aplica a los dos.
 
@@ -3668,6 +3668,8 @@ Reglas que gobiernan todo el dominio:
 | `OP-EXE-028` | Confirmar una importación de historial | Comando | `A2` |
 | `OP-EXE-029` | Deshacer una importación de historial | Comando | `A2` |
 | `OP-EXE-030` | Listar y consultar mis importaciones de historial | Consulta | `A2` |
+| `OP-EXE-031` | Say which movement an imported exercise name is | Command | `A2` |
+| `OP-EXE-032` | List my imported exercise names without a movement | Query | `A2` |
 
 ---
 
@@ -4127,6 +4129,11 @@ Reglas que gobiernan todo el dominio:
 | **Reglas** | Responde una vista previa: entrenos, series, rango de fechas, duplicados, avisos por fila y cada ejercicio con su resolución (elección previa, tabla global, sugerencia o sin movimiento). Una importación no confirmada en 7 días expira (`ADR-044`) |
 | **Falla cerrada** | Una cabecera o una fecha que el lector no reconoce rechaza el archivo con el motivo y la fila; nada queda en espera |
 
+> **Amended 25 December 2026 (`ADR-044`, A7).** The route admits a body of 6 MB — the
+> reader's 4,000,000 characters plus what JSON adds — and answers `413` past it
+> (`T-API-LIMIT-05..06`). The preview is unchanged; Space shows the resolutions as two
+> counts and asks for no review of them.
+
 #### `OP-EXE-028` — Confirmar una importación de historial
 
 | Campo | Valor |
@@ -4143,6 +4150,14 @@ Reglas que gobiernan todo el dominio:
 | **Evento de dominio** | Ninguno |
 | **Reglas** | Cada sesión entra `completed` y `valid`, autónoma, con `capture_source = 'import'` y procedencia `person_declared`, en la zona horaria elegida. Un ejercicio sin movimiento conserva su nombre de origen. Lo importado cuenta para récords, racha y número. Una llamada que continúa no lee elecciones. Por tandas y no en el worker, para que cada escritura sea un comando de la persona (`ADR-044`) |
 | **Falla cerrada** | Ajena o inexistente: no encontrada. Confirmada, deshecha, expirada, o una continuación en otra zona horaria: rechazo sin efecto |
+
+> **Amended 25 December 2026 (`ADR-044`, A1, A2 and A9).** Inside a batch each session enters
+> on its own: one the database refuses is removed from the staging area and added to the
+> import's issues as `refused_session`, with its local start and no row, and the rest enter
+> (`T-EXE-IMP-41..43`). The batch is still one transaction of at most 25. The command still
+> accepts choices and Space sends none, so a suggestion is never applied on its own. Space
+> repeats the call outside any screen, with a growing pause after a network failure, and
+> resumes an import half way when it opens.
 
 #### `OP-EXE-029` — Deshacer una importación de historial
 
@@ -4177,6 +4192,48 @@ Reglas que gobiernan todo el dominio:
 | **Evento de dominio** | Ninguno |
 | **Reglas** | Cada importación con su fuente, estado, fechas y conteos; el detalle de una importación en espera devuelve su vista previa |
 | **Falla cerrada** | Ajena o inexistente: no encontrada |
+
+> **Amended 25 December 2026 (`ADR-044`, A6).** The detail of a committed import also returns
+> `highlights` — up to three movements, the ones it trained most, each with its heaviest work
+> set and its day — and `first_session_on`, the local day of the earliest session it brought,
+> counting only what is live and not annulled. The list returns no preview, no marks and no
+> first day, and builds none (`T-EXE-IMP-44..46`, `T-EXE-IMP-74`, `T-EXE-PHY-02`).
+
+#### `OP-EXE-031` — Say which movement an imported exercise name is
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `POST /space/v1/imported-exercise-names/assign` |
+| **Actor** | `A2` |
+| **Required filters** | The authenticated person; a source with a registered reader (`hevy_csv`); a name with something in it; a movement that is global and published, or `null` |
+| **Transaction** | Keep the choice for that source and name. Set the movement on every live, non-annulled imported exercise of hers from that source with that name, and on its sets. Add it to the resolution of an import of that source still `committing`, so what is still to enter arrives with it |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; a replay answers the same document |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. It waits for a batch of `OP-EXE-028` being written, so what that batch brings is named as well |
+| **Sensitive information** | Own training |
+| **Domain event** | None |
+| **Rules** | Naming, not correcting (`ADR-038`, `ADR-044` A4): loads, repetitions and the name the exercise came with do not change, and no revision is written. Records count those sets from then on. `null` takes the movement back and the name waits again. The choice is the first layer the next import reads. Answers the name, its movement and how many exercises have it |
+| **Fails closed** | A movement that is not a published global one, `422`. An empty name or an unknown source is refused with no effect. Nobody names an exercise of somebody else: the person is the authenticated one |
+| **Implemented** | `execution.assign_imported_movement` (migration `20270117120000_a_person_brings_their_history.sql`); `T-EXE-IMP-50..62`, `T-EXE-API-49..53`, `T-EXE-IDEM-14` |
+
+#### `OP-EXE-032` — List my imported exercise names without a movement
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /space/v1/imported-exercise-names` |
+| **Actor** | `A2` |
+| **Required filters** | Own person; imported exercises that are live, not annulled and carry no movement |
+| **Transaction** | None |
+| **Idempotency** | N/A |
+| **Pagination and order** | One answer, no pages. By sets, the most trained first, then by name |
+| **Offline / concurrency** | N/A |
+| **Sensitive information** | Own training |
+| **Domain event** | None |
+| **Rules** | One row per source and name, across every import still in the history, with the name as it came, how many sessions have it and how many sets. A name leaves the list once `OP-EXE-031` says which movement it is |
+| **Fails closed** | Another person's names are never listed |
+| **Implemented** | `execution.list_imported_names` (same migration); `T-EXE-IMP-47..49`, `T-EXE-API-34` |
 
 ### 7.11 Pagos y planes
 
@@ -4656,6 +4713,7 @@ Regla que gobierna todo el dominio: un worker es **idempotente y auditable**. Re
 | `OP-SYS-009` | Reaplicar disposiciones tras una restauración | Manual + evento |
 | `OP-SYS-010` | Recalcular derivados invalidados | Evento |
 | `OP-SYS-011` | Consultar configuración pública de telemetría | Solicitud cliente |
+| `OP-SYS-012` | Expire the staged history imports nobody confirmed | Programado |
 
 ---
 
@@ -4846,6 +4904,24 @@ Regla que gobierna todo el dominio: un worker es **idempotente y auditable**. Re
 | **Evento de dominio** | Ninguno |
 | **Reglas** | Devuelve únicamente `enabled` y `notice_version = analytics-v1`; no autentica, no recibe cookies y no expone claves, ambiente ni proveedor |
 | **Falla cerrada** | Cualquier fallo equivale a `enabled = false` en el cliente |
+
+#### `OP-SYS-012` — Expire the staged history imports nobody confirmed
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `SYS` |
+| **Actor** | `A9` |
+| **Required filters** | Imports that are `staged` and were created seven days ago or more |
+| **Transaction** | For each, delete its staged sessions and mark it `expired` |
+| **Idempotency** | Converges: a second run finds nothing |
+| **Pagination and order** | Batches, oldest first; rows another run holds are skipped |
+| **Offline / concurrency** | An import the person confirms first is no longer `staged` and is left alone |
+| **Sensitive information** | Deletes own training that waited in a staging area; reads none of it out |
+| **Domain event** | None |
+| **Rules** | `ADR-044` decision 4 and A5. An import that is `committing` is never expired, however old: it is the person's to continue or to undo. The person already reads a staged import past its seven days as expired, so a late sweep changes no answer |
+| **Fails closed** | Any actor but the worker, `42501`. The worker's policies let it see an import only when it is `staged` or `expired` and past its seven days, change it only from `staged` to `expired`, and read and delete staged sessions only of an import it sees; it reads no finished session |
+| **Implemented** | `execution.expire_history_imports(limit)` (default 100, 1 to 1000) returning the number expired, migration `20270117120000_a_person_brings_their_history.sql`. The worker runs it as the `worker` actor with a batch of 50 in `history_import_expiry`, after `correction_proposal_expiry` in the minute job; `T-EXE-IMP-63..72` |
 
 ### 7.9 Soporte de plataforma
 
