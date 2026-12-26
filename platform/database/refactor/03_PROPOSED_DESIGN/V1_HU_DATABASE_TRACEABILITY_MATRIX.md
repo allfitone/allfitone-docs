@@ -132,6 +132,12 @@ Este compromiso no afirma que las 86 HU estén implementadas. Una HU cuenta como
 > week now names the session that comes next and says the day each session falls on.
 > allfitone#462.
 >
+> **The programme a gym assigned opens from Inicio (2026-12-26).** «Ver el programa»
+> answered «not available» for a programme a gym gave her: the Space read of `OP-PLN-021`
+> knew Allfit's programmes and her own, although `HU-SP-039` criterion 1 already said she
+> reads the version she was assigned. It now answers that version and says whose it is.
+> `HU-SP-089` gains criterion 22. allfitone#463.
+>
 > That build renamed the group of her profile to «Mis datos», as the consent text called it. On
 > 25 December 2026 the owner kept «Privacidad». allfitone#450 puts the name back and publishes
 > version `2026-12-25` of the text, the first with that one name changed, as the API's text in
