@@ -8287,6 +8287,11 @@ language and units per person, account erasure, and Studio's home, which already
 - As built, the clock takes one person whose local day ended at a time, each in its own
   transaction, and purges inbox rows settled for 30 days and signals closed for 12 months. Somebody
   whose data cannot be read waits for her next day and stops nobody.
+- As built since TECH-453, a history brought from another app is heard too: one
+  `execution.history_imported.v1` when the import ends committed having brought a session, with
+  its zone, and none for its sessions, which did not happen now. Her local day is the one of the
+  last thing she wrote down: the clock no longer keeps the first zone it saw, which for whoever
+  had written nothing was UTC.
 - EventBridge and SQS are stage 2, behind the thresholds of decision 13.
 
 **3. Signals are SQL rules, and their thresholds are data.**
