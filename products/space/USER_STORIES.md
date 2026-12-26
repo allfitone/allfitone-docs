@@ -1516,6 +1516,9 @@ y no por la persona— y se retiró a su vez tres días después, cuando quedó 
 1. Cada indicador me dice con qué se calculó y desde cuándo es válido.
 2. Un progreso calculado con mi peso corporal **es** información corporal y se protege como tal.
 3. Un indicador que no se puede calcular no se muestra aproximado: no se muestra.
+4. *Añadido el 26 de diciembre de 2026.* **Progreso es una pestaña y reúne tres cosas en un orden**: el periodo —semana o mes, frente al anterior: sesiones, minutos, series, volumen y las cargas que subieron—, mi cuerpo —mi peso y cómo cambió, mis medidas y mis fotos— y mi historial —el mes en curso y mis últimas sesiones—. Cada bloque abre la pantalla que lo tiene entero: el análisis completo, Cuerpo, Historial.
+5. *Añadido el 26 de diciembre de 2026.* **Sin Pro la pestaña sigue siendo mía.** En el lugar del análisis por periodo veo mi semana y una sola tarjeta que dice qué abre Pro; mi peso y mi historial siguen ahí, y lo que queda detrás de un plan lo dice en su propia fila.
+6. *Añadido el 26 de diciembre de 2026.* **El asistente me habla aquí de mi entrenamiento**: su última nota sobre mi progreso, mientras sea noticia y no la haya respondido.
 
 ### HU-SP-062 — Ver correcciones que me proponen
 
@@ -2146,6 +2149,13 @@ web a los gimnasios pertenece a Backoffice y no pasa por Space (`ADR-043`).
 12. **Las fotografías del carrusel muestran a alguien como yo cuando lo dije**, y una mezcla de las dos cuando preferí no decirlo. La mezcla es siempre la misma: no cambia de cara cada vez que abro la aplicación. **No se me pregunta otra vez ni se guarda nada nuevo por esto**: se usa lo que ya conté, y nada más.
 13. **Puedo girar la tarjeta** y ver el detalle sin salir de la pantalla ni elegir otra vista: qué músculos trabaja la rutina y cuántas series se lleva cada uno, y cómo me fue la última vez que la hice. Vuelvo a girarla y tengo otra vez la portada. Girar una tarjeta no gira las demás.
 14. **El reverso cuenta la última vez sólo si la hubo**: cuándo fue, cuánto duró, cuántas series registré y cuánto peso moví. Una rutina que nunca entrené me enseña los músculos y **calla** lo demás, en vez de decirme cero. Una rutina que no es de fuerza no me inventa un tonelaje. Y no cuenta como «la última vez» ni una sesión que anulé ni la que tengo abierta ahora mismo: la última vez es una que terminó.
+15. *Añadido el 26 de diciembre de 2026.* **La pantalla se llama Inicio y responde por el día, en un solo orden**: lo que sólo yo puedo contestar (una invitación, un permiso que me pidieron), lo que el asistente me anotó, la sesión, mi comida de hoy y mi semana. Mi historial ya no vive aquí: vive en Progreso (`HU-SP-061`).
+16. *Añadido el 26 de diciembre de 2026.* **Un programa que todavía no empieza me dice cuándo empieza**: el día, de quién es, cuánto dura y con qué sesión abre. No se me presenta como una semana libre, que es lo que leía quien aceptaba un jueves un programa que empieza el lunes.
+17. *Añadido el 26 de diciembre de 2026.* **La sesión que ya hice hoy me lo dice en su misma tarjeta**: cuánto duró, cuántas series registré, cuánto moví y los récords si los hubo, con el camino a su resumen. Debajo veo cuál sigue y qué día. No se me vuelve a ofrecer como si faltara. Si después entrené otra cosa, la tarjeta sigue contando la suya; y una sesión de hoy que no cierra ninguna de la semana —una libre en mi día de descanso— tiene su propia tarjeta.
+18. *Añadido el 26 de diciembre de 2026.* **Un día de descanso se me dice con palabras**, y nombra la sesión que sigue y su día. Ese día, y mientras el programa no empieza, entrenar libre queda justo debajo: es la única manera de entrenar hoy. Una sesión que dejé atrás en la semana sigue en Entrenamiento; Inicio no me la reclama en mi día de descanso.
+19. *Añadido el 26 de diciembre de 2026.* **Mi comida de hoy cabe en una línea**: la misma cifra con la que abre Comida —lo que me falta o cómo voy frente a mi meta— y el camino para registrar una comida. Sin meta veo lo que llevo y la invitación a fijarla. Si esa lectura no responde, la línea no aparece: no se me enseña un cero.
+20. *Añadido el 26 de diciembre de 2026.* **Lo último que el asistente me anotó aparece en Inicio** mientras sea noticia —una semana— y yo no lo haya respondido, y me lleva a donde se leen todas sus notas. Si no hay nada, no hay nada: Inicio nunca espera por él.
+21. *Añadido el 26 de diciembre de 2026.* **La sesión de hoy es la que la semana puso hoy**, no el día que escribió el programa. La primera semana espera en el día en que empieza el programa y mi entrenador puede mover una sesión dentro de su semana, así que quien toma un lunes, miércoles y viernes un martes ve ese martes la sesión que le espera, y no un día de descanso. Y el día es el de ahora: si la aplicación sigue abierta al pasar la medianoche, Inicio pasa al día nuevo.
 
 ### HU-SP-100 — Elegir mi primer programa
 
@@ -2211,6 +2221,9 @@ presenta con la tarjeta de Hoy, que es además lo que va a ver cada mañana si a
 1. Desde cualquier pantalla llego a lo principal: hoy, entrenar, mi historial, mi perfil.
 2. Si estoy entrenando, la sesión en curso está siempre a un toque, aunque me haya ido a otra parte.
 3. Lo que no tengo contratado o no aplica a mi caso **no aparece como una pantalla vacía**: simplemente no está.
+4. *Añadido el 26 de diciembre de 2026.* **La barra tiene cinco destinos, en este orden: Entrenamiento, Comida, Inicio, Progreso y Perfil.** Inicio va en el centro, lleva la marca de Allfit One y es donde abre la aplicación; «Atrás» desde cualquier otra pestaña vuelve a él.
+5. *Añadido el 26 de diciembre de 2026.* **La barra no lleva palabras.** Cada pantalla dice su nombre arriba, y ese nombre sigue llegando a quien usa un lector de pantalla.
+6. *Añadido el 26 de diciembre de 2026.* **El asistente no tiene un destino en la barra.** Habla dentro de las pantallas donde ya estoy —Inicio y Progreso enseñan su última nota— y sus notas completas se abren desde ahí.
 
 ### HU-SP-091 — Ver mis avisos
 
