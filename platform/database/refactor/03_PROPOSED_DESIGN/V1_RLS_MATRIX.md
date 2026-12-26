@@ -696,13 +696,30 @@ Es el dominio donde una policy mal escrita produce una fuga real. Todas sus fich
 | Resto | — | — | — | — |
 
 - **Condición RLS** — En `consent_events`: `person_id = access_control.person()` **OR** (`organization_id = access_control.org()` **AND** existe `service_relationships(id=relationship_id, organization_id=access_control.org())`). `invitation_scope_options` hereda el acceso de `identity.invitation_intents`/`invitations` y no admite DML directo. La organización ve **estado**, nunca contenido amparado.
-- **Grants mínimos** — `allfit_api`: `SELECT`; `INSERT` solo mediante `identity.decide_invitation_intent`. Sin `UPDATE` ni `DELETE`: el evento de consentimiento es evidencia inmutable.
+- **Grants mínimos** — `allfit_api`: `SELECT`; `INSERT` solo mediante `identity.decide_invitation_intent`. Sin `UPDATE` ni `DELETE`: el evento de consentimiento es evidencia inmutable. **Desde `TECH-452`** también mediante `privacy.decide_my_scope_request`: el evento responde una opción de invitación o una opción de solicitud, exactamente una (`ck_consent_events_origin`).
 - **Índice para la policy** — `consent_events`: `(person_id, decided_at DESC)`, `(relationship_id, scope_code, decided_at DESC)`, `(organization_id, decided_at DESC)`; `invitation_scope_options`: único `(invitation_intent_id,scope_code)`.
 - **`T-CONSENT-1` (positiva)** — Rechazar o revocar conserva la evidencia sin dejar grant activo.
-- **Nota (`TECH-29`)** — Revocar no escribe aquí: un `CONSENT_EVENT` responde una opción de invitación y una revocación no responde ninguna. Su evidencia es el `DATA_GRANT` revocado, inmutable, más `privacy.grant_revoked.v1` (`OP-PRV-005`).
+- **Nota (`TECH-29`)** — Revocar no escribe aquí: un `CONSENT_EVENT` responde una opción de invitación o de solicitud y una revocación no responde ninguna. Su evidencia es el `DATA_GRANT` revocado, inmutable, más `privacy.grant_revoked.v1` (`OP-PRV-005`).
 - **`T-CONSENT-2` (positiva)** — El evento conserva el **snapshot exacto** que se presentó a la persona, aunque después se publique otra versión del scope.
-- **`T-CONSENT-3` (negativa)** — Ningún endpoint Studio crea opciones para una relación activa; un scope rechazado o revocado no reaparece como pendiente.
+- **`T-CONSENT-3` (negativa)** — Ningún endpoint Studio crea opciones **de invitación** para una relación activa ni concede un scope. Sobre una relación activa Studio solo puede crear una `SCOPE_REQUEST` (abajo), que no concede nada hasta que ella responde. Un scope rechazado o revocado no reaparece como pendiente, y no puede pedirse de nuevo durante treinta días.
 - **`T-CONSENT-4` (positiva)** — Una confirmación puede aceptar la relación y cualquier subconjunto de scopes; produce un evento por opción y grants solo para las concedidas.
+
+#### `SCOPE_REQUEST` · `SCOPE_REQUEST_OPTION`
+
+Added with TECH-452 (migration `20270117090000_a_gym_asks_a_client_for_more_and_she_decides.sql`): what the professional who attends a client asks her to share on a relationship already active.
+
+| Actor | SELECT | INSERT | UPDATE | DELETE |
+| --- | --- | --- | --- | --- |
+| `A2` | Hers | — | Her answer to each option; closes her request | — |
+| `A3`–`A5` | Those of their organization | Only through `privacy.request_scopes`, by whoever attends her and holds `invite_clients` | Only the lapse of a request to `expired` | — |
+| Resto | — | — | — | — |
+
+- **RLS condition** — `scope_requests`: select and update for `person_id = access_control.person()` **OR** `organization_id = access_control.org()`; insert only with `organization_id = access_control.org()`. `scope_request_options`: select for whoever may read the parent; insert only when the parent belongs to `access_control.org()`; update only when the parent's person is `access_control.person()`. Both tables enable and force RLS.
+- **Why not the older pattern** — The write policies of `consent_events` and `data_grants` check `access_control.actor_kind() is not null`, which is always true: without an actor it answers `'anonymous'`. They rest on the closed functions alone. The new tables carry policies that decide.
+- **Minimum grants** — `allfit_api` has no privilege on either table; it executes `privacy.request_scopes`, `privacy.read_scope_requests`, `privacy.list_my_scope_requests` and `privacy.decide_my_scope_request`. Who attends her is decided inside (`privacy.require_attending_professional`), not by the policy: the policy bounds the organization, the function the person.
+- **Index for the policy** — `scope_requests`: `(person_id, status)`, `(organization_id, created_at DESC)`, unique partial `(relationship_id) WHERE status = 'pending'`.
+- **`T-PRV-ASK-01` (37)** — Positive: the attending professional asks; she reads hers; the organization reads its own. Negative: a colleague who does not attend her, a member without `invite_clients`, another gym and a request in somebody else's name; somebody else and another gym read nothing; only the organization inserts a request or an option; the gym cannot fill in her answer and nobody else closes her request.
+- **`T-PRV-ANSWER-01` (32)** — Positive: she answers hers and the grant is inserted or raised. Negative: somebody else's request reads as not found; an answered, lapsed or ended one cannot be answered; a decided option cannot change.
 
 #### `DATA_GRANT`
 
@@ -1448,6 +1465,8 @@ Un índice que solo existe para consultas de negocio no basta: la condición RLS
 | `RELATIONSHIP_PROFESSIONAL_ASSIGNMENT` | `(relationship_id, status, valid_from, valid_to)`; único parcial de titular efectivo | `access_control.effective_assignment` |
 | `CONSENT_EVENT` | `(person_id, decided_at DESC)`; `(relationship_id, scope_code, decided_at DESC)`; `(organization_id, decided_at DESC)` | Estado para persona y organización |
 | `INVITATION_SCOPE_OPTION` | `UNIQUE (invitation_intent_id, scope_code)` | Una opción exacta por scope dentro de la intención de relación |
+| `SCOPE_REQUEST` | único parcial `(relationship_id) WHERE status = 'pending'`; `(person_id, status)`; `(organization_id, created_at DESC)`; `(relationship_id, created_at DESC)` | Una sola solicitud en espera por relación; las suyas y las de la organización |
+| `SCOPE_REQUEST_OPTION` | `UNIQUE (scope_request_id, scope_code)` | Una opción exacta por scope dentro de la solicitud |
 | `DATA_GRANT` | único parcial `(relationship_id, scope_code) WHERE status IN ('active','frozen')`; `(person_id, status)`; `(organization_id, status)`; parcial frozen con corte | Lookup live/frozen y unicidad efectiva |
 | `SESSION_VISIBILITY_DENIAL` | único `(executed_session_id, relationship_id)`; `(relationship_id, status)` | Denegación antes de proyectar y de agregar |
 | `EXECUTED_SESSION` | `(person_id, started_at DESC)`; `(context_relationship_id, started_at DESC)` | Listados y evaluación de denegación en lote |

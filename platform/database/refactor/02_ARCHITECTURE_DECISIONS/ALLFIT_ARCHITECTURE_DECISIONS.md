@@ -3228,6 +3228,11 @@ La persona puede revocar un grant `frozen`. La transición `frozen → revoked`:
 
 Volver a compartir exige relación y consentimiento nuevos. La eliminación de cuenta aplica además la anonimización definida por ADR-005.
 
+> **Amended by TECH-452 (owner's decision, 2026-12-25).** Sharing again still needs a new
+> consent, but no longer a new relationship: the professional who attends her may ask again,
+> not before thirty days, and her yes opens a new grant (`OP-PRV-026`, `OP-PRV-029`). The
+> revoked grant is never reopened.
+
 #### 8. Field-set histórico
 
 `scope_resource_rules.historical_readable` define un subconjunto del field-set aceptado:

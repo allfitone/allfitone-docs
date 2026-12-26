@@ -742,8 +742,11 @@ ti— y esta dice **dónde y cómo** ocurre.
 La relación y los grants se deciden dentro de la misma confirmación, pero son
 decisiones distintas. **Aceptar la relación no concede por sí solo ninguna
 categoría.** Veo antes cada scope, su finalidad, versión y nivel de acceso, y
-acepto o rechazo cada uno de forma independiente. No me llegan solicitudes
-adicionales después.
+acepto o rechazo cada uno de forma independiente.
+
+Después, el profesional que me atiende puede **pedirme** algo más (`HU-SP-134`).
+Pedirlo no le da nada: decido yo, permiso por permiso, y mientras no responda
+todo sigue como estaba.
 
 Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera y
 **esconder** una sesión concreta.
@@ -809,6 +812,33 @@ Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera 
 > enterarse. El historial de la relación dice cuándo dejé de compartirla. El criterio 6
 > todavía no aplica: las consultas del historial de una relación terminada aún no existen,
 > así que no hay ninguna que cerrar. Al gimnasio no se le avisa.
+
+### HU-SP-134 — Decidir lo que un gimnasio me pide después
+
+**Como** persona que ya tiene una relación con un gimnasio
+**quiero** decidir yo cuando me piden compartir algo más
+**para** que nadie amplíe lo que ve de mí sin que yo lo acepte.
+
+`E-SP-04` · imprescindible
+
+**Criterios**
+
+1. Veo quién me lo pide, qué categoría y en qué nivel, con la misma claridad que en la invitación: qué incluye, para qué y si es lectura o también cambios a mi plan.
+2. Si ya comparto esa categoría en lectura, veo que lo que me piden es **subir el nivel**, no empezar a compartirla.
+3. Respondo cada permiso por separado y confirmo todas mis respuestas en una sola acción. Lo que no acepto queda rechazado.
+4. **Mientras no responda, no cambia nada.** No responder nunca cuenta como aceptar.
+5. Si digo que no, lo que ya compartía sigue igual: rechazar un nivel más alto no me quita la lectura.
+6. Si digo que sí a un nivel más alto, el permiso que ya tenía sube. Si digo que sí a una categoría nueva, empieza a compartirse desde ese momento.
+7. Una solicitud que no respondo en siete días vence sola.
+8. Si rechazo algo, no me lo vuelven a pedir durante treinta días.
+9. Lo que acepté aquí lo puedo quitar después como cualquier otro permiso (`HU-SP-031`).
+10. Mi respuesta queda guardada con el texto exacto que se me presentó.
+
+> **Implemented (TECH-452).** `GET /space/v1/scope-requests` (`OP-PRV-028`) and `POST
+> /space/v1/scope-requests/{scopeRequestId}/decision` (`OP-PRV-029`). In Space a request
+> that waits is a row on «Hoy» and on «Tus gimnasios», and its screen takes an answer per
+> category and one confirmation. No notice reaches her phone: the request waits until she
+> opens Space. Seven and thirty days are defaults of the build, not yet a product decision.
 
 ### HU-SP-032 — Ocultar una sesión propia para una organización
 
@@ -2649,7 +2679,7 @@ Nota del 25 de diciembre de 2026: mientras el asistente solo esté abierto al eq
 | `E-SP-01` Registro y onboarding | `HU-SP-006` – `HU-SP-015`, `HU-SP-096` – `HU-SP-099`, `HU-SP-101` | 12 de 15 |
 | `E-SP-02` Invitaciones y relaciones | `HU-SP-016` – `HU-SP-020`, `HU-SP-095` | 3 de 6 |
 | `E-SP-03` Perfil, cuerpo y salud | `HU-SP-021` – `HU-SP-028` | 2 de 8 |
-| `E-SP-04` Mis datos y quién los ve | `HU-SP-029` – `HU-SP-036` | 6 de 8 |
+| `E-SP-04` Mis datos y quién los ve | `HU-SP-029` – `HU-SP-036`, `HU-SP-134` | 7 de 9 |
 | `E-SP-05` Agenda y asignaciones | `HU-SP-037` – `HU-SP-041` | 5 de 5 |
 | `E-SP-06` Contenido de entrenamiento propio | `HU-SP-042` – `HU-SP-050`, `HU-SP-102` – `HU-SP-107`, `HU-SP-110` | 5 de 16 |
 | `E-SP-07` Registro de ejecución | `HU-SP-051` – `HU-SP-056`, `HU-SP-111` | 6 de 7 |
@@ -2664,7 +2694,7 @@ Nota del 25 de diciembre de 2026: mientras el asistente solo esté abierto al eq
 | `E-SP-16` Hoy y navegación | `HU-SP-089` – `HU-SP-094`, `HU-SP-100` | 4 de 7 |
 | `E-SP-17` Lista de espera y lanzamiento | `HU-SP-115` – `HU-SP-123` | 9 de 9 |
 | `E-SP-18` Asistente | `HU-SP-124` – `HU-SP-133` | 0 de 10 |
-| **Total** | **131 historias** | **69 imprescindibles** |
+| **Total** | **132 historias** | **70 imprescindibles** |
 
 El camino mínimo para lanzar es: crear cuenta y entrar, activar el Fitness ID,
 ver qué toca hoy, entrenar y registrarlo aunque no haya señal, ver el historial,

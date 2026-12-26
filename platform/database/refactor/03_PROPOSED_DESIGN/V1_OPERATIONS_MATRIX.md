@@ -1962,7 +1962,7 @@ Added with TECH-403. Built in migrations `20261219170000_a_studio_organization_w
 | **Offline / concurrencia** | Falla cerrada |
 | **Información sensible** | Contacto de la persona invitada |
 | **Evento de dominio** | `relationship.client_invited.v1` |
-| **Reglas** | No crea persona, cuenta, relación, grant ni asignación. La persona decidirá relación, programa y cada scope de forma independiente en una sola confirmación (`OP-IDN-009`). Las opciones quedan fijadas al emitir; Studio no puede añadirlas o volver a pedirlas después sobre una relación activa |
+| **Reglas** | No crea persona, cuenta, relación, grant ni asignación. La persona decidirá relación, programa y cada scope de forma independiente en una sola confirmación (`OP-IDN-009`). Las opciones quedan fijadas al emitir; Studio no puede añadir opciones a la invitación después. Sobre la relación ya activa, lo que falte se pide con `OP-PRV-026` y lo decide ella (`TECH-452`) |
 | **Falla cerrada** | Versión de programa no publicada, rechazo de toda la invitación |
 | **Implemented (program, STUDIO-16)** | `identity.issue_client_invitation` gains three trailing arguments, `p_program_version_id`, `p_program_starts_on` and `p_program_timezone`, defaulting to null (migration `20261106090000_an_invitation_can_offer_a_first_program.sql`). The surface is `POST /studio/v1/organizations/{orgId}/client-invitations` with an optional `program` object, not the team invitations route. Decided with the product owner on 2026-11-04: **only a member with `assign_programs` (a coach) proposes a program**, and staff, administrators and owners who do not coach get `403`; the "compatible level" is **`relationship_training` at `contribute`**, else `422` `/scopes`. The version must be `published`, of a program this organization owns and not archived, held `for share` until the invitation commits so a retirement cannot slip in between (`22023` `["program-version"]`); the start must be today or later in the proposed zone. Every refusal refuses the whole invitation. The program enters `proposal_hash`, so the same scopes with another program, none, or another start issue a new invitation; reusing a pending equal one stays as before. The projection adds `program_proposal`. |
 
@@ -2320,6 +2320,10 @@ Reglas que gobiernan todo el dominio:
 | `OP-PRV-023` | Ver qué nos autorizó cada persona | Consulta | `A3`–`A5` con capacidad de directorio |
 | `OP-PRV-024` | List legal holds | Consulta | `A12` con `manage_privacy_requests` |
 | `OP-PRV-025` | List historical access cases | Consulta | `A3`–`A5`: every case with `manage_historical_access`, otherwise only the cases that authorize them |
+| `OP-PRV-026` | Ask a client for more than she shares | Comando | `A3`–`A5` who attend her, with `invite_clients` |
+| `OP-PRV-027` | Read what could be asked of a client | Consulta | `A3`–`A5` who attend her, with `invite_clients` |
+| `OP-PRV-028` | List what her gyms ask her to share | Consulta | `A2` |
+| `OP-PRV-029` | Answer a scope request | Comando | `A2` |
 
 ---
 
@@ -2337,7 +2341,7 @@ Reglas que gobiernan todo el dominio:
 | **Offline / concurrencia** | Falla cerrada. La invalidación es inmediata y sin ventana: no existe un SLA de propagación tolerado |
 | **Información sensible** | Corta el acceso a la categoría revocada |
 | **Evento de dominio** | `privacy.grant_revoked.v1` |
-| **Reglas** | Revocar elimina acceso en vivo e histórico, **no** el dato del Fitness ID. La transición `frozen → revoked` es inmediata y el grant anterior nunca se reactiva; volver a compartir exige relación y consentimiento nuevos. Revocar `body_progress` bloquea al tercero sin borrar las mediciones. Los `ACCESS_EVENT` anteriores permanecen: son evidencia, no acceso. Revocar un scope no revoca los demás |
+| **Reglas** | Revocar elimina acceso en vivo e histórico, **no** el dato del Fitness ID. La transición `frozen → revoked` es inmediata y el grant anterior nunca se reactiva; volver a compartir exige un consentimiento nuevo: con una relación nueva o, desde `TECH-452`, aceptando una solicitud del profesional que la atiende (`OP-PRV-029`), que abre un grant nuevo y no antes de treinta días. Revocar `body_progress` bloquea al tercero sin borrar las mediciones. Los `ACCESS_EVENT` anteriores permanecen: son evidencia, no acceso. Revocar un scope no revoca los demás |
 | **Falla cerrada** | Si la invalidación de derivados no puede confirmarse, la revocación se revierte y se reintenta: nunca se reporta revocado algo que sigue siendo legible |
 | **Implementado** | `privacy.revoke_my_grant` (migración `20261022120000`) sobre `POST /space/v1/consents/{grantId}/revocation` (`revokeConsentGrant`), sin cuerpo. Un grant propio `active` o `frozen` pasa a `revoked` con `revoked_at`; solo ese, los demás no se mueven, y nada se borra (`ADR-012`). Un grant congelado por una relación terminada también se revoca (`ADR-023`). El trigger de transición existente impide reabrirlo: volver a compartir exige un consentimiento nuevo (`ADR-007`). Grant ajeno o inexistente: `P0002` → `404`, sin distinguirlos. Ya revocado por otro comando: `P0004` → `409`. Un reintento con la misma `Idempotency-Key` devuelve la misma respuesta con `Idempotent-Replay`. En la misma transacción escribe `privacy.grant_revoked.v1` en el outbox con `grant_id`, `relationship_id`, `organization_id`, `scope_code`, `scope_version` y `revoked_at`, nunca contenido amparado. **Desviación: no escribe `CONSENT_EVENT`.** `privacy.consent_events` registra respuestas a una opción de invitación —`decision` `accepted \| rejected` y FK obligatoria a la opción— y una revocación no responde ninguna. La evidencia es el propio grant, inmutable una vez revocado, más el evento del outbox. **Invalidación:** hoy no existe ninguna proyección ni caché sobre grants y cada lector comprueba el estado del grant en la misma sentencia, así que el corte es inmediato (`HU-SP-031`, criterio 2); quien añada una proyección o caché tendrá que invalidarla aquí. **Todavía no** cierra `HISTORICAL_ACCESS_CASE`: la tabla no existe y no hay nada que cerrar (`HU-SP-031`, criterio 6). Avisar a la organización no forma parte de esta operación. El historial de la relación (`OP-REL-014`) muestra `grant_revoked` |
 | **As implemented (STUDIO-54..56)** | The «todavía no» above no longer holds. Since migration `20261116090000_a_case_opens_the_frozen_history.sql`, the trigger `trg_data_grants_after_update_historical_cases` (`privacy.close_cases_of_revoked_grant_tg`, `after update of status`, only `frozen → revoked`) closes every open historical access case of the relationship in the same transaction. Each closes with `closed_reason = 'grant_revoked'` and `closed_at` at the revocation, or `expired` at its `expires_at` if its hours had already run out, and enqueues `privacy.historical_access_case_closed.v1`. Revoking an `active` grant closes nothing, because an active relationship has no case. `HU-SP-031` criterion 6 is met (`T-PRV-HIST-AUTO-04..06`, `T-PRV-HIST-API-28`, `historical-access-case-concurrency.test.ts`) |
@@ -2706,6 +2710,80 @@ Added with STUDIO-54..56: ADR-023 has managers open and close cases, and an auth
 | **Reglas** | A member with `manage_historical_access` sees every case of the organization (`historical_access_cases_select_manager`); any other member sees only the cases that authorize them (`historical_access_cases_select_authorized`); staff and other coaches see none. A case past its hours reads as `expired` before anyone closes it, and cannot be used |
 | **Falla cerrada** | Without a live membership, `42501` → `403`. A malformed `relationship_id`, page size or cursor is `400` before the database |
 | **Implemented (STUDIO-54..56)** | `privacy.list_historical_access_cases(person, organization, relationship, limit, cursor_opened_at, cursor_id)` returning `(id, opened_at, document)`, migration `20261116090000_a_case_opens_the_frozen_history.sql`, answered as `HistoricalAccessCasePage`. The policies decide which rows; the function only sets the membership context and pages. No recent sign-in is required. Index: `idx_historical_access_cases_organization_opened (organization_id, opened_at desc, id desc)`. Tests: `T-PRV-HIST-LIST-01..05`, `T-PRV-HIST-EXP-01` and `studio-historical-access.test.ts` |
+
+#### `OP-PRV-026` — Ask a client for more than she shares
+
+Added with TECH-452. Until 2026-12-25 a permission could only be offered inside the invitation: a client invited without a program shared her training as `read`, and nothing short of ending the relationship could raise it. The owner decided a gym may ask afterwards and she decides.
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando |
+| **Superficie** | `POST /studio/v1/organizations/{organizationId}/relationships/{relationshipId}/scope-requests` |
+| **Actor** | `A3`–`A5` with a live membership, the capability `invite_clients` and the effective assignment of that relationship |
+| **Filtros obligatorios** | The organization and the relationship of the route |
+| **Transacción** | One: validates, marks a lapsed request `expired`, inserts the request and one option per category, enqueues the event |
+| **Idempotencia** | `Idempotency-Key` (UUID v4) and `Command-Id` (UUID v7); the hash covers method, path and body. A replay answers the same request with `Idempotent-Replay: true` |
+| **Paginación y orden** | N/A |
+| **Offline / concurrencia** | `no-store`. `uidx_scope_requests_pending` lets one request wait per relationship; the loser of a race gets `AF409` |
+| **Información sensible** | Which categories and levels are asked. Nothing a category covers, so it writes no `ACCESS_EVENT` |
+| **Evento de dominio** | `privacy.scopes_requested.v1`: request, relationship, organization, scope codes and expiry. No worker consumes it yet |
+| **Reglas** | The body is `{ scopes: [{ scope_code, access_level }] }`, one to seven, each category once. **The wording is never the caller's**: name, description, version and purpose are read from the latest published version and `privacy.scope_presentations` and frozen in the option. Only more than she shares may be asked: a category with no live grant, or `contribute` where she shares `read` and the version admits it (`IX-06`). The request waits seven days. A category she declined or revoked cannot be asked again for thirty days. Nothing she shares changes |
+| **Falla cerrada** | `42501` → `403` (not a member, or no `invite_clients`). `P0002` → `404` (a client the caller does not attend reads as one who does not exist). `22023` → `422` (unknown or repeated category, already shared at that level, level not admitted). `AF409` (a request already waits), `AF429` (her no is under thirty days old; the detail names the category) and `55000` (the relationship ended) → `409`. `40001` → `409 idempotency-in-progress` with `Retry-After: 1` |
+| **Implemented (TECH-452)** | `privacy.request_scopes(person, organization, relationship, scope_options, idempotency_key, command_id, request_hash)` returning `(result, replayed)`, migration `20270117090000_a_gym_asks_a_client_for_more_and_she_decides.sql`, answered `201 ScopeRequest`. Seven and thirty days are defaults of the build. Tests: `T-PRV-ASK-01` (37), `T-PRV-API-ASK-01..11`, `T-PRV-ASK-INT-01..03` |
+
+#### `OP-PRV-027` — Read what could be asked of a client
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Consulta |
+| **Superficie** | `GET /studio/v1/organizations/{organizationId}/relationships/{relationshipId}/scope-requests` |
+| **Actor** | The same as `OP-PRV-026` |
+| **Filtros obligatorios** | The organization and the relationship of the route |
+| **Transacción** | One, read only, with no domain writes |
+| **Idempotencia** | N/A |
+| **Paginación y orden** | None: the seven categories of the catalogue, one request waiting and the last one answered |
+| **Offline / concurrencia** | `private, no-store` |
+| **Información sensible** | The state of each permission, never its content |
+| **Evento de dominio** | Ninguno |
+| **Reglas** | Per category: the level she shares (`shared_access_level`), the levels that may be asked (`requestable_access_levels`, empty when there is nothing more to ask) and, after a no or a revocation, since when it may be asked again (`blocked_until`). `pending` is the request that waits; one past its seven days reads as none. `last_answered` carries her answer per category. This is how Studio tells apart the three refusals `OP-PRV-026` answers as `409` |
+| **Falla cerrada** | `42501` → `403`; `P0002` → `404`; `55000` (the relationship ended) → `409` |
+| **Implemented (TECH-452)** | `privacy.read_scope_requests(person, organization, relationship)` returning `jsonb`, answered as `RelationshipScopeRequestState`. Tests: `T-PRV-ASK-01`, `T-PRV-API-ASK-01..03` |
+
+#### `OP-PRV-028` — List what her gyms ask her to share
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Consulta |
+| **Superficie** | `GET /space/v1/scope-requests` |
+| **Actor** | `A2`, for herself |
+| **Filtros obligatorios** | The person of the session |
+| **Transacción** | One, read only |
+| **Idempotencia** | N/A |
+| **Paginación y orden** | None; newest first. At most one per live relationship |
+| **Offline / concurrencia** | `private, no-store` |
+| **Información sensible** | Who asks, which categories and levels, and the level she already shares |
+| **Evento de dominio** | Ninguno |
+| **Reglas** | Only requests still open: not answered, not past their seven days, of a relationship still active. Each option carries the snapshot frozen when it was asked, the same shape an invitation option has, plus `shared_access_level` so Space can say «raise» instead of «start sharing» |
+| **Falla cerrada** | `42501` → `403` when the person is not the actor |
+| **Implemented (TECH-452)** | `privacy.list_my_scope_requests(person)`, answered as `SpaceScopeRequestList`. Tests: `T-PRV-ANSWER-01`, `T-PRV-API-ANSWER-01..02`, `T-PRV-ANSWER-INT-01` |
+
+#### `OP-PRV-029` — Answer a scope request
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando |
+| **Superficie** | `POST /space/v1/scope-requests/{scopeRequestId}/decision` |
+| **Actor** | `A2`, the person the request was made to |
+| **Filtros obligatorios** | The request of the route, hers |
+| **Transacción** | One: decides every option, writes one `CONSENT_EVENT` per option, inserts or raises the grants, closes the request, enqueues the event |
+| **Idempotencia** | `Idempotency-Key` and `Command-Id`; the hash covers the request and every answer. A replay answers the same decision with `Idempotent-Replay: true` |
+| **Paginación y orden** | N/A |
+| **Offline / concurrencia** | `no-store`. The request row is locked; an answered request cannot be answered again |
+| **Información sensible** | Her answers |
+| **Evento de dominio** | `privacy.scope_request_decided.v1`: request, relationship, organization and the categories accepted. No worker consumes it yet |
+| **Reglas** | The body is `{ scope_decisions: { <scope_code>: accepted \| rejected } }`. Every option is decided at once; a category left out is a no. **A yes to a category she did not share inserts a grant. A yes to a higher level raises the grant she already has in place**: same grant, same `granted_at`, now with the new level, version, purpose and consent event. A no changes nothing. A grant she revoked while the request waited stays revoked and a yes opens a new one. Each answer is a `CONSENT_EVENT` whose origin is the request option |
+| **Falla cerrada** | `P0002` → `404` (somebody else's request reads as one that does not exist). `22023` → `422` (an answer naming what was not asked). `23514` (already answered or lapsed) and `55000` (the relationship ended) → `409`. `42501` → `403` |
+| **Implemented (TECH-452)** | `privacy.decide_my_scope_request(person, scope_request, scope_decisions, idempotency_key, command_id, request_hash)` returning `(scope_request_id, status, relationship_id, organization_id, granted_scope_codes, replayed)`, answered as `SpaceScopeRequestDecision`. After her yes `planning.require_training_grant(…, 'contribute')` passes and `OP-PLN-010` assigns. Tests: `T-PRV-ANSWER-01` (32), `T-PRV-API-ANSWER-03..09`, `T-PRV-ANSWER-INT-02..03` |
 
 ### 7.5 Catálogo
 
