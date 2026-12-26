@@ -5649,6 +5649,8 @@ never a technical name. Rules that govern the whole domain:
 | `OP-ITL-025` | Read whether the assistant watches my client | Query | `A3` |
 | `OP-ITL-026` | Read and set my daily email in Studio | Query and command | `A3` |
 | `OP-ITL-027` | Read how the assistant is doing | Query | `A10` |
+| `OP-ITL-028` | Ask for a meal that brings me nearer to my protein | Command | `A2` |
+| `OP-ITL-029` | Add a suggested meal as a meal of mine | Command | `A2` |
 
 ---
 
@@ -6110,6 +6112,40 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | None, and no `access_events` row: there is nobody in a sum to have been read |
 | **Rules** | Decided is confirmed or dismissed; what expired is counted apart. Unadjusted is asked of the confirmed ones that still hold values; improved, of those with an outcome other than `unknown`; useful, of the notes with a reaction. A share or a time with nothing behind it is null. A line with one to four people behind it is `below_threshold` with every figure null, and so are both sides when one is small, and every kind of a side whose small kinds are under five people together. Story `HU-BO-040` |
 | **Fails closed** | Without the role or the duty, or through the session of somebody else, `403` |
+
+#### `OP-ITL-028` — Ask for a meal that brings me nearer to my protein
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `POST /space/v1/intelligence/meal-suggestions`, with the zone of the device, the language and which meal of the day (`breakfast`, `lunch`, `dinner` or `snack`) |
+| **Actor** | `A2`, with the AI consent in force and, once the assistant is open beyond the team, a plan that opens `meal_suggestions` |
+| **Required filters** | Own person. Her day, in the zone sent |
+| **Transaction** | Two, with the model between them. `intelligence.begin_meal_suggestion` decides, reads her day and opens the run under the person's advisory lock; `intelligence.finish_meal_suggestion` closes it and keeps the meal. None is open while the model is asked |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`. The run's id is the `Command-Id`: a request sent again answers what its run became and asks no model twice. Asking for another is a new command |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. Two requests at once for the last place under the ceiling: one takes it, the other is over the ceiling. The same request sent again while the model is asked waits (`409`) |
+| **Sensitive information** | The request carries none. The model is shown the context contract `meal-suggestion/1` and nothing else: the meal of the day, the protein her goal still asks for, the energy her day has room for, and up to thirty foods she has logged, each as a reference (`f1`…) with its name, the amount she usually has and what that amount carries. No identity, no date and no identifier. Neither the context nor the answer is logged |
+| **Domain event** | None |
+| **Rules** | Only foods of the catalogue she has logged herself; the platform keeps no allergy and nothing she does not eat. The model answers a title and between one and four references, and no figure: a digit, a link, markup or a health claim in the title, a reference that is not one of hers, or a combination already offered that day is a refused answer. The grams are worked out from the amounts she usually has, toward the protein left (sixty grams in one meal at most) and never past the energy her day has room for; every figure she reads is the catalogue's. Less than ten grams of protein left, or less than a hundred kilocalories of room, asks no model and answers `nothing-left`; no food of the catalogue logged, `nothing-logged`. The ceiling is eight a day in her zone unless her plan declares a number; a failed or refused run takes no place. The model is the one `intelligence.model_routes` names for the role `meal-suggestion`, there only after its evaluation passed (ADR-057, decision 6). A suggestion is kept thirty days, and goes when she withdraws her consent or her account is erased. It does not change her goal. Reads go through `nutrition.read_my_goals`, `nutrition.read_daily_summaries` and `nutrition.read_my_logged_foods`, as herself. Story `HU-SP-135` |
+| **Fails closed** | While no model is routed for the role, or once the role spent what it may in a day, `503`, before anything is decided or read. Without a plan that opens it, `403 plan-limit-reached` naming `meal_suggestions` (`AF402`). Without the consent in force, `403 consent-required` (`AF432`). Over the ceiling, `429` with `renews_at`. An unknown zone, `422`. A model that does not answer, an answer that may not be shown, or a meal PostgreSQL will not keep, `503`, and nothing is kept. Sent again after its suggestion is gone, `410`. Another person, `403` |
+
+#### `OP-ITL-029` — Add a suggested meal as a meal of mine
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `POST /space/v1/intelligence/meal-suggestions/{suggestionId}/meal`, with the zone of the device |
+| **Actor** | `A2` |
+| **Required filters** | Own person, own suggestion |
+| **Transaction** | `intelligence.add_suggested_meal`, which records the meal through `nutrition.record_meal` as herself and marks the suggestion added |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`. The meal's id is the `Command-Id`: the same request again answers the same meal |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. The suggestion's row is locked: of two requests at once, one adds it and the other finds it added |
+| **Sensitive information** | The request names the suggestion and the zone, and nothing of what was eaten |
+| **Domain event** | Those of `OP-NUT-001`: it is a meal like any other |
+| **Rules** | The meal is recorded now, with the foods and the grams the suggestion kept and the nutrients the catalogue gives for them, origin `catalog`. The answer is the meal as `OP-NUT-001` answers it, with its `ETag` and `Location`, so she corrects or deletes it through `OP-NUT-003` and `OP-NUT-004`. A suggestion becomes a meal once, and only on the day it was put together for. Story `HU-SP-135` |
+| **Fails closed** | A suggestion of another person, or one that does not exist, `404`. Already added, another day, or a food the catalogue withdrew since, `409`. Sent again after she deleted the meal, `410`. An unknown zone, `422` |
 
 ## 8. Catálogo de eventos de dominio
 
