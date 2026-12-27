@@ -259,7 +259,7 @@ ni el contenido consultado. Si la auditoría falla, la lectura no ocurre.
 3. Veo cuánto puede gastar cada función en un día y cuánto lleva hoy. La que no tiene tope lo dice.
 4. Lo que cuesta menos de un centavo se lee así, nunca como cero.
 5. El día y el mes cambian a medianoche UTC, las siete de la noche en Colombia.
-6. El reconocimiento de comida por foto no está incluido, y la pantalla lo dice.
+6. El gasto incluye la comida reconocida por foto, con su propia línea. Se cuenta desde que `TECH-344` está en producción; lo anterior solo está en la factura de AWS.
 7. Si el gasto no se puede leer, las cinco cifras siguen en pantalla y puedo reintentar.
 8. Solo hay sumas: ninguna cifra lleva a una persona. Consultarlo no se registra.
 9. Exige el deber `view_platform_metrics`.

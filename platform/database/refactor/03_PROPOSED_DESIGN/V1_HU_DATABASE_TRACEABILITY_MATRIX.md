@@ -96,7 +96,9 @@ Este compromiso no afirma que las 86 HU estén implementadas. Una HU cuenta como
 > (`HU-BO-040`, `OP-ITL-027`), with its screen.
 >
 > allfitone#478 adds what the models cost, by role and model, to that screen (`HU-BO-041`,
-> `OP-ITL-033`), an AWS budget for the models alone and five alarms.
+> `OP-ITL-033`), an AWS budget for the models alone and five alarms. allfitone#480 adds food read
+> from a photo to it, and has the photo and the weekly summary take their model from
+> `intelligence.model_routes`.
 >
 > On 25 December 2026 the owner ordered the screens and approved their design.
 > allfitone-design-system#117 gives the assistant its mark, its card and its line

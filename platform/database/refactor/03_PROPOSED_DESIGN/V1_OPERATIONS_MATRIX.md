@@ -5487,19 +5487,20 @@ Regla que gobierna todo el dominio: **la persona escribe su registro; el profesi
 
 | Campo | Valor |
 | --- | --- |
-| **Tipo** | Consulta con proveedor externo; no escribe nada |
+| **Tipo** | Consulta con proveedor externo; no guarda nada de la foto ni de lo reconocido, solo cuántas van y lo que costó |
 | **Superficie** | `POST /space/v1/nutrition/recognitions` |
 | **Actor** | `A2` |
 | **Filtros obligatorios** | Consentimiento de reconocimiento vigente (`OP-NUT-017`) |
-| **Transacción** | Sanear la foto (sin EXIF, 1024 px), reconocer con el modelo configurado, validar la respuesta y cruzarla con el catálogo (`nutrition.match_foods`) |
-| **Idempotencia** | N/A: no guarda estado |
+| **Transacción** | Sanear la foto (sin EXIF, 1024 px), reconocer con el modelo de la ruta `food-recognition`, validar la respuesta y cruzarla con el catálogo (`nutrition.match_foods`) |
+| **Idempotencia** | N/A: cada foto es una petición nueva |
 | **Paginación y orden** | Ítems en el orden en que el modelo los devuelve |
-| **Offline / concurrencia** | Solo online; tiempo límite de 15 s |
+| **Offline / concurrencia** | Solo online; tiempo límite de 20 s |
 | **Información sensible** | `nutrition_media`, enviada a un encargado externo |
 | **Evento de dominio** | Ninguno |
 | **Reglas** | El modelo solo aporta nombre, unidades, gramos, confianza y dónde está cada alimento en la foto; los nutrientes salen del catálogo. Nombres que no son texto llano se descartan. Un ítem con poca confianza, sin alimento del catálogo o que es un plato completo junto a sus partes se marca para revisión. Un solo modelo por versión exacta, sin respaldo automático (`ADR-041`) |
-| **Falla cerrada** | Sin consentimiento, `403 consent-required`; foto inválida, `422`; proveedor caído, respuesta inválida o nada reconocible, `503 upstream-unavailable`, sin resultado parcial inventado |
+| **Falla cerrada** | Sin consentimiento, `403 consent-required`; foto inválida, `422`; ninguna ruta para el modelo, proveedor caído, respuesta inválida o nada reconocible, `503 upstream-unavailable`, sin resultado parcial inventado |
 | **Implemented (quota, TECH-405)** | At most thirty recognitions per account in any 24 hours. After the photo is sanitised and before it goes to the model, `nutrition.claim_recognition(person)` claims one and answers `0`, or claims nothing and answers the seconds until the oldest leaves the window; the API then answers `429 rate-limited` with `Retry-After` and the photo is not sent. `nutrition.meal_recognitions` keeps only the person and the time, one window per account (migration `20261219160000_thirty_meal_recognitions_a_day.sql`). Tests: `T-NUT-QUOTA-01`, `T-NUT-API-UNIT-33`, `T-NUT-API-18` |
+| **Implemented (route and cost, TECH-344)** | Two transactions, with the model between them. `nutrition.begin_recognition(person, contract)` answers `closed` with no route, `over-ceiling` with the seconds to wait, or `opened` with the run and the exact model; it claims through `claim_recognition`. `nutrition.finish_recognition(person, run, outcome, model, tokens in, tokens out)` closes the run in `intelligence.runs` as `answered`, `nothing-recognised`, `refused` or `unavailable`, and adds its cost to `intelligence.spend_days` under `food-recognition`. The run keeps nothing of the photo or of what was seen in it (migration `20270130090000_every_function_takes_its_model_from_its_route.sql`). Tests: `T-ITL-PHOTO-01`, `T-NUT-API-UNIT-36` to `T-NUT-API-UNIT-38` |
 
 #### `OP-NUT-017` — Consultar y aceptar el consentimiento de reconocimiento
 
@@ -5717,14 +5718,14 @@ never a technical name. Rules that govern the whole domain:
 | **Surface** | `POST /space/v1/intelligence/weekly-summaries`, with the Monday of the week, the zone of the device and the language |
 | **Actor** | `A2`, with a plan that opens `weekly_summary` and the AI consent in force |
 | **Required filters** | Own person. The current week or the one before, Monday to Sunday in the zone sent |
-| **Transaction** | Two, with the model between them. `intelligence.begin_weekly_summary` decides, reads and opens the run under the person's advisory lock; `intelligence.finish_weekly_summary` closes it and keeps the summary. None is open while the model is asked |
+| **Transaction** | Two, with the model between them. `intelligence.begin_weekly_summary` decides, reads, opens the run under the person's advisory lock and names the model of the route `weekly-summary`; `intelligence.finish_weekly_summary` closes it and keeps the summary. None is open while the model is asked |
 | **Idempotency** | `Idempotency-Key` and `Command-Id`. The run's id is the `Command-Id`: a request sent again answers what its run became and asks no model twice |
 | **Pagination and order** | N/A |
 | **Offline / concurrency** | Online only. Two requests at once for the last place under the ceiling: one takes it, the other is over the ceiling. The same request sent again while the model is asked waits (`409`) |
 | **Sensitive information** | The request carries none. The model is shown the context contract `weekly-summary/1` and nothing else: training and nutrition of two weeks and the active nutrition goal, with no identity, notes, body measures or health context. Neither the context nor the answer is logged |
 | **Domain event** | None |
 | **Rules** | One summary is kept a week; asking again replaces it. A week with nothing logged asks no model and answers so. The ceiling of a calendar week is what the plan declares in `weekly_summary` and three more tries; a plan that does not declare it opens it with Pro, for one (ADR-057, decision 4). A failed or refused run takes no place. The summary records the exact model and which of her data it was written from. Reads go through `execution.read_my_sessions_between`, `nutrition.read_daily_summaries` and `nutrition.read_my_goals`, as herself. Story `HU-SP-126` |
-| **Fails closed** | Without a plan that opens it, `403 plan-limit-reached` naming `weekly_summary` (`AF402`). Without the consent in force, `403 consent-required` (`AF432`). Over the ceiling, `429` with `renews_at`. A week that is neither, or an unknown zone, `422`. No model configured, a model that does not answer, or an answer that may not be shown, `503`, and nothing is kept. Sent again after its summary was deleted, `410`. Another person, `403` |
+| **Fails closed** | Without a plan that opens it, `403 plan-limit-reached` naming `weekly_summary` (`AF402`). Without the consent in force, `403 consent-required` (`AF432`). Over the ceiling, `429` with `renews_at`. A week that is neither, or an unknown zone, `422`. No route for the model (`closed`, before anything is read), a model that does not answer, or an answer that may not be shown, `503`, and nothing is kept. Sent again after its summary was deleted, `410`. Another person, `403` |
 
 #### `OP-ITL-005` — List my weekly summaries
 
@@ -6216,7 +6217,7 @@ never a technical name. Rules that govern the whole domain:
 | **Offline / concurrency** | Online only |
 | **Sensitive information** | None: money and counts of requests |
 | **Domain event** | None, and no `access_events` row: there is nobody in a sum to have been read |
-| **Rules** | Amounts in dollars with six decimals, so that what costs less than a cent is not lost. The ceiling of `weekly-summary` is null: nothing stops a summary for what it costs. Food recognised from a photo is not counted until its requests leave a line of spend (TECH-344). Story `HU-BO-041` |
+| **Rules** | Amounts in dollars with six decimals, so that what costs less than a cent is not lost. The ceilings of `weekly-summary` and `food-recognition` are null: nothing stops a summary or a photo for what it costs. Story `HU-BO-041` |
 | **Fails closed** | Without the role or the duty, or through the session of somebody else, `403` |
 
 ## 8. Catálogo de eventos de dominio

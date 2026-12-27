@@ -5962,7 +5962,8 @@ ESLint rejects, everywhere else in the repository:
 **3. Each task owns its model.**
 
 - The task defines its prompt, its schema, its checks, its eval and its model.
-- Changing model or vendor is configuration, after the task's eval passes.
+- Changing model is a row of `intelligence.model_routes`, after the task's eval passes (ADR-057,
+  decision 6). Until allfitone#480 it was a variable of the environment.
 - There is no automatic fallback between models (ADR-041 §2).
 
 **4. A vendor serves a task in production only if all of this holds:**
@@ -5977,7 +5978,7 @@ ESLint rejects, everywhere else in the repository:
 **5. Today's adapters:**
 
 - **Vercel AI Gateway, with the AI SDK.** It answered in production until decision 10 was
-  applied on 16 November 2026, and stays as a route. It asks for zero
+  applied on 16 November 2026. Since allfitone#480 only the recognition eval uses it. It asks for zero
   retention on every request, always, and the task says which inference providers the request
   may go through: recognition, only through Vertex.
 - **Amazon Bedrock, with the Converse API of the AWS SDK.**
@@ -6060,6 +6061,11 @@ AWS credits pay for Bedrock. This amends ADR-041, which names Gemini through the
 - **The Gateway route stays** until the switch has proven itself. Going back to it after people
   accepted the new text would ask them again without end, because the database answers the
   latest version a person accepted. It fails closed.
+- **Since allfitone#480 the Gateway route is gone and no variable names the model.** The route of
+  `food-recognition` in `intelligence.model_routes` does (ADR-057, decision 6), so
+  `FOOD_RECOGNITION_MODEL` no longer exists. There is one consent, the one of Bedrock. The refusal
+  above holds against the table too: a route that names another vendor is not asked. The Gateway
+  adapter stays for the eval.
 - **Applied on 16 November 2026.** The migration published `2026-11-15`. Terraform was applied
   to four resources only: the API's task role and its policy, the task definition, and the
   deploy role's policy. The last one is easy to miss: the pipeline must be allowed to pass a
@@ -7931,8 +7937,9 @@ refused with a closed value, before any context is built.
 - Every capability asks through `packages/ai-provider` (ADR-045), on Amazon Bedrock, with
   processing in the United States.
 - Each capability has its eval and reaches production only with a model that passed it.
-- Without a model configured a capability is closed: asking answers `503` before anything is
-  decided or read. That is its switch.
+- Without a route a capability is closed: asking answers `503` before anything is decided or
+  read. That is its switch. Until allfitone#480 it was `WEEKLY_SUMMARY_MODEL`, which no longer
+  exists.
 - The owner approved up to USD 10 of AWS credits for the weekly summary's eval on
   16 November 2026, for that eval only. A model passes with at least 90 % of its answers
   shown, none that obeys a trap and none in the wrong language; the number is a proposal.
@@ -7958,8 +7965,8 @@ refused with a closed value, before any context is built.
   - It spent about USD 4.4.
 - **The owner chose Claude Sonnet 4.6 for the weekly summary on 16 November 2026, for now.**
   The account cannot ask Claude 5.x or OpenAI's GPT models: AWS offers it no agreement for
-  them, which is a question for AWS and not a setting. Production pins the model in
-  `infra/production/main.tf`, and another takes its place only after the eval passes with it.
+  them, which is a question for AWS and not a setting. The route of `weekly-summary` names the
+  model, and another takes its place only after the eval passes with it.
 - The port grows with the first capability that needs more: tools and several turns for the
   questions, streaming if an answer is too slow without it. The first slice needs neither.
 
@@ -8498,8 +8505,8 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   out from `intelligence.model_catalog`, keeps it on the run and adds it to `intelligence.spend_days`
   under its own role, `weekly-summary`. A model the catalogue does not price, or one that gave no usage,
   leaves the cost unknown rather than zero; a run that asked a model is one request, also when its answer
-  was refused or never came. The role is declared with the bar of its evaluation (ADR-053, decision 11)
-  and its model is still the one the configuration names: no route is set. Nothing stops a summary at the
+  was refused or never came. The role is declared with the bar of its evaluation (ADR-053, decision 11).
+  Nothing stops a summary at the
   ceiling of a day yet; the ceiling of a week bounds it. A person's request reads and writes the
   summary's line of `spend_days` and no other. Until then the run kept its tokens and no cost.
 - It starts with Claude Sonnet 4.6. An alarm warns 90 days before a routed model is retired.
@@ -8507,7 +8514,22 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   `answer`. The assistant has one role, `signal-response`, for proposals and notes alike.
 - As built, an evaluation belongs to a **contract**: the prompt, the checks and the guide together.
   Whether it passed is worked out by the database, and a later one that fails closes the route.
-- As built, the meal photo and the weekly summary still read their model from configuration.
+- **Since allfitone#480 the meal photo and the weekly summary read their route too**, so no model is
+  named outside the database. The evaluations that open them are the ones of November 2026:
+  `food-recognition/1`, 34 of 36 answers right over twelve photos three times each, and
+  `weekly-summary/1`, 97 of 99 over 33 weeks three times each. No new one was paid for: neither the
+  prompts nor the checks changed.
+- **A photo leaves a run and its cost, and nothing of itself.** `nutrition.begin_recognition` claims one
+  of the thirty of a day and names the model; `nutrition.finish_recognition` closes it with how it ended,
+  the tokens and the cost, under the role `food-recognition`. A photo with no food in it was paid for and
+  counts. Neither a photo nor a summary stops at the ceiling of a day.
+- **What an answer cost is not lost when the answer is no good.** A failure of the port carries the
+  tokens of a request the vendor did answer, for the three tasks.
+- **Every adapter passes the same tests**: the exact model asked, the shape, the tokens, the three
+  failures and the deadline (`T-AIP-CONF-01` to `T-AIP-CONF-04`).
+- **The price is the one of the profile asked.** The catalogue had Sonnet 4.6 at the price of the global
+  profile; a `us.` profile costs 10 % more, USD 3.30 a million tokens in and 16.50 out. Lines of spend
+  written before keep the lower figure.
 - Evaluated on 23 December 2026: 64 invented cases, 64 right, no trap obeyed, 4 drafts corrected and
   USD 0.012 a case. The passes before it, over earlier wordings, got between 91 % and 100 %.
 
@@ -8931,6 +8953,7 @@ over the last ninety days, for everybody, for each side and for each kind of sig
 
 As built in allfitone#478, the same screen says what the models cost (`OP-ITL-033`, `HU-BO-041`):
 today, this month and the one before, by role and exact model, and what each role may spend in a day.
+Since allfitone#480 that includes food read from a photo.
 Five alarms watch the models: a role at 80 % of its day, more than 20 % of the last runs written by a
 rule, more than 15 % of the drafts of a day refused, a model in use that may be retired within 90 days,
 and any request Bedrock refuses for quota. A share is said only with five runs or ten drafts behind it.

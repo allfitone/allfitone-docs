@@ -288,9 +288,11 @@ what each day spent, in millionths of a dollar. Past the ceiling the assistant g
 notice a rule writes. Changing it is a migration. To stop it at once, add an `off` row to
 `intelligence.exposure`: open runs stop at their next step.
 
-The weekly summary has its own lines there, under the role `weekly-summary`, and each of its runs keeps
-its cost in `intelligence.runs.cost_micro_usd`. The ceiling of a day is asked of `signal-response` and `meal-suggestion`:
-nothing stops a summary at it, and what bounds it is the ceiling of a week her plan gives each person.
+The weekly summary and food read from a photo have their own lines there, under `weekly-summary` and
+`food-recognition`, and each of their runs keeps its cost in `intelligence.runs.cost_micro_usd`. The
+ceiling of a day is asked of `signal-response` and `meal-suggestion`: nothing stops a summary or a photo
+at it. What bounds a summary is the ceiling of a week her plan gives each person, and what bounds photos
+is thirty in 24 hours for each account. The alarm of 80 % watches the four.
 The team reads the day and the month in the Backoffice, under «Cifras de Spot». For any other day:
 
 ```sql
@@ -298,15 +300,32 @@ select day, role, model, requests, round(cost_micro_usd / 1000000.0, 4) as usd
 from intelligence.spend_days order by day desc, role, model;
 ```
 
-### Changing the assistant's model
+### Changing the model of a function
 
-1. Add the model to the Terraform list of the `assistant` service and to `intelligence.model_catalog`.
-2. Run `bun run eval bedrock:<inference profile>` in `packages/coaching-proposals`. It costs under
-   USD 1 a pass. Read the answers in `eval/.cache/`: a pass says nothing about a dull or odd text.
+| Role | Package of its eval | Who asks | Terraform list |
+| --- | --- | --- | --- |
+| `signal-response` | `packages/coaching-proposals` | `assistant` | `assistant_profiles`, `assistant_models` |
+| `weekly-summary` | `packages/weekly-summary` | `api` | `api_profiles`, `api_models` |
+| `meal-suggestion` | `packages/meal-suggestion` | `api` | the same |
+| `food-recognition` | `packages/food-recognition` | `api` | the same |
+
+1. If the model is not on the list of whoever asks, add it there and apply Terraform. If
+   `intelligence.model_catalog` does not have it, add it with the price of the `us.` profile, which is
+   not the one of the global profile, and with what it can do.
+2. Run `bun run eval bedrock:<inference profile>` in the package. It costs under USD 1 a pass. Read
+   the answers in `eval/.cache/`: a pass says nothing about a dull or odd text.
 3. In a migration, insert the evaluation and then the route. The database refuses the route if the
-   model did not pass.
+   model did not pass for that contract, or cannot do what the role needs: `food-recognition` needs
+   images. The next request already asks the new model; no service is released.
 
-A change to the prompt, the checks or the guide is a new `CONTRACT`, and needs all of step 2 and 3.
+A change to the prompt, the checks or the guide is a new `CONTRACT`, and needs steps 2 and 3. Only the
+newest route of a role counts, so between its migration and the code that speaks the new contract the
+function is closed: release both together.
+
+Evaluations and routes are history and are neither changed nor deleted. To close one function, insert an
+evaluation of its model that did not pass, with the case that made you close it: the route stops counting
+at once, and a photo and a summary answer `503`. A photo is only asked of a `us.anthropic.` profile,
+whatever the route names, because that is what the text of its consent covers.
 
 ## Runtime connections
 
