@@ -5651,6 +5651,9 @@ never a technical name. Rules that govern the whole domain:
 | `OP-ITL-027` | Read how the assistant is doing | Query | `A10` |
 | `OP-ITL-028` | Ask for a meal that brings me nearer to my goal of the day | Command | `A2` |
 | `OP-ITL-029` | Add a suggested meal as a meal of mine | Command | `A2` |
+| `OP-ITL-030` | Read what my device needs to advise in a session | Query | `A2` |
+| `OP-ITL-031` | Keep what was advised in a session and what I answered | Command | `A2` |
+| `OP-ITL-032` | Read what was advised to my client in a session | Query | `A3` |
 
 ---
 
@@ -6146,6 +6149,57 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | Those of `OP-NUT-001`: it is a meal like any other |
 | **Rules** | The meal is recorded now, with the foods and the grams the suggestion kept and the nutrients the catalogue gives for them, origin `catalog`. The answer is the meal as `OP-NUT-001` answers it, with its `ETag` and `Location`, so she corrects or deletes it through `OP-NUT-003` and `OP-NUT-004`. A suggestion becomes a meal once, and only on the day it was put together for. Story `HU-SP-135` |
 | **Fails closed** | A suggestion of another person, or one that does not exist, `404`. Already added, another day, or a food the catalogue withdrew since, `409`. Sent again after she deleted the meal, `410`. An unknown zone, `422` |
+
+#### `OP-ITL-030` — Read what my device needs to advise in a session
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /space/v1/intelligence/session-tips/{executionId}` |
+| **Actor** | `A2` |
+| **Required filters** | Own person, own session, in progress |
+| **Transaction** | `intelligence.read_session_tips` |
+| **Idempotency** | N/A |
+| **Pagination and order** | The exercises of the session with a load lifted before, each with the sets of the last time in their order and at most thirty best sets, the heaviest first |
+| **Offline / concurrency** | Read once as the session opens, and again when an exercise is added. From then on the device advises with no signal |
+| **Sensitive information** | How she did each exercise of the session. What she declared that hurts never leaves the API: it answers the muscles whose exercises are not to go up, from the table the adjustment guide uses |
+| **Domain event** | None |
+| **Rules** | The advice is a rule on the device and no model is asked. `enabled` is false, with nothing else read, without the consent in force, with the assistant or her own level off, and in a session of a managed plan whose gym or attending professional turned it off; which one is not said. `managed` caps a suggested load at the one the routine asks. No plan is asked while the assistant is open to the team only. Story `HU-SP-136` |
+| **Fails closed** | A session of somebody else, one that does not exist or one that is over, `404`. Another person, `403`. A failed read costs the advice and nothing of the session |
+
+#### `OP-ITL-031` — Keep what was advised in a session and what I answered
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `PUT /space/v1/intelligence/session-tips/{executionId}`, with the whole list |
+| **Actor** | `A2`, with the AI consent in force |
+| **Required filters** | Own person, own session: in progress, or ended less than a day ago |
+| **Transaction** | `intelligence.keep_session_tips`, which locks the session and replaces its list |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; the request hash covers the method, the path and the body |
+| **Pagination and order** | In the order it was said, a hundred at most |
+| **Offline / concurrency** | The device sends it after each save of the session that lands, in order, and sends it again with the next one when it fails. It never holds back a set |
+| **Sensitive information** | The loads and repetitions each advice was about, and what she answered |
+| **Domain event** | None |
+| **Rules** | Six kinds: `start`, `raise`, `hold`, `lower`, `rest` and `record`. Only `start` and `raise` carry a higher load and only `lower` a lower one; the others carry none and have no answer. It changes neither the session nor the plan. It goes with the session, with her consent, with her account and at twelve months. Story `HU-SP-136` |
+| **Fails closed** | Without the consent in force, `403 consent-required` (`AF432`). A session of somebody else or ended before that day, `404`. A list with one that is not a tip, `400`, and none is kept |
+
+#### `OP-ITL-032` — Read what was advised to my client in a session
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /studio/v1/organizations/{organizationId}/clients/{personId}/intelligence/session-tips/{executionId}` |
+| **Actor** | `A3`: whoever may read that session |
+| **Required filters** | The organization, the client and the session of the path |
+| **Transaction** | `intelligence.list_client_session_tips`, through `execution.read_authorized_execution` |
+| **Idempotency** | N/A |
+| **Pagination and order** | In the order it was said |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | What the session already shows, and what she did with each advice |
+| **Domain event** | None. The `access_events` row of `OP-EXE-018`, allowed or denied, written before the answer |
+| **Rules** | The permission is that of the session and is decided by the same function, so the two never differ. Story `HU-STUDIO-096` |
+| **Fails closed** | She shares neither training category, `403 scope-required`, recorded as refused. A session this coach may not see, whatever the reason, `404` |
 
 ## 8. Catálogo de eventos de dominio
 

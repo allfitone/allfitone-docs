@@ -8850,6 +8850,13 @@ together; allfitone#444 built the email as `OP-ITL-026`, a resource of its own, 
 document kept its shape. Both are for any member of the organization, not only `A3`.
 `OP-ITL-027` is the reading of the five figures, built in allfitone#445.
 
+**Advice during a session (allfitone#471).** `OP-ITL-030` to `OP-ITL-032` are what the assistant says
+between two sets (`HU-SP-136`, `HU-STUDIO-096`). It is a rule on the phone and asks no model: it has
+to arrive inside a rest and with no signal. It is the one place where a load may go up, by one jump
+and never over 5 %, because it changes a set and not the plan; the guide of the changes to a plan
+still never raises one. It never raises where something hurts, nor above what a professional put in
+the routine.
+
 ### How it is measured
 
 Confirmed over decided proposals (50 % opens it to everyone), confirmed without adjusting, median

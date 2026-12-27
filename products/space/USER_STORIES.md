@@ -2725,6 +2725,31 @@ Nota del 25 de diciembre de 2026: mientras el asistente solo esté abierto al eq
 
 Nota del 26 de diciembre de 2026: mientras el asistente solo esté abierto al equipo de Allfit One no se pide plan para las comidas sugeridas, igual que con el resumen semanal (`HU-SP-126`). Las sugerencias no aparecen en «Lo que Spot sabe de ti» (`HU-SP-133`).
 
+### HU-SP-136 — Recibir un consejo entre serie y serie
+
+**Como** persona que autorizó al asistente
+**quiero** que me diga qué hacer en la siguiente serie
+**para** entrenar con la carga que me toca sin tener que calcularla.
+
+`E-SP-18` · después · HU-SP-124, HU-SP-100, HU-SP-132
+
+**Criterios**
+
+1. Mientras entreno, al marcar una serie de trabajo aparece sobre el descanso, como mucho, un consejo. Si la serie salió como se pedía, el asistente no dice nada.
+2. Si me sobran 2 repeticiones o más y no la marqué como muy dura (RPE 9 o 10), me sugiere subir un salto: 2,5 kg o 5 lb. Si ese salto pasa del 5 % de la carga, no lo sugiere.
+3. Si cumplo lo pedido con mucho esfuerzo (RPE 9 o 10), me dice que me quede en esa carga. Lo dice una vez por ejercicio.
+4. Si me faltan 2 repeticiones o más, me sugiere bajar entre 5 y 10 %, a un múltiplo de 2,5 kg o 5 lb. Si me faltan 4 o más, baja hasta donde puede. Si no hay un múltiplo en ese margen, no sugiere nada.
+5. Si me faltan repeticiones y descansé menos de dos tercios de lo que pide la rutina, me dice que descanse completo y repita con la misma carga. Lo dice una vez por ejercicio.
+6. Si quedo a una repetición de mi mejor serie con esa carga, o la igualo, me dice cuántas repeticiones la superan. Lo dice una vez por ejercicio.
+7. Al abrir un ejercicio, si la última vez, hace 14 días o menos, cumplí todas las series con la misma carga, me sugiere empezar con un salto más.
+8. Cuando sugiere otra carga, yo decido con dos botones: usarla o seguir con la que traía. Si la uso, se pone en las series que me faltan de ese ejercicio, menos en las que tienen otra carga. Si sigo igual, no me la vuelve a sugerir en esa sesión.
+9. No opina sobre calentamientos, series descendentes ni al fallo, ni sobre una serie que pide otras repeticiones u otra carga: ese es mi plan.
+10. Si declaré una molestia vigente, nunca me sugiere subir en los ejercicios de esa zona, ni en ninguno si no dije dónde.
+11. Si un profesional gestiona mi plan, nunca me sugiere pasar de la carga que puso en la rutina. Mi plan no cambia por usar un consejo.
+12. Funciona sin señal: el consejo se calcula en el teléfono y ningún modelo interviene.
+13. Aparece solo si autoricé al asistente y no lo tengo apagado. En una sesión de un plan gestionado tampoco aparece si el gimnasio o mi profesional lo apagó.
+14. Lo que me aconsejó y lo que decidí se guarda con la sesión y lo ve quien puede ver esa sesión (`HU-STUDIO-096`). Se borra con la sesión, al retirar mi autorización, al borrar mi cuenta y a los 12 meses.
+
 ---
 
 ## Resumen
@@ -2749,8 +2774,8 @@ Nota del 26 de diciembre de 2026: mientras el asistente solo esté abierto al eq
 | `E-SP-15` Allfit Pro | `HU-SP-084` – `HU-SP-088` | 5 de 5 |
 | `E-SP-16` Hoy y navegación | `HU-SP-089` – `HU-SP-094`, `HU-SP-100` | 4 de 7 |
 | `E-SP-17` Lista de espera y lanzamiento | `HU-SP-115` – `HU-SP-123` | 9 de 9 |
-| `E-SP-18` Asistente | `HU-SP-124` – `HU-SP-133`, `HU-SP-135` | 0 de 11 |
-| **Total** | **133 historias** | **70 imprescindibles** |
+| `E-SP-18` Asistente | `HU-SP-124` – `HU-SP-133`, `HU-SP-135` – `HU-SP-136` | 0 de 12 |
+| **Total** | **134 historias** | **70 imprescindibles** |
 
 El camino mínimo para lanzar es: crear cuenta y entrar, activar el Fitness ID,
 ver qué toca hoy, entrenar y registrarlo aunque no haya señal, ver el historial,
