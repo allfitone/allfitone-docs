@@ -2708,13 +2708,13 @@ Nota del 25 de diciembre de 2026: mientras el asistente solo esté abierto al eq
 2. La pido yo, al tocar la línea. No se arma sola ni para todos cada día.
 3. Se arma solo con alimentos del catálogo que yo ya registré. La plataforma no guarda alergias ni lo que no como, así que nunca me sugiere algo que no haya elegido antes.
 4. Un modelo elige cuáles de mis alimentos van juntos y cómo se llama la comida. No escribe ninguna cifra: las cantidades salen de lo que suelo comer de cada alimento, y la proteína y las calorías que veo las calcula la plataforma con el catálogo.
-5. Apunta a la proteína que me falta, hasta 60 g en una sola comida, y nunca supera las calorías que le quedan a mi día. Tiene entre uno y cuatro alimentos.
+5. Apunta a la proteína que me falta, hasta 60 g en una sola comida, y nunca supera las calorías que le quedan a mi día. Tiene entre uno y cuatro alimentos. Para llegar crece lo que aporta proteína; lo demás se queda en la cantidad que suelo comer.
 6. Veo el nombre de la comida, a qué comida del día corresponde, cuánta proteína y cuántas calorías aporta, y cada alimento con sus gramos.
 7. «Agregar» la registra como una comida mía de hoy, igual a cualquier otra: la corrijo, la borro o la deshago al instante. Una sugerencia se agrega una sola vez, y solo el día para el que se armó.
 8. «Dame otra opción» pide otra. No me repite una combinación que ya me ofreció hoy.
 9. No cambia mi meta, ni la mía ni la que me propuso un profesional.
 10. Si ya llegué a mi proteína o no me quedan calorías, se me dice y no se envía nada a ningún modelo. Lo mismo si no he registrado alimentos del catálogo.
-11. Si el asistente no responde, o su respuesta no se puede mostrar, se me dice que no pudo armarla. No se inventa una comida y el intento no cuenta para mi límite.
+11. Si el asistente no responde, o su respuesta no se puede mostrar, se me dice que no pudo armarla. No se inventa una comida y el intento no cuenta para mi límite. Si con lo que he registrado ya no sale otra comida con suficiente proteína, se me dice eso y se me ofrece registrar otros alimentos, no volver a intentarlo.
 12. Hay un límite de comidas sugeridas al día: ocho, o el que declare mi plan. Al alcanzarlo se me dice y no se envía nada.
 13. Sin mi autorización vigente no se lee ni se envía nada (`HU-SP-124`). Si la retiro, las sugerencias guardadas se borran; las comidas que ya agregué son mías y se quedan.
 14. Una sugerencia se guarda 30 días. Al borrar mi cuenta se borran todas.
