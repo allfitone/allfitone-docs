@@ -2496,7 +2496,8 @@ decision 5.
 - It ends by filling the numbers for whoever had already confirmed.
 
 The worker sends «Eres Founding Member #037» in the language the person joined in. The
-confirmation page and the referrals page of space-web show the number.
+confirmation page and the page of a person's place on the list show the number (that page
+was `/waitlist/referrals` until December 2026, and is `/waitlist/place` since).
 
 **Switches.** The email rides the waitlist's own switches: `STAFF_INVITATION_DELIVERY_ENABLED`
 and `WAITLIST_EMAIL_DELIVERY_ENABLED`, both `true`. With either off, the events wait in the
@@ -2985,3 +2986,51 @@ Tests:
   the published contract, with every refusal.
 - `identity/infrastructure/studio-preferences.test.ts` (`T-IDN-UNIT-01..03`): the order of
   the arguments the functions receive.
+
+## The waitlist drops referrals (allfitone#446)
+
+The owner withdrew the referral programme on 24 December 2026 (`ADR-050`, «Referrals
+withdrawn»). There is no migration: the change is in space-web, the emails, the worker, the
+API and the Backoffice.
+
+- **space-web.** The private page is `/{lang}/waitlist/place`. `next.config.ts` redirects
+  `/{lang}/waitlist/referrals` to it, and the token survives because it travels in the
+  fragment. Both paths keep the headers of a private page.
+- **Emails.** `renderWaitlistLinkEmail` is now `renderWaitlistListedEmail`. The confirmation
+  email has no dark panel and no link to the private page. The other two link to it with
+  «Ver mi lugar en la lista», and say that their links are personal.
+- **Worker.** A delivery no longer needs `referral_code` or `referrals` from
+  `waitlist.prepare_email_delivery`. It keeps writing `waitlist/referrals` in the private
+  link, which space-web redirects; «Deploying it» says why.
+- **API.** Joining does not read `referral_code` and passes no inviter to `waitlist.join`.
+  The answers are unchanged: `referral_code`, `referrals` and `active_referrals` are still
+  there, and nothing reads them.
+- **The device.** space-web sets no `allfit_space_device` cookie and sends no device, and the
+  API passes none to `waitlist.join`. An `X-Allfit-Visitor-Device` header that an earlier
+  space-web still sends is ignored. Browsers keep the old cookie until it expires, 180 days
+  after it was set.
+- **Backoffice.** The review reads the same answer and shows less of it. Its filter «Marcadas
+  como fraude» asks the API for `discarded` and keeps the fraud marks only.
+
+**The database is untouched.** The referral columns, the device hashes already stored,
+`waitlist.active_referral_count` and the discard rules stay until a cleanup migration. Do not
+read them as live figures: no new sign-up gets an inviter or a device hash.
+
+**Deploying it.** No database deploy. The worker rolls out before space-web, so its emails link
+to `/waitlist/referrals`: the web before this release serves it, and the new one redirects it to
+`/waitlist/place`. A release that writes the new address in the worker must come after one that
+already serves it.
+
+Merged and deployed on 27 December 2026. Checked in production without writing anything: the
+terms, the redirect in both languages, and an answer of the relay that sets no cookie.
+
+Tests:
+
+- space-web: `waitlist.test.ts` and `waitlist-relay.test.ts` for the parsers and the relay,
+  `e2e/waitlist.spec.ts`, `e2e/waitlist-links.spec.ts` and `e2e/landing.spec.ts` for the pages.
+- Emails: `waitlist-emails.test.ts` in `packages/notifications`.
+- Worker: `waitlist-emails.test.ts`, `waitlist-founding-emails.test.ts` and
+  `waitlist-team-notices.test.ts`.
+- API: `handlers/space.test.ts`.
+- Backoffice: `waitlist-review.test.ts` for what the screen says, and
+  `e2e/waitlist-review.spec.ts` for the screen.
