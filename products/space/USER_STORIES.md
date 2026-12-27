@@ -1769,7 +1769,7 @@ y se pueden corregir.
 
 **Criterios**
 
-1. Antes de la primera foto que se reconoce, acepto un consentimiento que dice qué se envía, a quién y qué no se guarda. Sin aceptarlo, puedo seguir registrando con la búsqueda.
+1. Antes de la primera foto que se reconoce, acepto un aviso corto que dice que una inteligencia artificial externa la analiza, que no la guarda y que no se entrena con ella, y que abre la política de privacidad. Quien ya autorizó al asistente no lo ve (`HU-SP-124`). Sin aceptarlo, puedo seguir registrando con la búsqueda.
 2. Veo cada alimento reconocido con su porción y sus calorías, y sobre la foto, dónde está.
 3. Lo que Allfit no tiene claro me lo marca para que lo revise.
 4. Puedo cambiar el alimento, la cantidad o cualquier valor; si cambio la cantidad se recalcula todo, salvo lo que edité yo.
@@ -2516,7 +2516,7 @@ plan por terminar. Detectarlas es una regla con números, no la opinión de un m
 **Criterios**
 
 1. La primera vez que uso cualquier función del asistente veo un solo texto de autorización. Sin aceptarlo no se envía nada, y el resto de la aplicación funciona igual.
-2. El texto dice qué datos cubre: mi entrenamiento, mi nutrición, mis medidas corporales y mi contexto de salud. Dice a qué proveedor van y en qué país, que no se guardan allá y que no se usan para entrenar modelos.
+2. El texto dice qué datos cubre: mi entrenamiento, mi nutrición, mis medidas corporales y mi contexto de salud. Dice que lo necesario se envía a una inteligencia artificial externa, que no lo guarda y que no se entrena con ello. Cuál es y en qué país está lo dice la política de privacidad, que se abre desde el texto.
 3. El texto dice que nunca se envía mi nombre, correo, documento, teléfono, foto ni dirección.
 4. El texto dice que el asistente mira mis registros por su cuenta, sin que yo se lo pida cada vez, y cuánto tiempo guarda Allfit One lo que escribió.
 5. El texto dice que los profesionales que me atienden sabrán si no he autorizado (`HU-STUDIO-090`).
@@ -2529,6 +2529,9 @@ plan por terminar. Detectarlas es una regla con números, no la opinión de un m
 
 > **Por definir con la entrega:** cómo pasa a esta autorización quien solo había aceptado el
 > texto de la foto de comida.
+>
+> **Decidido por el dueño el 26 de diciembre de 2026:** ni este texto ni el de la foto nombran
+> el modelo, la empresa ni el país; eso queda en la política de privacidad.
 >
 > **Texto vigente:** versión `2026-12-25` (allfitone#450). Es la primera, `2026-12-23`, con un solo
 > nombre cambiado: dice «Privacidad», como se llama el grupo en mi perfil. Sus palabras están en

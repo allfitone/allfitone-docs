@@ -6045,6 +6045,12 @@ AWS credits pay for Bedrock. This amends ADR-041, which names Gemini through the
   vendor the person did not accept, whatever order code and configuration are released in.
 - **Only what the text names may answer under it.** On the Bedrock route the recogniser
   refuses anything but a `us.anthropic.` profile in a `us-` region.
+- **Since 26 December 2026 the text names nobody (allfitone#469).** The owner had the notice say
+  that an external artificial intelligence analyses the photo, neither storing it nor training on
+  it. That is version `2026-12-26`, the one of the Bedrock route. The privacy policy names the
+  vendor and the country, and the notice opens it. The refusal above stays: what it protects is
+  now what the policy says. Whoever authorized the assistant is not shown the notice, because
+  every text of that consent speaks of the photo (`HU-SP-124`, criterion 11).
 - **The app accepts the text it showed.** It keeps the texts by version, shows the one for the
   current version and accepts exactly that. A build that does not hold the text asks nothing.
 - **The API's role** may invoke that one model through its `us.` profile and nothing else. The
@@ -7936,7 +7942,7 @@ failure shows the screen without the assistant's part, never a made-up answer.
 
 | Entity | What it holds |
 | --- | --- |
-| `intelligence.consent_versions` | Each published text, by its date. Built; `2026-12-23` published on 24 December 2026, `2026-12-25` with allfitone#450 |
+| `intelligence.consent_versions` | Each published text, by its date. Built; `2026-12-23` published on 24 December 2026, `2026-12-25` with allfitone#450, `2026-12-26` with allfitone#469 |
 | `intelligence.consents` | Who accepted which version and when, and how and when it ended: `replaced` or `withdrawn`. Built |
 | `intelligence.runs` | Decision 7. Built |
 | `intelligence.weekly_summaries` | Decision 8: one a person a week, its four parts, its sources and its model. Built |
@@ -8009,6 +8015,8 @@ Not pending: a lawyer's review of decision 4. The owner approved the words of th
   first sent a person to «Mis datos» to take the consent back; her profile calls that group
   «Privacidad», which the owner kept on 25 December 2026. The first version stays published,
   as the record of what whoever accepted it was told.
+- Since allfitone#469 it is `2026-12-26`: the second without the vendor or the country, which the
+  privacy policy names.
 
 **The weekly summary, in the database and in the API (allfitone#271).** Stories `HU-SP-126`
 and `HU-SP-127`, as far as a person can reach them without a screen.
@@ -8425,7 +8433,7 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   phase 3, and the last fifty texts in shadow as their recipient would read them, with nobody named.
   Each person read about gets a line in her access log. Whether a proposal would do harm is said by
   whoever signs the guide when reading them: nothing marks it yet.
-- As built, the consent text in force is `2026-12-25` since allfitone#450, and was `2026-12-23` before ([their words](../../../../products/space/ASSISTANT_CONSENT_TEXT.md)). Neither mentions that
+- As built, the consent text in force is `2026-12-26` since allfitone#469, after `2026-12-25` and `2026-12-23` ([their words](../../../../products/space/ASSISTANT_CONSENT_TEXT.md)). None mentions that
   the team reads what is written in shadow, with nobody named.
 
 **6. Every step asks for a role, and a table says which model answers.**
@@ -8780,7 +8788,7 @@ the output.
 | --- | --- | --- | --- |
 | 1 | A seventh service | Yes, `assistant` | 13 |
 | 2 | Keeping the content of proposals and steps | Yes; steps, 90 days. It goes with the consent and with the account | 5, 12 |
-| 3 | The AI consent | One for everything. Its text is version `2026-12-25` (allfitone#450); the first, `2026-12-23`, was published on 24 December 2026 | 2, 6 |
+| 3 | The AI consent | One for everything. Its text is version `2026-12-26` (allfitone#469); the first, `2026-12-23`, was published on 24 December 2026 | 2, 6 |
 | 4 | Who signs the adjustment guide | A professional with experience programming strength | 9 |
 | 5 | Thresholds of the six signals | The starting ones, set with two weeks of census | 3 |
 | 6 | How version 1 is measured | Five figures. The first, confirmed over decided, aims at 50 % | «How it is measured» |
