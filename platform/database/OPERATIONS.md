@@ -3021,7 +3021,8 @@ to `/waitlist/referrals`: the web before this release serves it, and the new one
 `/waitlist/place`. A release that writes the new address in the worker must come after one that
 already serves it.
 
-When this was written, on 25 December 2026, the pull request was open and nothing was deployed.
+Merged and deployed on 27 December 2026. Checked in production without writing anything: the
+terms, the redirect in both languages, and an answer of the relay that sets no cookie.
 
 Tests:
 
