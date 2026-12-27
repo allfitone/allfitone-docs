@@ -2399,7 +2399,7 @@ la autorización.*
 
 1. Cada correo de la lista trae un enlace para salir, y la página de mi lugar en la lista también lo ofrece (`HU-SP-117`).
 2. Salgo con un botón en la página. Abrir el enlace no borra nada, por la misma razón que en `HU-SP-116`.
-3. Al salir se borran mi nombre, mi correo y las huellas de mi dispositivo y mi conexión, y dejo de recibir correos de la lista.
+3. Al salir se borran mi nombre, mi correo y la huella de mi conexión (y la de mi dispositivo, si me uní antes del 28 de diciembre de 2026), y dejo de recibir correos de la lista.
 4. Si era Founding Member y mi plazo no había vencido, mi número pasa a la siguiente persona (`HU-SP-118`).
 5. Si ya creé mi cuenta de Allfit Space, salir de la lista no la toca. Mi número se queda en la cuenta.
 6. Si nunca creo mi cuenta, mis datos se borran solos 90 días después del lanzamiento.

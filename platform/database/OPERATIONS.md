@@ -2961,22 +2961,28 @@ API and the Backoffice.
   fragment. Both paths keep the headers of a private page.
 - **Emails.** `renderWaitlistLinkEmail` is now `renderWaitlistListedEmail`. The confirmation
   email has no dark panel and no link to the private page. The other two link to it with
-  «Ver mi lugar en la lista».
+  «Ver mi lugar en la lista», and say that their links are personal.
 - **Worker.** A delivery no longer needs `referral_code` or `referrals` from
-  `waitlist.prepare_email_delivery`, and it writes `waitlist/place` in the private link.
+  `waitlist.prepare_email_delivery`. It keeps writing `waitlist/referrals` in the private
+  link, which space-web redirects; «Deploying it» says why.
 - **API.** Joining does not read `referral_code` and passes no inviter to `waitlist.join`.
   The answers are unchanged: `referral_code`, `referrals` and `active_referrals` are still
   there, and nothing reads them.
+- **The device.** space-web sets no `allfit_space_device` cookie and sends no device, and the
+  API passes none to `waitlist.join`. An `X-Allfit-Visitor-Device` header that an earlier
+  space-web still sends is ignored. Browsers keep the old cookie until it expires, 180 days
+  after it was set.
 - **Backoffice.** The review reads the same answer and shows less of it. Its filter «Marcadas
   como fraude» asks the API for `discarded` and keeps the fraud marks only.
 
-**The database is untouched.** The referral columns, `waitlist.active_referral_count` and the
-discard rules stay until a cleanup migration. Do not read them as live figures: no new sign-up
-gets an inviter.
+**The database is untouched.** The referral columns, the device hashes already stored,
+`waitlist.active_referral_count` and the discard rules stay until a cleanup migration. Do not
+read them as live figures: no new sign-up gets an inviter or a device hash.
 
-**Deploying it.** No database deploy. The worker rolls out before space-web, so for a few
-minutes a new email can link to `/waitlist/place` on a web that does not serve it yet. The
-confirmation link is not affected.
+**Deploying it.** No database deploy. The worker rolls out before space-web, so its emails link
+to `/waitlist/referrals`: the web before this release serves it, and the new one redirects it to
+`/waitlist/place`. A release that writes the new address in the worker must come after one that
+already serves it.
 
 When this was written, on 25 December 2026, the pull request was open and nothing was deployed.
 

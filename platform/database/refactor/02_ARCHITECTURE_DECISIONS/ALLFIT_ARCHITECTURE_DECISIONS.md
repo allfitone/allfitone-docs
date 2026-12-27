@@ -7039,7 +7039,9 @@ as built in allfitone#269 (`TECH-334`). 18 November 2026, decision 6: the owner 
 a referral is active after logging on five different days, not after three records.
 24 December 2026, decisions 2, 3, 6, 9, 10 and 11: the owner withdrew the referral programme.
 What a person sees and receives, and what the API records, are as built in allfitone#446;
-the section «Referrals withdrawn» says what stays in the database.<br>
+the section «Referrals withdrawn» says what stays in the database.
+27 December 2026, decisions 2, 3 and 4: the list stops identifying the visitor's device, as
+built in the same pull request.<br>
 **Source:** the internal document «Estrategia de lanzamiento de Allfit Space» v1.0 (7 November
 2026), the epic `TECH-290` and its tickets.
 
@@ -7354,8 +7356,8 @@ follow from it:
 The owner withdrew the referral programme on 24 December 2026: «lo del tema de referidos ya
 no va». The waitlist keeps what does not depend on it: joining, confirming the email, the
 Founding Members with their number, the early access and the founder price, leaving the list,
-and the retention rule. Decision 6 no longer applies. The parts of decisions 2, 3, 9, 10 and
-11 that speak of an inviter, a code, a counter or a reward are history.
+and the retention rule. Decision 6 no longer applies. The parts of decisions 2, 3, 4, 9, 10 and
+11 that speak of an inviter, a code, a counter, a device or a reward are history.
 
 What changed with allfitone#446:
 
@@ -7365,21 +7367,31 @@ What changed with allfitone#446:
   emails already sent keep working.
 - **Emails.** None carries a code, a share link, a counter or a reward. The email that
   answered a repeated sign-up with the person's link now says the address is already on the
-  list.
+  list. The two that link to the private page say, in the HTML and in the plain text, that
+  their links are personal: whoever gets a forwarded email could delete the sign-up.
 - **API.** Joining passes no inviter to `waitlist.join`, and `referral_code` in the request is
   not read. The answers keep their referral fields, which nothing reads.
+- **The device.** Only the rules about an inviter read it, so it went with them (the owner,
+  27 December 2026). space-web sets no `allfit_space_device` cookie and sends no device, the
+  API neither reads nor stores one, and the contract no longer has the
+  `X-Allfit-Visitor-Device` header. The connection stays: the attempt limits need it.
 - **Backoffice.** The review shows no code, no inviter, no count of valid referrals and no
   shared-connection signal. The only discard it knows is the fraud a person of the team marked.
 - **Team notice.** It no longer says how the person arrived.
 
 What did not change is the database. `waitlist.signups` keeps the codes, who invited whom,
-the discards and `active_at`, and the functions still answer the referral columns. No new
-sign-up gets an inviter, so none of it is a live figure. A later change removes those columns
-together with the contract's fields.
+the discards, `active_at` and the device hashes of the sign-ups before this change, and the
+functions still answer the referral columns. No new sign-up gets an inviter or a device hash,
+so none of it is a live figure. `waitlist.join` still writes the connection hash on the
+sign-up, which only the review of shared connections read. A later change removes those
+columns together with the contract's fields.
 
-One consequence for the terms on the page: repeated sign-ups from one device were discarded
-only relative to an inviter, so nothing enforces that term now. Disposable emails are still
-refused.
+The terms on the page no longer say that repeated sign-ups from one device do not count. That
+rule only decided whether a sign-up counted for its inviter; it never kept anybody from a
+Founding Member number. Disposable emails are still refused.
+
+The privacy policy on www.allfit.one says the same: it names the connection, and the inviter
+and the device only for whoever joined before 28 December 2026.
 
 ### Earlier decisions this changes
 
@@ -7428,7 +7440,7 @@ refused.
   closed.
 - **A marked sign-up that leaves comes back clean.** The record of a mark is deleted with
   the sign-up (decision 11), so the list does not remember a mark across leaving and joining
-  again. The device rules of decision 3 still apply to the new sign-up.
+  again. The device rules of decision 3 applied to the new sign-up until December 2026.
 
 ### Invariants
 
@@ -7483,7 +7495,8 @@ refused.
     sweep;
   - the emails not yet templated: «Eres Founding Member #037», the deadline reminder, a reward,
     the launch email and the confirmation of leaving the list;
-  - the shared secret between space-web and the API, and the device cookie in space-web.
+  - the shared secret between space-web and the API, and, until December 2026, the device
+    cookie in space-web.
 - **Jira:** `HU-SP-123` (leaving the list) has no ticket yet. `HU-BO-037` is criterion 1 of
   `TECH-321`.
 
@@ -7497,7 +7510,7 @@ refused.
    is kept and does not count.
 5. Any number of sign-ups for the same inviter from one connection count, and each keeps its
    connection hash for review.
-6. The API ignores the address and device headers without space-web's secret.
+6. The API ignores the address header without space-web's secret.
 7. Opening a confirmation or leave link with `GET` changes nothing; the `POST` does, once.
 8. Two confirmations at the same instant never take the same Founding Member number, and the 101st
    confirmation gets none.
