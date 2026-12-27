@@ -2694,6 +2694,34 @@ Nota del 25 de diciembre de 2026: mientras el asistente solo esté abierto al eq
 4. Si dejo un gimnasio o cambio de profesional, esto sigue conmigo.
 5. Al borrar mi cuenta se borra todo.
 
+### HU-SP-135 — Pedir una comida para llegar a mi proteína
+
+**Como** persona que autorizó al asistente
+**quiero** que me arme una comida con lo que suelo comer
+**para** llegar a la proteína de mi meta de hoy sin tener que pensarla.
+
+`E-SP-18` · después · HU-SP-124, HU-SP-068, HU-SP-071
+
+**Criterios**
+
+1. En Comida, en el día de hoy, veo una línea del asistente con la proteína que me falta y la oferta de armarme la comida de esta hora. Aparece solo si autoricé al asistente, no lo tengo apagado, mi meta tiene una proteína por alcanzar, me faltan al menos 10 g y a mi día le caben al menos 100 kcal.
+2. La pido yo, al tocar la línea. No se arma sola ni para todos cada día.
+3. Se arma solo con alimentos del catálogo que yo ya registré. La plataforma no guarda alergias ni lo que no como, así que nunca me sugiere algo que no haya elegido antes.
+4. Un modelo elige cuáles de mis alimentos van juntos y cómo se llama la comida. No escribe ninguna cifra: las cantidades salen de lo que suelo comer de cada alimento, y la proteína y las calorías que veo las calcula la plataforma con el catálogo.
+5. Apunta a la proteína que me falta, hasta 60 g en una sola comida, y nunca supera las calorías que le quedan a mi día. Tiene entre uno y cuatro alimentos.
+6. Veo el nombre de la comida, a qué comida del día corresponde, cuánta proteína y cuántas calorías aporta, y cada alimento con sus gramos.
+7. «Agregar» la registra como una comida mía de hoy, igual a cualquier otra: la corrijo, la borro o la deshago al instante. Una sugerencia se agrega una sola vez, y solo el día para el que se armó.
+8. «Dame otra opción» pide otra. No me repite una combinación que ya me ofreció hoy.
+9. No cambia mi meta, ni la mía ni la que me propuso un profesional.
+10. Si ya llegué a mi proteína o no me quedan calorías, se me dice y no se envía nada a ningún modelo. Lo mismo si no he registrado alimentos del catálogo.
+11. Si el asistente no responde, o su respuesta no se puede mostrar, se me dice que no pudo armarla. No se inventa una comida y el intento no cuenta para mi límite.
+12. Hay un límite de comidas sugeridas al día: ocho, o el que declare mi plan. Al alcanzarlo se me dice y no se envía nada.
+13. Sin mi autorización vigente no se lee ni se envía nada (`HU-SP-124`). Si la retiro, las sugerencias guardadas se borran; las comidas que ya agregué son mías y se quedan.
+14. Una sugerencia se guarda 30 días. Al borrar mi cuenta se borran todas.
+15. Al modelo no se le envía mi nombre, ninguna fecha ni ningún identificador: solo qué comida del día es, cuánto me falta y, de cada alimento, su nombre, cuánto suelo comer y qué aporta.
+
+Nota del 26 de diciembre de 2026: mientras el asistente solo esté abierto al equipo de Allfit One no se pide plan para las comidas sugeridas, igual que con el resumen semanal (`HU-SP-126`). Las sugerencias no aparecen en «Lo que Spot sabe de ti» (`HU-SP-133`).
+
 ---
 
 ## Resumen
@@ -2718,8 +2746,8 @@ Nota del 25 de diciembre de 2026: mientras el asistente solo esté abierto al eq
 | `E-SP-15` Allfit Pro | `HU-SP-084` – `HU-SP-088` | 5 de 5 |
 | `E-SP-16` Hoy y navegación | `HU-SP-089` – `HU-SP-094`, `HU-SP-100` | 4 de 7 |
 | `E-SP-17` Lista de espera y lanzamiento | `HU-SP-115` – `HU-SP-123` | 9 de 9 |
-| `E-SP-18` Asistente | `HU-SP-124` – `HU-SP-133` | 0 de 10 |
-| **Total** | **132 historias** | **70 imprescindibles** |
+| `E-SP-18` Asistente | `HU-SP-124` – `HU-SP-133`, `HU-SP-135` | 0 de 11 |
+| **Total** | **133 historias** | **70 imprescindibles** |
 
 El camino mínimo para lanzar es: crear cuenta y entrar, activar el Fitness ID,
 ver qué toca hoy, entrenar y registrarlo aunque no haya señal, ver el historial,
