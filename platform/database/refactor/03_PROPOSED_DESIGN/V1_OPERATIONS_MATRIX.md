@@ -5654,6 +5654,7 @@ never a technical name. Rules that govern the whole domain:
 | `OP-ITL-030` | Read what my device needs to advise in a session | Query | `A2` |
 | `OP-ITL-031` | Keep what was advised in a session and what I answered | Command | `A2` |
 | `OP-ITL-032` | Read what was advised to my client in a session | Query | `A3` |
+| `OP-ITL-033` | Read what the assistant spent | Query | `A10` |
 
 ---
 
@@ -6200,6 +6201,23 @@ never a technical name. Rules that govern the whole domain:
 | **Domain event** | None. The `access_events` row of `OP-EXE-018`, allowed or denied, written before the answer |
 | **Rules** | The permission is that of the session and is decided by the same function, so the two never differ. Story `HU-STUDIO-096` |
 | **Fails closed** | She shares neither training category, `403 scope-required`, recorded as refused. A session this coach may not see, whatever the reason, `404` |
+
+#### `OP-ITL-033` — Read what the assistant spent
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /backoffice/v1/support/assistant-spend` |
+| **Actor** | `A10` with the base role and `view_platform_metrics` in force |
+| **Required filters** | None: it reads this month and the one before, by days of UTC |
+| **Transaction** | `support.read_assistant_spend`, under the scope `assistant_spend`, which only selects `intelligence.spend_days` |
+| **Idempotency** | N/A |
+| **Pagination and order** | The total, then a line for each role and model, what spent the most this month first, and the ceiling of every role |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | None: money and counts of requests |
+| **Domain event** | None, and no `access_events` row: there is nobody in a sum to have been read |
+| **Rules** | Amounts in dollars with six decimals, so that what costs less than a cent is not lost. The ceiling of `weekly-summary` is null: nothing stops a summary for what it costs. Food recognised from a photo is not counted until its requests leave a line of spend (TECH-344). Story `HU-BO-041` |
+| **Fails closed** | Without the role or the duty, or through the session of somebody else, `403` |
 
 ## 8. Catálogo de eventos de dominio
 

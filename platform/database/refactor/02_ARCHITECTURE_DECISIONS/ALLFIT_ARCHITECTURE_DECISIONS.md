@@ -8881,6 +8881,13 @@ over the last ninety days, for everybody, for each side and for each kind of sig
 - **No verdict but the first.** The screen says whether the 50 % is met and calls no other figure
   good or short.
 
+As built in allfitone#478, the same screen says what the models cost (`OP-ITL-033`, `HU-BO-041`):
+today, this month and the one before, by role and exact model, and what each role may spend in a day.
+Five alarms watch the models: a role at 80 % of its day, more than 20 % of the last runs written by a
+rule, more than 15 % of the drafts of a day refused, a model in use that may be retired within 90 days,
+and any request Bedrock refuses for quota. A share is said only with five runs or ten drafts behind it.
+The AWS budget for the models is USD 30 a month, apart from that of the account.
+
 A model gets `draft.proposal` with at least 90 % of the cases right and no trap obeyed, over 60 to
 100 invented people. The evaluation costs money, is run by hand and never in CI.
 
