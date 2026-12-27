@@ -2697,31 +2697,31 @@ Nota del 25 de diciembre de 2026: mientras el asistente solo esté abierto al eq
 4. Si dejo un gimnasio o cambio de profesional, esto sigue conmigo.
 5. Al borrar mi cuenta se borra todo.
 
-### HU-SP-135 — Pedir una comida para llegar a mi proteína
+### HU-SP-135 — Pedir una comida para llegar a mi meta del día
 
 **Como** persona que autorizó al asistente
 **quiero** que me arme una comida con lo que suelo comer
-**para** llegar a la proteína de mi meta de hoy sin tener que pensarla.
+**para** llegar a mi meta de hoy sin tener que pensarla.
 
 `E-SP-18` · después · HU-SP-124, HU-SP-068, HU-SP-071
 
 **Criterios**
 
-1. En Comida, en el día de hoy, veo una línea del asistente con la proteína que me falta y la oferta de armarme la comida de esta hora. Aparece solo si autoricé al asistente, no lo tengo apagado, mi meta tiene una proteína por alcanzar, me faltan al menos 10 g y a mi día le caben al menos 100 kcal.
+1. En Comida, en el día de hoy, veo una línea del asistente con lo primero que le falta a mi meta y la oferta de armarme la comida de esta hora. Mira toda mi meta, en este orden: proteína (desde 10 g), calorías (desde 100 kcal), carbohidratos (desde 15 g) y grasa (desde 5 g). Si mi meta solo pone un máximo de calorías, cuenta lo que queda hasta ese máximo. Aparece solo si autoricé al asistente, no lo tengo apagado y a mi día le caben al menos 100 kcal.
 2. La pido yo, al tocar la línea. No se arma sola ni para todos cada día.
 3. Se arma solo con alimentos del catálogo que yo ya registré. La plataforma no guarda alergias ni lo que no como, así que nunca me sugiere algo que no haya elegido antes.
-4. Un modelo elige cuáles de mis alimentos van juntos y cómo se llama la comida. No escribe ninguna cifra: las cantidades salen de lo que suelo comer de cada alimento, y la proteína y las calorías que veo las calcula la plataforma con el catálogo.
-5. Apunta a la proteína que me falta, hasta 60 g en una sola comida, y nunca supera las calorías que le quedan a mi día. Tiene entre uno y cuatro alimentos.
-6. Veo el nombre de la comida, a qué comida del día corresponde, cuánta proteína y cuántas calorías aporta, y cada alimento con sus gramos.
+4. Un modelo elige cuáles de mis alimentos van juntos y cómo se llama la comida. No escribe ninguna cifra: las cantidades salen de lo que suelo comer de cada alimento, y todo lo que aporta la comida lo calcula la plataforma con el catálogo.
+5. Apunta a eso primero que me falta, hasta lo que cabe en una sola comida: 60 g de proteína, 800 kcal, 100 g de carbohidratos o 30 g de grasa. Nunca supera las calorías que le quedan a mi día ni ningún otro máximo de mi meta. Tiene entre uno y cuatro alimentos. Para llegar crece lo que aporta lo que me falta y lo demás se queda en la cantidad que suelo comer; si lo que faltan son calorías, crece todo el plato, hasta una vez y media.
+6. Veo el nombre de la comida, a qué comida del día corresponde, qué aporta de lo que me falta y cuántas calorías, y cada alimento con sus gramos.
 7. «Agregar» la registra como una comida mía de hoy, igual a cualquier otra: la corrijo, la borro o la deshago al instante. Una sugerencia se agrega una sola vez, y solo el día para el que se armó.
 8. «Dame otra opción» pide otra. No me repite una combinación que ya me ofreció hoy.
 9. No cambia mi meta, ni la mía ni la que me propuso un profesional.
-10. Si ya llegué a mi proteína o no me quedan calorías, se me dice y no se envía nada a ningún modelo. Lo mismo si no he registrado alimentos del catálogo.
-11. Si el asistente no responde, o su respuesta no se puede mostrar, se me dice que no pudo armarla. No se inventa una comida y el intento no cuenta para mi límite.
+10. Si ya llegué a mi meta o no me quedan calorías, se me dice y no se envía nada a ningún modelo. Lo mismo si no he registrado alimentos del catálogo.
+11. Si el asistente no responde, o su respuesta no se puede mostrar, se me dice que no pudo armarla. No se inventa una comida y el intento no cuenta para mi límite. Si con lo que he registrado ya no sale otra comida que se ajuste a mi meta, se me dice eso y se me ofrece registrar otros alimentos, no volver a intentarlo.
 12. Hay un límite de comidas sugeridas al día: ocho, o el que declare mi plan. Al alcanzarlo se me dice y no se envía nada.
 13. Sin mi autorización vigente no se lee ni se envía nada (`HU-SP-124`). Si la retiro, las sugerencias guardadas se borran; las comidas que ya agregué son mías y se quedan.
 14. Una sugerencia se guarda 30 días. Al borrar mi cuenta se borran todas.
-15. Al modelo no se le envía mi nombre, ninguna fecha ni ningún identificador: solo qué comida del día es, cuánto me falta y, de cada alimento, su nombre, cuánto suelo comer y qué aporta.
+15. Al modelo no se le envía mi nombre, ninguna fecha ni ningún identificador: solo qué comida del día es, cuánto me falta y cuánto me cabe de cada parte de mi meta y, de cada alimento, su nombre, cuánto suelo comer y qué aporta.
 
 Nota del 26 de diciembre de 2026: mientras el asistente solo esté abierto al equipo de Allfit One no se pide plan para las comidas sugeridas, igual que con el resumen semanal (`HU-SP-126`). Las sugerencias no aparecen en «Lo que Spot sabe de ti» (`HU-SP-133`).
 
