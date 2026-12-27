@@ -211,6 +211,7 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 | `HU-STUDIO-092` | `HU-STUDIO-001` |
 | `HU-STUDIO-093` | `HU-STUDIO-049`, `HU-STUDIO-089` |
 | `HU-STUDIO-094` | `HU-STUDIO-057`, `HU-STUDIO-089` |
+| `HU-STUDIO-096` | `HU-STUDIO-055` |
 | `HU-STUDIO-095` | `HU-STUDIO-027`, `HU-STUDIO-035` |
 
 ---
@@ -1956,6 +1957,23 @@ dos entran por las mismas reglas que si se hicieran a mano.
 3. Al confirmarla queda como una observación mía, con las mismas reglas de siempre (`HU-STUDIO-057`), y puedo corregirla después (`HU-STUDIO-058`).
 4. Habla de lo que la persona hizo y no la juzga, ni nombra una condición médica.
 
+### HU-STUDIO-096 — Ver qué aconsejó el asistente durante una sesión
+
+**Como** coach con asignación vigente
+**quiero** ver qué le aconsejó el asistente a mi cliente mientras entrenaba
+**para** entender por qué cambió de carga a mitad de la sesión.
+
+`E-STUDIO-15` · después · HU-STUDIO-055
+
+**Criterios**
+
+1. En el detalle de una sesión que mi cliente me comparte veo cada consejo en su orden: el ejercicio, después de qué serie, qué hizo, qué se le sugirió y si lo usó o siguió igual.
+2. Si no respondió, no se me dice nada de eso.
+3. Si no hubo consejos, la sección no aparece.
+4. Lo veo con las mismas reglas que la sesión (`HU-STUDIO-055`), y la lectura queda registrada igual.
+5. El plan no cambia por un consejo. El asistente nunca le sugiere pasar de la carga que puse en la rutina.
+6. Si apago el asistente, o lo apaga el gimnasio, deja de aconsejar en las sesiones de los planes que gestionamos (`HU-STUDIO-091`).
+
 ---
 
 ## Resumen
@@ -1977,8 +1995,8 @@ dos entran por las mismas reglas que si se hicieran a mano.
 | `E-STUDIO-12` Nutrición | `HU-STUDIO-068` – `HU-STUDIO-072` | 0 de 5 |
 | `E-STUDIO-13` Planes y cobro | `HU-STUDIO-073` – `HU-STUDIO-080`, `HU-STUDIO-088` | 5 de 9 |
 | `E-STUDIO-14` Resumen del día | `HU-STUDIO-081` – `HU-STUDIO-084` | 3 de 4 |
-| `E-STUDIO-15` Asistente | `HU-STUDIO-089` – `HU-STUDIO-091`, `HU-STUDIO-093` – `HU-STUDIO-094` | 0 de 5 |
-| **Total** | **95 historias** | **46 imprescindibles** |
+| `E-STUDIO-15` Asistente | `HU-STUDIO-089` – `HU-STUDIO-091`, `HU-STUDIO-093` – `HU-STUDIO-094`, `HU-STUDIO-096` | 0 de 6 |
+| **Total** | **96 historias** | **46 imprescindibles** |
 
 El camino mínimo para lanzar es: entrar, crear el gimnasio con su equipo,
 invitar a una persona dentro del cupo, armar un programa y asignárselo, y ver
