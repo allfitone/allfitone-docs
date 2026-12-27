@@ -152,6 +152,30 @@ writes nothing, so only `waiting`, `census` and `purge` can ring. They publish t
   settled for 30 days and signals closed for 12 months, writes `expired` on proposals that
   waited 14 days, and deletes those that ended unconfirmed 12 months ago.
 
+Let out, each look also logs `models`, which is `intelligence.model_health()`. A share is null
+with fewer than five runs or ten drafts behind it, and no alarm rings on a null:
+
+- `allfitone-production-assistant-spend`: a role spent 80 % of what it may in a day of UTC.
+- `allfitone-production-assistant-by-rule`: more than 20 % of the runs of the last hour were
+  written by a rule because no model did. In an hour with few, the last ten of the day count.
+  `intelligence.runs.outcome_reason` says why.
+- `allfitone-production-assistant-refused`: the check refused more than 15 % of the drafts of
+  the last day. `intelligence.run_steps.content` keeps what each refusal said, for 90 days.
+- `allfitone-production-assistant-retiring`: a model in use may be retired within 90 days, by
+  `intelligence.model_catalog.retires_not_before`. Look at its lifecycle
+  (`aws bedrock get-foundation-model`): if it is still `ACTIVE`, move the date six months from
+  that day in a migration, since AWS leaves a model that long in `LEGACY`; if not, evaluate
+  another model.
+
+`models_failed` in the log means that reading failed; the service goes on with its work.
+
+`allfitone-production-models-throttled` reads the metric of Bedrock itself: any request refused
+for quota, by any feature, the photo of a meal included.
+
+**The bill of the models.** The budget `allfitone-models-monthly` counts only what AWS bills for
+them: USD 30 a month, with an email at 15, at 30 and when the forecast passes 30. AWS bills each
+Claude as a service of its own, so a model that is added goes into `module.model_budget` too.
+
 Let out, the service also logs `measured`: how many people it looked at, `after` their
 `events` or the end of their `day`, how many signals opened and closed, how many
 `proposals` and `notices` the gate let through and how many it `silenced`, and how many
@@ -265,9 +289,9 @@ notice a rule writes. Changing it is a migration. To stop it at once, add an `of
 `intelligence.exposure`: open runs stop at their next step.
 
 The weekly summary has its own lines there, under the role `weekly-summary`, and each of its runs keeps
-its cost in `intelligence.runs.cost_micro_usd`. The ceiling of a day is asked of `signal-response` alone:
+its cost in `intelligence.runs.cost_micro_usd`. The ceiling of a day is asked of `signal-response` and `meal-suggestion`:
 nothing stops a summary at it, and what bounds it is the ceiling of a week her plan gives each person.
-To read what a day and a month spent, by role and by model:
+The team reads the day and the month in the Backoffice, under «Cifras de Spot». For any other day:
 
 ```sql
 select day, role, model, requests, round(cost_micro_usd / 1000000.0, 4) as usd
