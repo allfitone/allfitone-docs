@@ -5515,8 +5515,8 @@ Regla que gobierna todo el dominio: **la persona escribe su registro; el profesi
 | **Offline / concurrencia** | Solo online |
 | **Información sensible** | `nutrition` |
 | **Evento de dominio** | Ninguno |
-| **Reglas** | Guarda la versión del texto aceptado; una versión nueva exige aceptar otra vez |
-| **Falla cerrada** | Una versión desconocida se rechaza |
+| **Reglas** | Guarda la versión del texto aceptado; una versión nueva exige aceptar otra vez. `covered_by_assistant` dice que la autorización del asistente (`OP-ITL-001`) ya permite reconocer la foto: vale con cualquiera de sus textos, que hablan de la foto, solo hacia el proveedor que cubrían, y termina al retirarla |
+| **Falla cerrada** | Una versión desconocida se rechaza. Sin este consentimiento ni el del asistente, la foto no se reconoce |
 
 ### 7.12 Lista de espera
 
