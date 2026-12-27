@@ -3228,6 +3228,11 @@ La persona puede revocar un grant `frozen`. La transición `frozen → revoked`:
 
 Volver a compartir exige relación y consentimiento nuevos. La eliminación de cuenta aplica además la anonimización definida por ADR-005.
 
+> **Amended by TECH-452 (owner's decision, 2026-12-25).** Sharing again still needs a new
+> consent, but no longer a new relationship: the professional who attends her may ask again,
+> not before thirty days, and her yes opens a new grant (`OP-PRV-026`, `OP-PRV-029`). The
+> revoked grant is never reopened.
+
 #### 8. Field-set histórico
 
 `scope_resource_rules.historical_readable` define un subconjunto del field-set aceptado:
@@ -5547,6 +5552,12 @@ la persona recibe el gratuito. Nunca al revés.
 **Supersede:** la fila «Importar historial masivo desde un tercero» de
 `V1_OPERATIONS_MATRIX.md` §9, que dejaba toda importación fuera de V1.
 
+> **Amended on 25 December 2026**, in «Amendment of 25 December 2026» at the end of this ADR:
+> a session the database refuses no longer blocks an import, nothing is asked before
+> importing and a name is given its movement afterwards (`OP-EXE-031`, `OP-EXE-032`), the
+> worker empties what nobody confirmed (`OP-SYS-012`), and the upload has a ceiling of its
+> own. Decisions 3, 4, 5 and 7 and two invariants read with it.
+
 ### Contexto
 
 Quien llega a Space desde otra app de fuerza trae años de entrenamiento. Si empieza de cero
@@ -5731,6 +5742,162 @@ que quedó sin movimiento.
 12. Repetir cualquier comando con la misma clave no crea otro efecto.
 13. Deshacer una importación a medias anula lo que entró y descarta lo que faltaba.
 
+### Amendment of 25 December 2026 — no session blocks an import, and its names are said afterwards
+
+**Status:** scope and screens agreed with the owner on 25 December 2026. Built in
+allfitone#151.<br>
+**Operations:** adds `OP-EXE-031`, `OP-EXE-032` and `OP-SYS-012`; changes `OP-EXE-027`,
+`OP-EXE-028` and `OP-EXE-030`.<br>
+**Stays as it was:** decisions 1, 2, 6, 8 and 9, and the rule that a header or a date the
+reader does not know refuses the whole file.
+
+#### Why
+
+Before it reached any shared database, the import was read again against the platform as it
+is now and against a third real export, of four years. That export went through. What the
+reading found are edges that keep a person from her history, and a flow that asks more of
+her than bringing a file:
+
+- **One session could keep the whole history out.** A session the database refuses failed
+  its batch of 25, and the same batch failed on every retry; the only way out was to undo
+  the import. The reader could produce one: it numbered a superset by the id in the file, so
+  an id that comes back later in a session, with another exercise in between, became one
+  superset that is not contiguous, which the database refuses (`IX-50`). None of the exports
+  analysed has that case.
+- **The file barely fitted.** Outside the photo routes the platform refuses a body over
+  1 MB. Once JSON escaped its text the export was 1.8 % under that, so a few more sessions
+  would have been refused, although decision 3 admits 4,000,000 characters.
+- **About a hundred names stood before «Importar».** The preview listed every exercise name
+  with its resolution, 108 in that export, and the app asked for a review of them before
+  confirming.
+- **A staging area nobody confirmed stayed.** Decision 4 says it is deleted after seven
+  days, and nothing deleted it: the person read it as expired while everything she trained
+  in that file stayed in the table.
+- **Leaving the screen lost the import.** The loop that repeats `OP-EXE-028` lived in the
+  screen, and a lost connection ended it with a button to press.
+
+#### Decision
+
+**A1. A session the database refuses is left out and said.** Inside a batch each session
+enters on its own. One the database refuses is removed from the staging area and added to
+the import's issues as `refused_session`, with its local start and no row; the sessions
+around it enter, and the import ends. A batch is still one transaction of at most 25
+sessions. A fingerprint already alive in the history is still skipped quietly, as decision 8
+says. What the *reader* cannot read still refuses the whole file: a file read half way would
+be a guess, and a session left out is said.
+
+The reader also stopped producing that case. A superset is numbered as its exercises are
+kept and only a neighbour joins one, so an id that comes back after another exercise is
+another superset.
+
+**A2. Nothing is asked before importing.** The preview still says how each name was
+resolved, and Space shows it as two counts: the exercises the catalogue knows and the ones
+that keep the name they had. `OP-EXE-028` still accepts choices; Space sends none. A
+suggestion (layer 3 of decision 7) is therefore never applied on its own: it needs the
+person's word, and without the review nobody gives it. An exercise that only had a
+suggestion enters with its source name.
+
+**A3. A name is said afterwards, once, for all of it.** `OP-EXE-032` lists the names of the
+person's live imported exercises that carry no movement, the most trained first, with how
+many sessions and sets each has. `OP-EXE-031` says which published global movement a name
+is. Every live imported exercise of hers from that source with that name takes the movement,
+and so do its sets, in every import still in her history. The choice is kept as layer 1 of
+decision 7 for the next import, and an import still `committing` hears it for what is still
+to enter. `null` takes the movement back, and the name waits again.
+
+**A4. Naming is not correcting.** Under `ADR-038` a correction revises a session. Saying
+that a name is a movement changes no load, no repetition and no time, and the name each
+exercise came with stays beside it. So `OP-EXE-031` writes no revision and announces
+nothing. The records, which are derived from the finished sessions (`ADR-036`), count those
+sets from then on.
+
+**A5. The worker empties what nobody confirmed** (`OP-SYS-012`). Each minute it expires the
+`staged` imports that waited seven days and deletes their staged sessions. Four policies let
+the worker see an import only when it is `staged` or `expired` and past its seven days,
+change it only from `staged` to `expired`, and read and delete staged sessions only of an
+import it sees. It reads no finished session, and an import that is `committing` is never
+its to touch, however old: that one is the person's to continue or to undo. The reason
+decision 4 gives for not confirming in the worker stands, because no process writes a
+person's training. The sweep only deletes what she never confirmed.
+
+**A6. An import says what it brought.** The detail of a committed import (`OP-EXE-030`) adds
+its marks — up to three movements, the ones it trained most, each with its heaviest work set
+and its day — and the local day of the earliest session it brought. The list of imports no
+longer carries a preview: building one searched the catalogue once for each unrecognised
+name of each import listed.
+
+**A7. The upload has a ceiling of its own.** `POST /space/v1/history-imports` admits a body
+of 6 MB, which is the reader's 4,000,000 characters plus what JSON adds, and answers `413`
+past it. Space refuses a longer file on the phone, before uploading it. Confirming keeps the
+platform's ordinary limit.
+
+**A8. The file may come from the other app's share sheet.** Hevy's export ends in the
+phone's share sheet, and Space is a destination there. It is still a file the person
+exported and chose to hand over (decision 1): nothing connects to her account in the other
+app. The copy the system leaves for the app is deleted once it is read. Receiving a share is
+experimental in `expo-sharing`, and on iOS it rests on a share extension opening the main
+app, which Apple does not officially support. The file picker stays as the other way in.
+
+**A9. The app keeps the import going.** Repeating `OP-EXE-028` is no longer a screen's job.
+A call that fails for the network is tried again after a growing pause, from 2 s to 30 s, and
+at once when the app comes back to the front or the person asks. An app closed half way
+resumes when it opens, from a marker on the device that holds the import's id and nothing
+else. Every call is still the person's own command.
+
+**A10. The time zone is the phone's.** Decision 5 has the person confirm the time zone, with
+the phone's as the default. Space now sends the phone's without showing it. `OP-EXE-028`
+still takes the time zone from the call and fixes it in the first one.
+
+**A11. An erasure takes it.** Erasing an account (`OP-PRV-008`) deletes the person's
+imports, what still waited in them and the names she said were hers.
+
+#### Invariants, as they read now
+
+- «Cada tanda es todo o nada» narrows: a batch commits or it does not, and a session the
+  database refuses inside it is left out and said, and never waits to fail again.
+- «La resolución de cada nombre se fija en la primera tanda y vale para todas» narrows: only
+  the person's own word (`OP-EXE-031`) changes it afterwards. The time zone is still fixed by
+  the first call.
+- New: the worker reads and writes no finished session, and never sees an import that is
+  `committing`, `committed` or `undone`.
+- New: `OP-EXE-031` changes which movement an imported exercise is, and nothing else of it.
+- Unchanged: the original file is never stored, a date the reader does not know refuses the
+  file, and `allfit_api` has no privilege on the tables.
+
+#### What this amendment does not do
+
+- It does not handle an export made with the other app set to pounds. No real one has been
+  analysed, so nothing about its header or its numbers is assumed.
+- It does not show a suggestion beside each name that `OP-EXE-032` lists.
+- It does not add movements to the catalogue. The names an import cannot resolve are where a
+  curation pass starts.
+- It does not treat a workout renamed in the other app as the same one: the fingerprint of
+  decision 8 still includes the title.
+
+#### Mandatory test scenarios, added
+
+14. A session the database refuses is left out and reported; its neighbours enter, the
+    import ends, and nothing of it stays in the staging area.
+15. A committed import says its marks and its first day. The list of imports says neither
+    and builds no preview.
+16. The names without a movement are listed with their sessions and sets, and only to their
+    person.
+17. Saying which movement a name is reaches every live exercise with that name and its sets,
+    writes no revision, keeps the source name and is remembered by the next import; a
+    heavier set of it is a record from then on, and `null` takes it back.
+18. Said while an import is half way, it reaches what already entered and what is still to
+    enter.
+19. The worker expires a staged import past its seven days and deletes what waited. It
+    cannot see or touch one within its seven days, nor one half way, and a person cannot run
+    the sweep.
+20. A body past the route's ceiling answers `413`, and confirming keeps the ordinary limit.
+21. An erasure leaves no import, no staged session and no choice of that person, and her
+    neighbour keeps his.
+
+Covered by `T-EXE-IMP-41..74`, `T-EXE-PHY-02`, `T-EXE-API-34`, `T-EXE-API-49..53`,
+`T-EXE-IDEM-14`, `T-API-LIMIT-05..06`, `T-PRV-ERASE-06`, `T-IMP-UNIT-20` and
+`T-SPC-UNIT-IMP-03..23`.
+
 ---
 
 ## ADR-045 — AI models are used through one port, and each task picks its own with its eval
@@ -5878,6 +6045,12 @@ AWS credits pay for Bedrock. This amends ADR-041, which names Gemini through the
   vendor the person did not accept, whatever order code and configuration are released in.
 - **Only what the text names may answer under it.** On the Bedrock route the recogniser
   refuses anything but a `us.anthropic.` profile in a `us-` region.
+- **Since 26 December 2026 the text names nobody (allfitone#469).** The owner had the notice say
+  that an external artificial intelligence analyses the photo, neither storing it nor training on
+  it. That is version `2026-12-26`, the one of the Bedrock route. The privacy policy names the
+  vendor and the country, and the notice opens it. The refusal above stays: what it protects is
+  now what the policy says. Whoever authorized the assistant is not shown the notice, because
+  every text of that consent speaks of the photo (`HU-SP-124`, criterion 11).
 - **The app accepts the text it showed.** It keeps the texts by version, shows the one for the
   current version and accepts exactly that. A build that does not hold the text asks nothing.
 - **The API's role** may invoke that one model through its `us.` profile and nothing else. The
@@ -7817,7 +7990,7 @@ failure shows the screen without the assistant's part, never a made-up answer.
 
 | Entity | What it holds |
 | --- | --- |
-| `intelligence.consent_versions` | Each published text, by its date. Built; `2026-12-23` published on 24 December 2026 |
+| `intelligence.consent_versions` | Each published text, by its date. Built; `2026-12-23` published on 24 December 2026, `2026-12-25` with allfitone#450, `2026-12-26` with allfitone#469 |
 | `intelligence.consents` | Who accepted which version and when, and how and when it ended: `replaced` or `withdrawn`. Built |
 | `intelligence.runs` | Decision 7. Built |
 | `intelligence.weekly_summaries` | Decision 8: one a person a week, its four parts, its sources and its model. Built |
@@ -7886,6 +8059,12 @@ Not pending: a lawyer's review of decision 4. The owner approved the words of th
   text in force was null. Since then version `2026-12-23` is published and in force
   (allfitone#430); [its words](../../../../products/space/ASSISTANT_CONSENT_TEXT.md) are kept with the stories of Space. Space has no
   screen for it yet, so nobody is shown it.
+- Since allfitone#450 the text in force is `2026-12-25`: the first with one name changed. The
+  first sent a person to «Mis datos» to take the consent back; her profile calls that group
+  «Privacidad», which the owner kept on 25 December 2026. The first version stays published,
+  as the record of what whoever accepted it was told.
+- Since allfitone#469 it is `2026-12-26`: the second without the vendor or the country, which the
+  privacy policy names.
 
 **The weekly summary, in the database and in the API (allfitone#271).** Stories `HU-SP-126`
 and `HU-SP-127`, as far as a person can reach them without a screen.
@@ -8164,6 +8343,11 @@ language and units per person, account erasure, and Studio's home, which already
 - As built, the clock takes one person whose local day ended at a time, each in its own
   transaction, and purges inbox rows settled for 30 days and signals closed for 12 months. Somebody
   whose data cannot be read waits for her next day and stops nobody.
+- As built since TECH-453, a history brought from another app is heard too: one
+  `execution.history_imported.v1` when the import ends committed having brought a session, with
+  its zone, and none for its sessions, which did not happen now. Her local day is the one of the
+  last thing she wrote down: the clock no longer keeps the first zone it saw, which for whoever
+  had written nothing was UTC.
 - EventBridge and SQS are stage 2, behind the thresholds of decision 13.
 
 **3. Signals are SQL rules, and their thresholds are data.**
@@ -8234,6 +8418,16 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   is read before a plan is on sale, and production had none when it reached that level on 24 December
   2026, so the gate had nobody to decide for. Past `shadow` the plan is asked of everybody, also of
   whoever is decided in shadow there.
+- As built since allfitone#452, her plan is not asked at `internal` either. The only people told
+  there are those of the team's own organizations, and production still held no plan of any kind on
+  25 December 2026, when the owner ordered the assistant opened for the team's organization: asked
+  there, the plan told the team nothing and stopped what shadow wrote about everybody else. From
+  `beta`, where the first gym outside the team is told, the plan is asked of everybody, told or not.
+- As built since allfitone#453, the weekly summary follows the same rule (ADR-053, decision 10). At
+  `shadow` and at `internal` her consent in force is enough, and the ceiling is the platform's own,
+  one summary a week and three more tries, whatever her plan says. At `off` and from `beta` her plan
+  is asked as before. Until then the summary asked for Pro at every level, and with no plan in
+  production nobody could ask for one, the team included.
 - As built since allfitone#438, each one sets what the gate reads. A person reads and sets her level
   and her mutes in Space (`OP-ITL-020`, `OP-ITL-018`). In Studio a professional reads and sets their
   level in a gym (`OP-ITL-014`), its owner the most the team may have (`OP-ITL-015`), and a coach
@@ -8287,7 +8481,7 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   phase 3, and the last fifty texts in shadow as their recipient would read them, with nobody named.
   Each person read about gets a line in her access log. Whether a proposal would do harm is said by
   whoever signs the guide when reading them: nothing marks it yet.
-- As built, the consent text in force is `2026-12-23` ([its words](../../../../products/space/ASSISTANT_CONSENT_TEXT.md)). It does not mention that
+- As built, the consent text in force is `2026-12-26` since allfitone#469, after `2026-12-25` and `2026-12-23` ([their words](../../../../products/space/ASSISTANT_CONSENT_TEXT.md)). None mentions that
   the team reads what is written in shadow, with nobody named.
 
 **6. Every step asks for a role, and a table says which model answers.**
@@ -8300,6 +8494,14 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   not point to a passing evaluation of that model in that role.
 - The three AI tasks (meal photo, weekly summary and this one) share the port, the ledger of runs,
   the routes, the consent and the ceilings. The first two keep answering from the API.
+- As built since allfitone#454, a weekly summary counts what it cost. Closing its run works the cost
+  out from `intelligence.model_catalog`, keeps it on the run and adds it to `intelligence.spend_days`
+  under its own role, `weekly-summary`. A model the catalogue does not price, or one that gave no usage,
+  leaves the cost unknown rather than zero; a run that asked a model is one request, also when its answer
+  was refused or never came. The role is declared with the bar of its evaluation (ADR-053, decision 11)
+  and its model is still the one the configuration names: no route is set. Nothing stops a summary at the
+  ceiling of a day yet; the ceiling of a week bounds it. A person's request reads and writes the
+  summary's line of `spend_days` and no other. Until then the run kept its tokens and no cost.
 - It starts with Claude Sonnet 4.6. An alarm warns 90 days before a routed model is retired.
 - As built, `turn` is an interface apart from `answer`, and the final answer is a call to a tool named
   `answer`. The assistant has one role, `signal-response`, for proposals and notes alike.
@@ -8501,6 +8703,21 @@ the output.
 - As built, an entry is derived on each read: a notice seen, a proposal decided or one past its
   fourteen days no longer counts. Turning the assistant off ends nothing that waits, there as on
   her card.
+- As built in allfitone#448, Studio draws all of it. The home lists the entry, and a
+  client's chip opens a screen of the assistant of her own, beside her card: what waits for his
+  decision, what he decided and how it went, the notices, and what he muted. A proposal shows
+  each value as it is and as it would be, why, and the sessions it rests on; he confirms it as
+  written, with his own values or his own words, or dismisses it with a reason. The adjustment
+  is a dialog of the same form as the adjustment by hand, and not the same one: confirming takes
+  every value in one command, and names only those he changed.
+- As built, that screen never reads her again to redraw itself. Each of its reads is a line on
+  her access log, so it writes the answer of a command into the list it already holds. The one
+  exception is the refusal that stands for several facts: it reads once more to say how the
+  proposal ended. When the assistant is silent about her it says which reason it is (`OP-ITL-025`).
+- As built, the level and the daily email are chosen in his account, gym by gym, and the
+  maximum of the team in the organization by whoever holds `set_assistant_maximum`. The
+  assistant is drawn with the mark, the card and the line of the design system
+  (allfitone-design-system#117), and its name is copy that no route or component carries.
 - As built in allfitone#443, the assistant builds no delivery to the person. A row written for
   her and out of shadow enqueues an event with identifiers only, and the projection of ADR-054
   carries it as it carries an invitation: `intelligence.proposal_written.v1`,
@@ -8524,7 +8741,23 @@ the output.
   of naming a number. Turning a channel off for the assistant stops nothing else.
 - As built, a build reads the kinds it has words for. `GET /space/v1/notices` lists and counts
   the assistant's only with `include=assistant`, so an app installed before these kinds never
-  receives one. Space does not ask yet: it names the three kinds and leaves them out.
+  receives one. Space asks since allfitone#449, the build that has their words.
+- As built in allfitone#449, Space draws what the assistant leaves a person. A place of its own,
+  reached from her profile, holds the consent, the week's summary, what waits for her, her
+  notes, what her professional confirmed, her level and what the assistant knows of her. With
+  no consent in force it invites her and shows nothing new. Whoever has a professional is never
+  offered a change, only told.
+- As built, a notice in her bell says that something waits and nothing of what: no figure, no
+  movement, no date. The words are read on the screen it opens, with her session.
+- As built, a note does not name its session. The one shown under a session she finished is the
+  training note written within three hours of its end, among her ten latest; an older one is
+  read in what the assistant knows of her.
+- As built, a card reads in one unit: the routine's when it changes a load, hers otherwise. An
+  adjustment names only the values she changed, and the rest enter as proposed.
+- As built, each thing is corrected where it lives. What she declared and a limitation open in
+  her profile; what is the assistant's alone, a note, a decided proposal or a mute, is deleted
+  or lifted in its own place. The pieces under a session and above her plan stay silent when
+  they have nothing to say or cannot be read.
 - As built, the email's event carries no address. The worker asks
   `identity.email_contact_for_event`, which only it may call and which answers the address she
   verified, or none, and only for an event of the assistant. One consumer claims the two events
@@ -8603,7 +8836,7 @@ the output.
 | --- | --- | --- | --- |
 | 1 | A seventh service | Yes, `assistant` | 13 |
 | 2 | Keeping the content of proposals and steps | Yes; steps, 90 days. It goes with the consent and with the account | 5, 12 |
-| 3 | The AI consent | One for everything. Its text is version `2026-12-23`, published on 24 December 2026 | 2, 6 |
+| 3 | The AI consent | One for everything. Its text is version `2026-12-26` (allfitone#469); the first, `2026-12-23`, was published on 24 December 2026 | 2, 6 |
 | 4 | Who signs the adjustment guide | A professional with experience programming strength | 9 |
 | 5 | Thresholds of the six signals | The starting ones, set with two weeks of census | 3 |
 | 6 | How version 1 is measured | Five figures. The first, confirmed over decided, aims at 50 % | «How it is measured» |
@@ -8665,6 +8898,13 @@ together; allfitone#444 built the email as `OP-ITL-026`, a resource of its own, 
 document kept its shape. Both are for any member of the organization, not only `A3`.
 `OP-ITL-027` is the reading of the five figures, built in allfitone#445.
 
+**Advice during a session (allfitone#471).** `OP-ITL-030` to `OP-ITL-032` are what the assistant says
+between two sets (`HU-SP-136`, `HU-STUDIO-096`). It is a rule on the phone and asks no model: it has
+to arrive inside a rest and with no signal. It is the one place where a load may go up, by one jump
+and never over 5 %, because it changes a set and not the plan; the guide of the changes to a plan
+still never raises one. It never raises where something hurts, nor above what a professional put in
+the routine.
+
 ### How it is measured
 
 Confirmed over decided proposals (50 % opens it to everyone), confirmed without adjusting, median
@@ -8688,6 +8928,13 @@ over the last ninety days, for everybody, for each side and for each kind of sig
   and writes nothing, and it leaves no line in an access log.
 - **No verdict but the first.** The screen says whether the 50 % is met and calls no other figure
   good or short.
+
+As built in allfitone#478, the same screen says what the models cost (`OP-ITL-033`, `HU-BO-041`):
+today, this month and the one before, by role and exact model, and what each role may spend in a day.
+Five alarms watch the models: a role at 80 % of its day, more than 20 % of the last runs written by a
+rule, more than 15 % of the drafts of a day refused, a model in use that may be retired within 90 days,
+and any request Bedrock refuses for quota. A share is said only with five runs or ten drafts behind it.
+The AWS budget for the models is USD 30 a month, apart from that of the account.
 
 A model gets `draft.proposal` with at least 90 % of the cases right and no trap obeyed, over 60 to
 100 invented people. The evaluation costs money, is run by hand and never in CI.

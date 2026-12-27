@@ -242,6 +242,28 @@ ni el contenido consultado. Si la auditoría falla, la lectura no ocurre.
 11. Solo hay sumas: ninguna cifra lleva a una persona. Consultarlo no se registra, como el panel de negocio.
 12. Exige el deber `view_platform_metrics`.
 
+### HU-BO-041 — Ver lo que cuesta Spot
+
+**Como** fundador
+**quiero** ver cuánto gasta Spot en modelos, por función y por modelo
+**para** saber si el gasto es el esperado antes de abrirlo a más gente.
+
+`E-BO-02` · importante
+
+*Historia nueva del 27 de diciembre de 2026. Sale de `ADR-057` y cierra `TECH-353`.*
+
+**Criterios**
+
+1. En «Cifras de Spot» veo el gasto del mes hasta hoy, el de hoy y el del mes anterior completo, en dólares.
+2. Veo una línea por función y por modelo, primero la que más gastó este mes, con cuántas peticiones hizo. Cada función y cada modelo se leen por su nombre.
+3. Veo cuánto puede gastar cada función en un día y cuánto lleva hoy. La que no tiene tope lo dice.
+4. Lo que cuesta menos de un centavo se lee así, nunca como cero.
+5. El día y el mes cambian a medianoche UTC, las siete de la noche en Colombia.
+6. El reconocimiento de comida por foto no está incluido, y la pantalla lo dice.
+7. Si el gasto no se puede leer, las cinco cifras siguen en pantalla y puedo reintentar.
+8. Solo hay sumas: ninguna cifra lleva a una persona. Consultarlo no se registra.
+9. Exige el deber `view_platform_metrics`.
+
 ### HU-BO-005 — Ver qué necesita atención
 
 **Como** integrante del equipo
@@ -881,7 +903,7 @@ donde se ven sus efectos y sus fallos, en `HU-BO-005` y `HU-BO-031`.
 | Épica | Historias | Imprescindibles |
 | --- | --- | ---: |
 | `E-BO-01` Entrar | `HU-BO-001` – `HU-BO-003` | 3 de 3 |
-| `E-BO-02` Panel de inicio | `HU-BO-004` – `HU-BO-005`, `HU-BO-038` – `HU-BO-040` | 1 de 5 |
+| `E-BO-02` Panel de inicio | `HU-BO-004` – `HU-BO-005`, `HU-BO-038` – `HU-BO-041` | 1 de 6 |
 | `E-BO-03` Personas | `HU-BO-006` – `HU-BO-011` | 3 de 6 |
 | `E-BO-04` Gimnasios | `HU-BO-012` – `HU-BO-017` | 3 de 6 |
 | `E-BO-05` Suscripciones y pagos | `HU-BO-018` – `HU-BO-020` | 1 de 3 |
@@ -890,7 +912,7 @@ donde se ven sus efectos y sus fallos, en `HU-BO-005` y `HU-BO-031`.
 | `E-BO-08` Equipo de Allfit | `HU-BO-028` – `HU-BO-031` | 2 de 4 |
 | `E-BO-09` Obligaciones legales | `HU-BO-032` – `HU-BO-033` | 0 de 2 |
 | `E-BO-10` Lista de espera y lanzamiento | `HU-BO-035` – `HU-BO-037` | 3 de 3 |
-| **Total** | **40 historias** | **21 imprescindibles** |
+| **Total** | **41 historias** | **21 imprescindibles** |
 
 Las 21 imprescindibles son el Backoffice mínimo para lanzar: entrar, ver cómo va
 el negocio, encontrar a una persona y abrir su ficha y su entrenamiento, montar

@@ -889,6 +889,7 @@ PRE_PHASE_5 §9.2 proposed it; this is its physical form.
 - **Índices:** los tres compuestos anteriores.
 - **Retención:** evidencia; auditoría.
 - **Eventos:** `privacy.grant_created.v1`, `privacy.grant_rejected.v1`, `privacy.grant_revoked.v1`.
+- **Applied, two origins (TECH-452, migration `20270117090000_a_gym_asks_a_client_for_more_and_she_decides.sql`).** A consent event answers an option of an invitation or an option of a scope request, never both and never neither: `invitation_scope_option_id` is now nullable, `scope_request_option_id uuid` is new with `(scope_request_option_id, scope_definition_id, scope_code) → scope_request_options(id, scope_definition_id, scope_code) RESTRICT`, and `ck_consent_events_origin` requires exactly one of the two. Index `idx_consent_events_request_option`, partial. `privacy.decide_my_scope_request` is the second writer. `privacy.list_my_consents` prefers the answer a live grant stands on, so declining a higher level does not read as no longer sharing.
 
 ### 7.5 `privacy.invitation_scope_options`
 
@@ -898,7 +899,7 @@ PRE_PHASE_5 §9.2 proposed it; this is its physical form.
 - **Columnas:** `id` · `invitation_intent_id uuid` · `scope_definition_id uuid` · `scope_code text` · `offered_access_level privacy.access_level` · `purpose text` · `presented_snapshot_schema_version smallint` (`1`) · `presented_snapshot jsonb` · `decision privacy.consent_decision` (nullable mientras la invitación no se decide) · `decided_at timestamptz` (nullable).
 - **FKs y borrado:** `invitation_intent_id → identity.invitation_intents(id) ON DELETE CASCADE`; `(scope_definition_id, scope_code) → scope_definitions(id, scope_code) RESTRICT` (`IX-06`).
 - **Uniques y checks:** `UNIQUE (invitation_intent_id, scope_code)`; clave portadora `UNIQUE (id, scope_definition_id, scope_code)`; `CHECK ((decision is null) = (decided_at is null))`. El constraint trigger `privacy.enforce_invitation_scope_option_ct` exige que el padre sea una intención `service_relationship`, que su invitación pertenezca a la organización que emitió la propuesta y que ninguna opción cambie después de decidirse.
-- **Actores:** la organización las fija al emitir la invitación; la persona decide todas las opciones dentro de `identity.decide_invitation_intent`. No existe `INSERT` o `UPDATE` desde una relación activa ni una ruta Studio para volver a pedirlas.
+- **Actores:** la organización las fija al emitir la invitación; la persona decide todas las opciones dentro de `identity.decide_invitation_intent`. No existe `INSERT` o `UPDATE` desde una relación activa ni una ruta Studio para volver a pedirlas. **Desde `TECH-452`** lo que se pide sobre una relación activa vive en `privacy.scope_requests` (7.18), no aquí: estas opciones siguen siendo solo de la invitación.
 - **RLS:** hereda el acceso de la invitación y su intención; DML directo revocado.
 - **Consultas:** por `invitation_intent_id`.
 - **Índices:** único `(invitation_intent_id, scope_code)`.
@@ -913,7 +914,7 @@ PRE_PHASE_5 §9.2 proposed it; this is its physical form.
 - **Columnas:** `id` · `person_id uuid` · `relationship_id uuid` · `organization_id uuid` · `scope_definition_id uuid` · `scope_code text` · `consent_event_id uuid` · `access_level privacy.access_level` · `purpose text` · `status privacy.grant_status` · `granted_at timestamptz` · `frozen_at timestamptz` (nullable) · `revoked_at timestamptz` (nullable) · `last_reviewed_at timestamptz` (nullable).
 - **FKs y borrado:** `(relationship_id, person_id, organization_id) → relationships.service_relationships(id, person_id, organization_id) RESTRICT`; `(scope_definition_id, scope_code) → scope_definitions(id, scope_code) RESTRICT`; `(consent_event_id, person_id, relationship_id, organization_id, scope_definition_id, scope_code) → consent_events(id, person_id, relationship_id, organization_id, scope_definition_id, scope_code) RESTRICT` (`IX-07`). `DELETE` revocado.
 - **Uniques y checks:** `UNIQUE parcial (relationship_id, scope_code) WHERE status IN ('active','frozen')` — como máximo un grant no revocado de cada scope, aunque existan versiones distintas. `CHECK` de estado: `active` exige ambos cortes `NULL`; `frozen` exige `frozen_at NOT NULL` y `revoked_at NULL`; `revoked` exige `revoked_at NOT NULL` y puede conservar `frozen_at`. Trigger `privacy.enforce_data_grant_transition_tg` prohíbe `frozen/revoked → active`, `revoked → frozen` y modificar un corte ya fijado.
-- **Actores:** la persona concede dentro de `identity.decide_invitation_intent` y revoca después; el profesional asignado y admin/owner leen el estado mientras la relación está activa. La función de decisión inserta; `privacy.revoke_grant` actualiza `status, revoked_at`; `relationships.terminate_relationship` actualiza `status, frozen_at`. La lectura histórica solo se ejerce mediante un `historical_access_case` válido y `access_control.can_read_frozen`.
+- **Actores:** la persona concede dentro de `identity.decide_invitation_intent` y revoca después; el profesional asignado y admin/owner leen el estado mientras la relación está activa. La función de decisión inserta; `privacy.revoke_grant` actualiza `status, revoked_at`; `relationships.terminate_relationship` actualiza `status, frozen_at`. La lectura histórica solo se ejerce mediante un `historical_access_case` válido y `access_control.can_read_frozen`. **Desde `TECH-452`**, `privacy.decide_my_scope_request` también inserta un grant, o **eleva en sitio** el `access_level` de uno `active` (mismo `id` y `granted_at`; cambian `access_level`, `scope_definition_id`, `purpose` y `consent_event_id`). No cambia `status`, así que los triggers de corte no se disparan.
 - **RLS:** `person_id = access_control.person()` **OR** organización de la relación.
 - **Estados y su efecto en la lectura:**
 
@@ -1220,6 +1221,37 @@ El registro de la retención programada sigue siendo `privacy.disposition_events
 que nunca tuvo modelo físico y sigue esperando a `DB-P5-015`. Si algún día vuelve un
 binario personal —la foto de comida y el progreso corporal conservan su contrato en la
 baseline—, esta ficha y `ADR-031` son el punto de partida.
+
+### 7.18 `privacy.scope_requests`
+
+Added with TECH-452 (migration `20270117090000_a_gym_asks_a_client_for_more_and_she_decides.sql`).
+
+- **Purpose:** what the professional who attends a client asks her to share on a relationship that is already active. Asking grants nothing.
+- **Domain / source of truth:** Privacy.
+- **Classification:** `operational`.
+- **Columns:** `id` · `relationship_id uuid` · `person_id uuid` · `organization_id uuid` · `requested_by_membership_id uuid` · `status privacy.scope_request_status` (`pending`, `decided`, `expired`) · `expires_at timestamptz` · `decided_at timestamptz` (nullable) · `created_at` · `updated_at`.
+- **FKs:** `(relationship_id, person_id, organization_id) → relationships.service_relationships(id, person_id, organization_id) RESTRICT`; `(requested_by_membership_id, organization_id) → organizations.organization_memberships(id, organization_id) RESTRICT`.
+- **Uniques and checks:** `uidx_scope_requests_pending (relationship_id) WHERE status = 'pending'`: one request waits per relationship. `ck_scope_requests_decided ((status = 'decided') = (decided_at is not null))`; `ck_scope_requests_expiry (expires_at > created_at)`. The trigger `trg_scope_requests_enforce_transition` refuses to reopen a closed request or to move it to another relationship, person or organization.
+- **Actors:** the organization creates it through `privacy.request_scopes`; the person closes it through `privacy.decide_my_scope_request`; a request past its seven days is marked `expired` at the next request and reads as `expired` before that.
+- **RLS:** enabled and forced. `scope_requests_select_actor` (the person or the organization), `scope_requests_insert_organization` (`organization_id = access_control.org()`), `scope_requests_update_party` (the person or the organization). No delete. `allfit_api` has no direct privilege.
+- **Queries:** the one waiting per relationship; hers by status; the organization's by date.
+- **Indexes:** `idx_scope_requests_relationship_created (relationship_id, created_at desc)`, `idx_scope_requests_person_status (person_id, status)`, `idx_scope_requests_organization_created (organization_id, created_at desc)`, `idx_scope_requests_requester (requested_by_membership_id)`.
+- **Retention:** kept with the relationship; an answered or lapsed request is evidence of what was asked.
+- **Events:** `privacy.scopes_requested.v1`, `privacy.scope_request_decided.v1`. No worker consumes either yet.
+
+### 7.19 `privacy.scope_request_options`
+
+- **Purpose:** each category and level a request asks for, with the wording she is shown frozen when it is asked.
+- **Domain / source of truth:** Privacy.
+- **Classification:** `operational` until she answers; the lasting evidence is the `consent_events` row.
+- **Columns:** `id` · `scope_request_id uuid` · `scope_definition_id uuid` · `scope_code text` · `offered_access_level privacy.access_level` · `purpose text` · `presented_snapshot_schema_version smallint` (`1`) · `presented_snapshot jsonb` (`display_name`, `description`, `version_number`) · `decision privacy.consent_decision` (nullable) · `decided_at timestamptz` (nullable) · `created_at` · `updated_at`.
+- **FKs:** `scope_request_id → scope_requests(id) ON DELETE CASCADE`; `(scope_definition_id, scope_code) → scope_definitions(id, scope_code) RESTRICT`.
+- **Uniques and checks:** `uq_scope_request_options_scope (scope_request_id, scope_code)`; carrier `uq_scope_request_options_carrier (id, scope_definition_id, scope_code)`; `ck_scope_request_options_decision ((decision is null) = (decided_at is null))`, non-empty `purpose`, snapshot version `1`, snapshot an object. The trigger `trg_scope_request_options_enforce` requires a published definition, admits `contribute` only where the version has a rule that allows it (`IX-06`), and refuses to change an option already decided.
+- **Actors:** written only inside `privacy.request_scopes`, with the wording and purpose of the catalogue, never the caller's; decided only inside `privacy.decide_my_scope_request`.
+- **RLS:** enabled and forced. `scope_request_options_select_actor` (whoever may read the request), `scope_request_options_insert_organization` (the request's organization), `scope_request_options_update_person` (the person the request was made to). No delete.
+- **Indexes:** the two uniques.
+- **Retention:** with the request.
+- **Events:** none of its own.
 
 ## 8. Schema `catalog`
 

@@ -202,14 +202,14 @@ Toda sesión conserva la zona horaria de la persona en el momento del hecho. La 
 | Privacidad | 13 | 7 | 20 |
 | Catálogo | 4 | 8 | 12 |
 | Planificación | 19 | 10 | 29 |
-| Ejecución | 17 | 13 | 30 |
+| Ejecución | 18 | 14 | 32 |
 | Nutrición | 8 | 5 | 13 |
 | Pagos | 16 | 7 | 23 |
-| Sistema | 10 | 1 | 11 |
+| Sistema | 11 | 1 | 12 |
 | Soporte | 6 | 5 | 11 |
 | Lista de espera | 12 | 3 | 15 |
 | Asistente | 2 | 1 | 3 |
-| **Total** | **147** | **79** | **226** |
+| **Total** | **151** | **82** | **233** |
 
 Algunas fichas cubren dos identificadores cuando la operación es simétrica —crear y editar un borrador, listar y consultar el detalle—. En esos casos el encabezado nombra ambos y el contenido aplica a los dos.
 
@@ -1962,7 +1962,7 @@ Added with TECH-403. Built in migrations `20261219170000_a_studio_organization_w
 | **Offline / concurrencia** | Falla cerrada |
 | **Información sensible** | Contacto de la persona invitada |
 | **Evento de dominio** | `relationship.client_invited.v1` |
-| **Reglas** | No crea persona, cuenta, relación, grant ni asignación. La persona decidirá relación, programa y cada scope de forma independiente en una sola confirmación (`OP-IDN-009`). Las opciones quedan fijadas al emitir; Studio no puede añadirlas o volver a pedirlas después sobre una relación activa |
+| **Reglas** | No crea persona, cuenta, relación, grant ni asignación. La persona decidirá relación, programa y cada scope de forma independiente en una sola confirmación (`OP-IDN-009`). Las opciones quedan fijadas al emitir; Studio no puede añadir opciones a la invitación después. Sobre la relación ya activa, lo que falte se pide con `OP-PRV-026` y lo decide ella (`TECH-452`) |
 | **Falla cerrada** | Versión de programa no publicada, rechazo de toda la invitación |
 | **Implemented (program, STUDIO-16)** | `identity.issue_client_invitation` gains three trailing arguments, `p_program_version_id`, `p_program_starts_on` and `p_program_timezone`, defaulting to null (migration `20261106090000_an_invitation_can_offer_a_first_program.sql`). The surface is `POST /studio/v1/organizations/{orgId}/client-invitations` with an optional `program` object, not the team invitations route. Decided with the product owner on 2026-11-04: **only a member with `assign_programs` (a coach) proposes a program**, and staff, administrators and owners who do not coach get `403`; the "compatible level" is **`relationship_training` at `contribute`**, else `422` `/scopes`. The version must be `published`, of a program this organization owns and not archived, held `for share` until the invitation commits so a retirement cannot slip in between (`22023` `["program-version"]`); the start must be today or later in the proposed zone. Every refusal refuses the whole invitation. The program enters `proposal_hash`, so the same scopes with another program, none, or another start issue a new invitation; reusing a pending equal one stays as before. The projection adds `program_proposal`. |
 
@@ -2320,6 +2320,10 @@ Reglas que gobiernan todo el dominio:
 | `OP-PRV-023` | Ver qué nos autorizó cada persona | Consulta | `A3`–`A5` con capacidad de directorio |
 | `OP-PRV-024` | List legal holds | Consulta | `A12` con `manage_privacy_requests` |
 | `OP-PRV-025` | List historical access cases | Consulta | `A3`–`A5`: every case with `manage_historical_access`, otherwise only the cases that authorize them |
+| `OP-PRV-026` | Ask a client for more than she shares | Comando | `A3`–`A5` who attend her, with `invite_clients` |
+| `OP-PRV-027` | Read what could be asked of a client | Consulta | `A3`–`A5` who attend her, with `invite_clients` |
+| `OP-PRV-028` | List what her gyms ask her to share | Consulta | `A2` |
+| `OP-PRV-029` | Answer a scope request | Comando | `A2` |
 
 ---
 
@@ -2337,7 +2341,7 @@ Reglas que gobiernan todo el dominio:
 | **Offline / concurrencia** | Falla cerrada. La invalidación es inmediata y sin ventana: no existe un SLA de propagación tolerado |
 | **Información sensible** | Corta el acceso a la categoría revocada |
 | **Evento de dominio** | `privacy.grant_revoked.v1` |
-| **Reglas** | Revocar elimina acceso en vivo e histórico, **no** el dato del Fitness ID. La transición `frozen → revoked` es inmediata y el grant anterior nunca se reactiva; volver a compartir exige relación y consentimiento nuevos. Revocar `body_progress` bloquea al tercero sin borrar las mediciones. Los `ACCESS_EVENT` anteriores permanecen: son evidencia, no acceso. Revocar un scope no revoca los demás |
+| **Reglas** | Revocar elimina acceso en vivo e histórico, **no** el dato del Fitness ID. La transición `frozen → revoked` es inmediata y el grant anterior nunca se reactiva; volver a compartir exige un consentimiento nuevo: con una relación nueva o, desde `TECH-452`, aceptando una solicitud del profesional que la atiende (`OP-PRV-029`), que abre un grant nuevo y no antes de treinta días. Revocar `body_progress` bloquea al tercero sin borrar las mediciones. Los `ACCESS_EVENT` anteriores permanecen: son evidencia, no acceso. Revocar un scope no revoca los demás |
 | **Falla cerrada** | Si la invalidación de derivados no puede confirmarse, la revocación se revierte y se reintenta: nunca se reporta revocado algo que sigue siendo legible |
 | **Implementado** | `privacy.revoke_my_grant` (migración `20261022120000`) sobre `POST /space/v1/consents/{grantId}/revocation` (`revokeConsentGrant`), sin cuerpo. Un grant propio `active` o `frozen` pasa a `revoked` con `revoked_at`; solo ese, los demás no se mueven, y nada se borra (`ADR-012`). Un grant congelado por una relación terminada también se revoca (`ADR-023`). El trigger de transición existente impide reabrirlo: volver a compartir exige un consentimiento nuevo (`ADR-007`). Grant ajeno o inexistente: `P0002` → `404`, sin distinguirlos. Ya revocado por otro comando: `P0004` → `409`. Un reintento con la misma `Idempotency-Key` devuelve la misma respuesta con `Idempotent-Replay`. En la misma transacción escribe `privacy.grant_revoked.v1` en el outbox con `grant_id`, `relationship_id`, `organization_id`, `scope_code`, `scope_version` y `revoked_at`, nunca contenido amparado. **Desviación: no escribe `CONSENT_EVENT`.** `privacy.consent_events` registra respuestas a una opción de invitación —`decision` `accepted \| rejected` y FK obligatoria a la opción— y una revocación no responde ninguna. La evidencia es el propio grant, inmutable una vez revocado, más el evento del outbox. **Invalidación:** hoy no existe ninguna proyección ni caché sobre grants y cada lector comprueba el estado del grant en la misma sentencia, así que el corte es inmediato (`HU-SP-031`, criterio 2); quien añada una proyección o caché tendrá que invalidarla aquí. **Todavía no** cierra `HISTORICAL_ACCESS_CASE`: la tabla no existe y no hay nada que cerrar (`HU-SP-031`, criterio 6). Avisar a la organización no forma parte de esta operación. El historial de la relación (`OP-REL-014`) muestra `grant_revoked` |
 | **As implemented (STUDIO-54..56)** | The «todavía no» above no longer holds. Since migration `20261116090000_a_case_opens_the_frozen_history.sql`, the trigger `trg_data_grants_after_update_historical_cases` (`privacy.close_cases_of_revoked_grant_tg`, `after update of status`, only `frozen → revoked`) closes every open historical access case of the relationship in the same transaction. Each closes with `closed_reason = 'grant_revoked'` and `closed_at` at the revocation, or `expired` at its `expires_at` if its hours had already run out, and enqueues `privacy.historical_access_case_closed.v1`. Revoking an `active` grant closes nothing, because an active relationship has no case. `HU-SP-031` criterion 6 is met (`T-PRV-HIST-AUTO-04..06`, `T-PRV-HIST-API-28`, `historical-access-case-concurrency.test.ts`) |
@@ -2706,6 +2710,80 @@ Added with STUDIO-54..56: ADR-023 has managers open and close cases, and an auth
 | **Reglas** | A member with `manage_historical_access` sees every case of the organization (`historical_access_cases_select_manager`); any other member sees only the cases that authorize them (`historical_access_cases_select_authorized`); staff and other coaches see none. A case past its hours reads as `expired` before anyone closes it, and cannot be used |
 | **Falla cerrada** | Without a live membership, `42501` → `403`. A malformed `relationship_id`, page size or cursor is `400` before the database |
 | **Implemented (STUDIO-54..56)** | `privacy.list_historical_access_cases(person, organization, relationship, limit, cursor_opened_at, cursor_id)` returning `(id, opened_at, document)`, migration `20261116090000_a_case_opens_the_frozen_history.sql`, answered as `HistoricalAccessCasePage`. The policies decide which rows; the function only sets the membership context and pages. No recent sign-in is required. Index: `idx_historical_access_cases_organization_opened (organization_id, opened_at desc, id desc)`. Tests: `T-PRV-HIST-LIST-01..05`, `T-PRV-HIST-EXP-01` and `studio-historical-access.test.ts` |
+
+#### `OP-PRV-026` — Ask a client for more than she shares
+
+Added with TECH-452. Until 2026-12-25 a permission could only be offered inside the invitation: a client invited without a program shared her training as `read`, and nothing short of ending the relationship could raise it. The owner decided a gym may ask afterwards and she decides.
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando |
+| **Superficie** | `POST /studio/v1/organizations/{organizationId}/relationships/{relationshipId}/scope-requests` |
+| **Actor** | `A3`–`A5` with a live membership, the capability `invite_clients` and the effective assignment of that relationship |
+| **Filtros obligatorios** | The organization and the relationship of the route |
+| **Transacción** | One: validates, marks a lapsed request `expired`, inserts the request and one option per category, enqueues the event |
+| **Idempotencia** | `Idempotency-Key` (UUID v4) and `Command-Id` (UUID v7); the hash covers method, path and body. A replay answers the same request with `Idempotent-Replay: true` |
+| **Paginación y orden** | N/A |
+| **Offline / concurrencia** | `no-store`. `uidx_scope_requests_pending` lets one request wait per relationship; the loser of a race gets `AF409` |
+| **Información sensible** | Which categories and levels are asked. Nothing a category covers, so it writes no `ACCESS_EVENT` |
+| **Evento de dominio** | `privacy.scopes_requested.v1`: request, relationship, organization, scope codes and expiry. No worker consumes it yet |
+| **Reglas** | The body is `{ scopes: [{ scope_code, access_level }] }`, one to seven, each category once. **The wording is never the caller's**: name, description, version and purpose are read from the latest published version and `privacy.scope_presentations` and frozen in the option. Only more than she shares may be asked: a category with no live grant, or `contribute` where she shares `read` and the version admits it (`IX-06`). The request waits seven days. A category she declined or revoked cannot be asked again for thirty days. Nothing she shares changes |
+| **Falla cerrada** | `42501` → `403` (not a member, or no `invite_clients`). `P0002` → `404` (a client the caller does not attend reads as one who does not exist). `22023` → `422` (unknown or repeated category, already shared at that level, level not admitted). `AF409` (a request already waits), `AF429` (her no is under thirty days old; the detail names the category) and `55000` (the relationship ended) → `409`. `40001` → `409 idempotency-in-progress` with `Retry-After: 1` |
+| **Implemented (TECH-452)** | `privacy.request_scopes(person, organization, relationship, scope_options, idempotency_key, command_id, request_hash)` returning `(result, replayed)`, migration `20270117090000_a_gym_asks_a_client_for_more_and_she_decides.sql`, answered `201 ScopeRequest`. Seven and thirty days are defaults of the build. Tests: `T-PRV-ASK-01` (37), `T-PRV-API-ASK-01..11`, `T-PRV-ASK-INT-01..03` |
+
+#### `OP-PRV-027` — Read what could be asked of a client
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Consulta |
+| **Superficie** | `GET /studio/v1/organizations/{organizationId}/relationships/{relationshipId}/scope-requests` |
+| **Actor** | The same as `OP-PRV-026` |
+| **Filtros obligatorios** | The organization and the relationship of the route |
+| **Transacción** | One, read only, with no domain writes |
+| **Idempotencia** | N/A |
+| **Paginación y orden** | None: the seven categories of the catalogue, one request waiting and the last one answered |
+| **Offline / concurrencia** | `private, no-store` |
+| **Información sensible** | The state of each permission, never its content |
+| **Evento de dominio** | Ninguno |
+| **Reglas** | Per category: the level she shares (`shared_access_level`), the levels that may be asked (`requestable_access_levels`, empty when there is nothing more to ask) and, after a no or a revocation, since when it may be asked again (`blocked_until`). `pending` is the request that waits; one past its seven days reads as none. `last_answered` carries her answer per category. This is how Studio tells apart the three refusals `OP-PRV-026` answers as `409` |
+| **Falla cerrada** | `42501` → `403`; `P0002` → `404`; `55000` (the relationship ended) → `409` |
+| **Implemented (TECH-452)** | `privacy.read_scope_requests(person, organization, relationship)` returning `jsonb`, answered as `RelationshipScopeRequestState`. Tests: `T-PRV-ASK-01`, `T-PRV-API-ASK-01..03` |
+
+#### `OP-PRV-028` — List what her gyms ask her to share
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Consulta |
+| **Superficie** | `GET /space/v1/scope-requests` |
+| **Actor** | `A2`, for herself |
+| **Filtros obligatorios** | The person of the session |
+| **Transacción** | One, read only |
+| **Idempotencia** | N/A |
+| **Paginación y orden** | None; newest first. At most one that waits per live relationship, plus the ones she answered with a no in the last seven days |
+| **Offline / concurrencia** | `private, no-store` |
+| **Información sensible** | Who asks, which categories and levels, and the level she already shares |
+| **Evento de dominio** | Ninguno |
+| **Reglas** | Only requests she can still act on, not past their seven days and of a relationship still active: one that waits (`status = pending`), and, since `TECH-454`, one she answered while it keeps a category she declined (`status = decided`), because that no may still become a yes. One with no no left is not listed. Each option carries the snapshot frozen when it was asked, the same shape an invitation option has, plus `shared_access_level` so Space can say «raise» instead of «start sharing», and `decision`, what she answered (null until she does) |
+| **Falla cerrada** | `42501` → `403` when the person is not the actor |
+| **Implemented (TECH-452, TECH-454)** | `privacy.list_my_scope_requests(person)`, answered as `SpaceScopeRequestList`; `status` and `decision` since `20270119090000`. Tests: `T-PRV-ANSWER-01`, `T-PRV-ANSWER-19`, `T-PRV-ANSWER-35`, `T-PRV-ANSWER-50..53`, `T-PRV-API-ANSWER-01..02`, `T-PRV-ANSWER-INT-01` |
+
+#### `OP-PRV-029` — Answer a scope request
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Comando |
+| **Superficie** | `POST /space/v1/scope-requests/{scopeRequestId}/decision` |
+| **Actor** | `A2`, the person the request was made to |
+| **Filtros obligatorios** | The request of the route, hers |
+| **Transacción** | One: decides every option, writes one `CONSENT_EVENT` per option, inserts or raises the grants, closes the request, enqueues the event. A later call (`TECH-454`) moves the named options from `rejected` to `accepted`, writes one more `CONSENT_EVENT` for each, inserts or raises their grants and enqueues the event again |
+| **Idempotencia** | `Idempotency-Key` and `Command-Id`; the hash covers the request and every answer. A replay answers the same decision with `Idempotent-Replay: true` |
+| **Paginación y orden** | N/A |
+| **Offline / concurrencia** | `no-store`. The request row is locked; a category she accepted cannot be answered again |
+| **Información sensible** | Her answers |
+| **Evento de dominio** | `privacy.scope_request_decided.v1`: request, relationship, organization and the categories this call accepted and declined. Written once per call that changes something, so a no turned into a yes is a second event that names only that category. No worker consumes it yet |
+| **Reglas** | The body is `{ scope_decisions: { <scope_code>: accepted \| rejected } }`. Every option is decided at once, and since `TECH-454` **the first answer names every category asked: one left out is refused, not read as a no**. Until the request lapses and while the relationship lives she may call again naming categories she declined, each as `accepted`: **her no becomes a yes and does what a first yes does**; the ledger keeps both answers against the same option. A yes is final here (she takes it back with `OP-PRV-005`), and a call that turns a yes into a no or changes nothing is refused. **A yes to a category she did not share inserts a grant. A yes to a higher level raises the grant she already has in place**: same grant, same `granted_at`, now with the new level, version, purpose and consent event. A no changes nothing. A grant she revoked while the request waited stays revoked and a yes opens a new one. Each answer is a `CONSENT_EVENT` whose origin is the request option |
+| **Falla cerrada** | `P0002` → `404` (somebody else's request reads as one that does not exist). `22023` → `422` (an answer naming what was not asked, or a first answer that leaves a category out). `23514` (lapsed, a yes turned into a no, or nothing to change) and `55000` (the relationship ended) → `409`. `42501` → `403` |
+| **Implemented (TECH-452)** | `privacy.decide_my_scope_request(person, scope_request, scope_decisions, idempotency_key, command_id, request_hash)` returning `(scope_request_id, status, relationship_id, organization_id, granted_scope_codes, replayed)`, answered as `SpaceScopeRequestDecision`. After her yes `planning.require_training_grant(…, 'contribute')` passes and `OP-PLN-010` assigns. Tests: `T-PRV-ANSWER-01` (32), `T-PRV-API-ANSWER-03..09`, `T-PRV-ANSWER-INT-02..03`. **TECH-454:** `20270119090000_her_no_may_become_a_yes_while_the_request_lives.sql` replaces the function, lets `privacy.enforce_scope_request_option` move an option from `rejected` to `accepted` and nowhere else, and makes `privacy.requestable_scopes` stop counting a no followed by a yes. Tests: `T-PRV-ANSWER-33` (25) |
 
 ### 7.5 Catálogo
 
@@ -3307,6 +3385,7 @@ Reglas que gobiernan todo el dominio:
 | **Evento de dominio** | Ninguno |
 | **Reglas** | Resuelve todo en la **zona horaria de la persona**. Incluye asignaciones administradas, personales y desacopladas, distinguiendo su estado. Las sesiones de una asignación desacoplada aparecen como pausadas, no como incumplidas. **Esta lectura escribe, y es junto con `OP-PLN-022` la única de toda la matriz que lo hace:** un programa sin fecha de fin no tiene agenda materializada más allá de la semana en que se asignó, así que la lectura siembra la semana que está a punto de enseñar. Es **una semana y ni un día más**, es idempotente, y se hace aquí y no en un worker porque `OP-EXE-001` exige que la fila planificada exista —nadie entrena una semana sin sembrar— y porque un horizonte que sólo extendiera el acto de entrenar dejaría a quien vuelve después de dos meses frente a una semana vacía que ya nadie podría sembrar (`ADR-032`). **Cada sesión de la semana responde también la versión de plantilla a la que apunta** (`template_version_id`): Hoy dibuja cada rutina de la semana con la fotografía que le toca por lo que trabaja, y esa fotografía no vive en la agenda sino en la rutina que responde `OP-PLN-025`, así que sin ese identificador la única manera de emparejar las dos respuestas sería el nombre, que es una cosa que se repite. Es un campo de la proyección y no una tabla ni un dato nuevo: duplicar aquí la portada sería una segunda verdad del mismo dato. **Cada sesión responde además cómo fue la última vez** (`last_time`): cuándo se entrenó, cuánto duró, cuántas series se registraron y cuánto tonelaje se movió. Es el reverso de la tarjeta de Hoy, que se gira para enseñarlo. Cuatro decisiones lo gobiernan. **Se cuenta por rutina y no por versión**: una rutina cambia de versión cada vez que se publica, y emparejar por versión borraría su historial al editarla, así que el enlace sube de `template_version_id` a la plantilla. **Sólo cuenta lo que terminó**: ejecuciones cerradas y no anuladas, nunca el intento abierto de hoy, porque «la última vez» es una vez que acabó. **El tonelaje lo canoniza la base**, uniendo `load_unit_code` con `catalog.units.to_canonical_factor`, como ya hace el progreso corporal: el factor vive en el catálogo, y convertir también en el cliente serían dos verdades del mismo número. **Y se responde nulo cuando no hay nada que decir**: una rutina que nunca se entrenó no lleva cifras, y una que no es de fuerza no lleva tonelaje; un cero diría que se entrenó y no se movió nada. **Un calentamiento no es trabajo**: no suma al tonelaje ni a las series de `last_time` (`ADR-033`). Esto **no cambia lo que la lectura escribe**: lo único que escribe sigue siendo la siembra de la semana |
 | **Falla cerrada** | — |
+| **Implemented** | `GET /space/v1/week-plan` → `planning.read_week_plan(person, timezone)`, answered as `SpaceWeekPlan`. Since `20270120090000` (allfitone#462) the week also answers **what comes next** (`next_session`, nullable): the first session of the programme in force that is after today and not yet trained, as `{planned_session_id, template_version_id, title, scheduled_on}`. The week plan covers the calendar week in course only, so without it a programme that starts next Monday, a rest day and a session already done had nothing to name. A programme with an end date reads it from its planted sessions; a programme without one plants a week at a time, so past the planted week the answer is **composed** from `program_version_sessions`, looking one whole cycle ahead, with `planned_session_id` null because that row does not exist yet. Of two planted sessions on one instant —the first week moves several to the day the programme starts— the programme day and then the session decide. **Each session of the week also answers `scheduled_on`**, the day `scheduled_at` falls on in the session's own zone: it is what says whether a session is today's, because `program_day` is the day the programme wrote and the first week or a coach (`OP-PLN-012`) can move the session off it, and a client reading the instant in the phone's zone gets the day before whenever it is west of the zone the programme was taken in. It writes nothing: the seeding is still the one write. The API reads an absent `next_session` as nothing next and fills an absent `scheduled_on` from the week and the programme day, so it runs against a database one migration behind. Tests: `T-PLN-NEXT-01..12`, `T-PLN-API-192`, `T-PLN-UNIT-16..17` |
 
 #### `OP-PLN-017` — Consultar una asignación propia
 
@@ -3528,6 +3607,7 @@ queda en `OP-PLN-025`.
 | **Falla cerrada** | — |
 | **Implemented (Studio, programs)** | `planning.read_organization_program_version` (migration `20261103150000_organization_content_stays_in_the_organization.sql`) answers the `ProgramVersion` publishing names in `Location`: every day's exact template version, `repeats_forever` and the template versions retired since. Same rules as the template read: content managers of `{orgId}` only, audited before it returns, absent and forbidden alike (`404`), revalidated by ETag. Space keeps `planning.read_program_version`, a different read with another shape |
 | **Implemented (Space, in force)** | `GET /space/v1/programs/{programVersionId}` also answers `in_force` from `planning.is_program_in_force` (see `OP-PLN-011`), so Space offers «Ir a Entrenamiento» instead of taking a programme the person is already on. Only the person learns it: asked for anyone else, it answers `false` (`T-PLN-FORK-RLS-03`) |
+| **Implemented (Space, assigned version)** | `GET /space/v1/programs/{programVersionId}` is the read Inicio opens with «Ver el programa», and it used to answer only Allfit's published programmes and the person's own, so a programme a gym assigned answered `404`. Since migration `20270121090000_she_opens_the_programme_a_gym_gave_her.sql`, `planning.read_program_version` also answers **the version a programme of hers in force points at**, personal or managed by a gym, whatever became of that version since: an assignment freezes the version it was given. No row policy changed. She already read that version, its planted routines and their movements; the gym's programme row stays closed to her, so the read no longer requires it, as `planning.read_my_programs` does, and such a detail carries no cover and no nutrition. Another version of the same programme, and the same version asked by a client who was not given it, answer nothing. It closes when the relationship ends and detaches the assignment, as her programmes list does. The detail says whose it is: `managed_by`, the organization's display name, and `owned`, whether it is the person's own; both are absent from an older database, and the API then answers `null` and `false`. `in_force` recognises a managed version by the version itself, never by content, so Space leads to Entrenamiento instead of offering to take it; `OP-PLN-011` already refuses a gym's version before it asks. **Each target is read as her coach adjusted it** (`planning.effective_target`, `OP-PLN-013`), for the managed assignment her week shows first when the version was given more than once: the detail says what her week and her session say, and another client given the same version reads the programme's own. Two sessions planned on one day keep the order the programme gave them. Tests: `T-PLN-RELASSIGN-RLS-29..37`, `T-PLN-RELASSIGN-INT-38..41`, `T-PLN-MANAGE-INT-65..66`, `T-PLN-MANAGE-RLS-52`, `T-PLN-API-193`, `T-PLN-UNIT-18..19` |
 
 #### `OP-PLN-037` — Consultar la prescripción de una asignación
 
@@ -3590,6 +3670,8 @@ Reglas que gobiernan todo el dominio:
 | `OP-EXE-028` | Confirmar una importación de historial | Comando | `A2` |
 | `OP-EXE-029` | Deshacer una importación de historial | Comando | `A2` |
 | `OP-EXE-030` | Listar y consultar mis importaciones de historial | Consulta | `A2` |
+| `OP-EXE-031` | Say which movement an imported exercise name is | Command | `A2` |
+| `OP-EXE-032` | List my imported exercise names without a movement | Query | `A2` |
 
 ---
 
@@ -4049,6 +4131,11 @@ Reglas que gobiernan todo el dominio:
 | **Reglas** | Responde una vista previa: entrenos, series, rango de fechas, duplicados, avisos por fila y cada ejercicio con su resolución (elección previa, tabla global, sugerencia o sin movimiento). Una importación no confirmada en 7 días expira (`ADR-044`) |
 | **Falla cerrada** | Una cabecera o una fecha que el lector no reconoce rechaza el archivo con el motivo y la fila; nada queda en espera |
 
+> **Amended 25 December 2026 (`ADR-044`, A7).** The route admits a body of 6 MB — the
+> reader's 4,000,000 characters plus what JSON adds — and answers `413` past it
+> (`T-API-LIMIT-05..06`). The preview is unchanged; Space shows the resolutions as two
+> counts and asks for no review of them.
+
 #### `OP-EXE-028` — Confirmar una importación de historial
 
 | Campo | Valor |
@@ -4062,9 +4149,24 @@ Reglas que gobiernan todo el dominio:
 | **Paginación y orden** | N/A |
 | **Offline / concurrencia** | Requiere conexión. La importación queda `committing` y responde cuántas sesiones faltan; la app repite la llamada con una clave nueva hasta `committed`, y continúa una importación a medias al reabrirla. Las llamadas de una misma importación se serializan |
 | **Información sensible** | Entrenamiento propio |
-| **Evento de dominio** | Ninguno |
+| **Evento de dominio** | `execution.history_imported.v1`, una vez, cuando la importación queda `committed` habiendo traído al menos una sesión. Ninguno por sesión |
 | **Reglas** | Cada sesión entra `completed` y `valid`, autónoma, con `capture_source = 'import'` y procedencia `person_declared`, en la zona horaria elegida. Un ejercicio sin movimiento conserva su nombre de origen. Lo importado cuenta para récords, racha y número. Una llamada que continúa no lee elecciones. Por tandas y no en el worker, para que cada escritura sea un comando de la persona (`ADR-044`) |
 | **Falla cerrada** | Ajena o inexistente: no encontrada. Confirmada, deshecha, expirada, o una continuación en otra zona horaria: rechazo sin efecto |
+
+> **Amended 25 December 2026 (`ADR-044`, A1, A2 and A9).** Inside a batch each session enters
+> on its own: one the database refuses is removed from the staging area and added to the
+> import's issues as `refused_session`, with its local start and no row, and the rest enter
+> (`T-EXE-IMP-41..43`). The batch is still one transaction of at most 25. The command still
+> accepts choices and Space sends none, so a suggestion is never applied on its own. Space
+> repeats the call outside any screen, with a growing pause after a network failure, and
+> resumes an import half way when it opens.
+
+> **Amended 25 December 2026 (`ADR-057`, decision 2; TECH-453).** A committed import said
+> nothing, so the assistant did not look at the person until her next daily look. The call
+> that leaves the import `committed` now writes `execution.history_imported.v1` with the
+> import, the person, the instant and the zone, if the import brought at least one session.
+> A call that leaves it `committing` writes none, nor does a file that found everything
+> already here. Its sessions are still not announced one by one (`T-ITL-EVENT-25..33`).
 
 #### `OP-EXE-029` — Deshacer una importación de historial
 
@@ -4099,6 +4201,48 @@ Reglas que gobiernan todo el dominio:
 | **Evento de dominio** | Ninguno |
 | **Reglas** | Cada importación con su fuente, estado, fechas y conteos; el detalle de una importación en espera devuelve su vista previa |
 | **Falla cerrada** | Ajena o inexistente: no encontrada |
+
+> **Amended 25 December 2026 (`ADR-044`, A6).** The detail of a committed import also returns
+> `highlights` — up to three movements, the ones it trained most, each with its heaviest work
+> set and its day — and `first_session_on`, the local day of the earliest session it brought,
+> counting only what is live and not annulled. The list returns no preview, no marks and no
+> first day, and builds none (`T-EXE-IMP-44..46`, `T-EXE-IMP-74`, `T-EXE-PHY-02`).
+
+#### `OP-EXE-031` — Say which movement an imported exercise name is
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `POST /space/v1/imported-exercise-names/assign` |
+| **Actor** | `A2` |
+| **Required filters** | The authenticated person; a source with a registered reader (`hevy_csv`); a name with something in it; a movement that is global and published, or `null` |
+| **Transaction** | Keep the choice for that source and name. Set the movement on every live, non-annulled imported exercise of hers from that source with that name, and on its sets. Add it to the resolution of an import of that source still `committing`, so what is still to enter arrives with it |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; a replay answers the same document |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. It waits for a batch of `OP-EXE-028` being written, so what that batch brings is named as well |
+| **Sensitive information** | Own training |
+| **Domain event** | None |
+| **Rules** | Naming, not correcting (`ADR-038`, `ADR-044` A4): loads, repetitions and the name the exercise came with do not change, and no revision is written. Records count those sets from then on. `null` takes the movement back and the name waits again. The choice is the first layer the next import reads. Answers the name, its movement and how many exercises have it |
+| **Fails closed** | A movement that is not a published global one, `422`. An empty name or an unknown source is refused with no effect. Nobody names an exercise of somebody else: the person is the authenticated one |
+| **Implemented** | `execution.assign_imported_movement` (migration `20270117120000_a_person_brings_their_history.sql`); `T-EXE-IMP-50..62`, `T-EXE-API-49..53`, `T-EXE-IDEM-14` |
+
+#### `OP-EXE-032` — List my imported exercise names without a movement
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /space/v1/imported-exercise-names` |
+| **Actor** | `A2` |
+| **Required filters** | Own person; imported exercises that are live, not annulled and carry no movement |
+| **Transaction** | None |
+| **Idempotency** | N/A |
+| **Pagination and order** | One answer, no pages. By sets, the most trained first, then by name |
+| **Offline / concurrency** | N/A |
+| **Sensitive information** | Own training |
+| **Domain event** | None |
+| **Rules** | One row per source and name, across every import still in the history, with the name as it came, how many sessions have it and how many sets. A name leaves the list once `OP-EXE-031` says which movement it is |
+| **Fails closed** | Another person's names are never listed |
+| **Implemented** | `execution.list_imported_names` (same migration); `T-EXE-IMP-47..49`, `T-EXE-API-34` |
 
 ### 7.11 Pagos y planes
 
@@ -4578,6 +4722,7 @@ Regla que gobierna todo el dominio: un worker es **idempotente y auditable**. Re
 | `OP-SYS-009` | Reaplicar disposiciones tras una restauración | Manual + evento |
 | `OP-SYS-010` | Recalcular derivados invalidados | Evento |
 | `OP-SYS-011` | Consultar configuración pública de telemetría | Solicitud cliente |
+| `OP-SYS-012` | Expire the staged history imports nobody confirmed | Programado |
 
 ---
 
@@ -4768,6 +4913,24 @@ Regla que gobierna todo el dominio: un worker es **idempotente y auditable**. Re
 | **Evento de dominio** | Ninguno |
 | **Reglas** | Devuelve únicamente `enabled` y `notice_version = analytics-v1`; no autentica, no recibe cookies y no expone claves, ambiente ni proveedor |
 | **Falla cerrada** | Cualquier fallo equivale a `enabled = false` en el cliente |
+
+#### `OP-SYS-012` — Expire the staged history imports nobody confirmed
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `SYS` |
+| **Actor** | `A9` |
+| **Required filters** | Imports that are `staged` and were created seven days ago or more |
+| **Transaction** | For each, delete its staged sessions and mark it `expired` |
+| **Idempotency** | Converges: a second run finds nothing |
+| **Pagination and order** | Batches, oldest first; rows another run holds are skipped |
+| **Offline / concurrency** | An import the person confirms first is no longer `staged` and is left alone |
+| **Sensitive information** | Deletes own training that waited in a staging area; reads none of it out |
+| **Domain event** | None |
+| **Rules** | `ADR-044` decision 4 and A5. An import that is `committing` is never expired, however old: it is the person's to continue or to undo. The person already reads a staged import past its seven days as expired, so a late sweep changes no answer |
+| **Fails closed** | Any actor but the worker, `42501`. The worker's policies let it see an import only when it is `staged` or `expired` and past its seven days, change it only from `staged` to `expired`, and read and delete staged sessions only of an import it sees; it reads no finished session |
+| **Implemented** | `execution.expire_history_imports(limit)` (default 100, 1 to 1000) returning the number expired, migration `20270117120000_a_person_brings_their_history.sql`. The worker runs it as the `worker` actor with a batch of 50 in `history_import_expiry`, after `correction_proposal_expiry` in the minute job; `T-EXE-IMP-63..72` |
 
 ### 7.9 Soporte de plataforma
 
@@ -5352,8 +5515,8 @@ Regla que gobierna todo el dominio: **la persona escribe su registro; el profesi
 | **Offline / concurrencia** | Solo online |
 | **Información sensible** | `nutrition` |
 | **Evento de dominio** | Ninguno |
-| **Reglas** | Guarda la versión del texto aceptado; una versión nueva exige aceptar otra vez |
-| **Falla cerrada** | Una versión desconocida se rechaza |
+| **Reglas** | Guarda la versión del texto aceptado; una versión nueva exige aceptar otra vez. `covered_by_assistant` dice que la autorización del asistente (`OP-ITL-001`) ya permite reconocer la foto: vale con cualquiera de sus textos, que hablan de la foto, solo hacia el proveedor que cubrían, y termina al retirarla |
+| **Falla cerrada** | Una versión desconocida se rechaza. Sin este consentimiento ni el del asistente, la foto no se reconoce |
 
 ### 7.12 Lista de espera
 
@@ -5486,6 +5649,12 @@ never a technical name. Rules that govern the whole domain:
 | `OP-ITL-025` | Read whether the assistant watches my client | Query | `A3` |
 | `OP-ITL-026` | Read and set my daily email in Studio | Query and command | `A3` |
 | `OP-ITL-027` | Read how the assistant is doing | Query | `A10` |
+| `OP-ITL-028` | Ask for a meal that brings me nearer to my goal of the day | Command | `A2` |
+| `OP-ITL-029` | Add a suggested meal as a meal of mine | Command | `A2` |
+| `OP-ITL-030` | Read what my device needs to advise in a session | Query | `A2` |
+| `OP-ITL-031` | Keep what was advised in a session and what I answered | Command | `A2` |
+| `OP-ITL-032` | Read what was advised to my client in a session | Query | `A3` |
+| `OP-ITL-033` | Read what the assistant spent | Query | `A10` |
 
 ---
 
@@ -5946,6 +6115,108 @@ never a technical name. Rules that govern the whole domain:
 | **Sensitive information** | None leaves: sums, shares and a median. No person, proposal, text or identifier |
 | **Domain event** | None, and no `access_events` row: there is nobody in a sum to have been read |
 | **Rules** | Decided is confirmed or dismissed; what expired is counted apart. Unadjusted is asked of the confirmed ones that still hold values; improved, of those with an outcome other than `unknown`; useful, of the notes with a reaction. A share or a time with nothing behind it is null. A line with one to four people behind it is `below_threshold` with every figure null, and so are both sides when one is small, and every kind of a side whose small kinds are under five people together. Story `HU-BO-040` |
+| **Fails closed** | Without the role or the duty, or through the session of somebody else, `403` |
+
+#### `OP-ITL-028` — Ask for a meal that brings me nearer to my goal of the day
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `POST /space/v1/intelligence/meal-suggestions`, with the zone of the device, the language and which meal of the day (`breakfast`, `lunch`, `dinner` or `snack`) |
+| **Actor** | `A2`, with the AI consent in force and, once the assistant is open beyond the team, a plan that opens `meal_suggestions` |
+| **Required filters** | Own person. Her day, in the zone sent |
+| **Transaction** | Two, with the model between them. `intelligence.begin_meal_suggestion` decides, reads her day and opens the run under the person's advisory lock; `intelligence.finish_meal_suggestion` closes it and keeps the meal. None is open while the model is asked |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`. The run's id is the `Command-Id`: a request sent again answers what its run became and asks no model twice. Asking for another is a new command |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. Two requests at once for the last place under the ceiling: one takes it, the other is over the ceiling. The same request sent again while the model is asked waits (`409`) |
+| **Sensitive information** | The request carries none. The model is shown the context contract `meal-suggestion/1` and nothing else: the meal of the day, the protein her goal still asks for, the energy her day has room for, and up to thirty foods she has logged, each as a reference (`f1`…) with its name, the amount she usually has and what that amount carries. No identity, no date and no identifier. Neither the context nor the answer is logged |
+| **Domain event** | None |
+| **Rules** | Only foods of the catalogue she has logged herself; the platform keeps no allergy and nothing she does not eat. The model answers a title and between one and four references, and no figure: a digit, a link, markup or a health claim in the title, a reference that is not one of hers, or a combination already offered that day is a refused answer. The grams are worked out from the amounts she usually has, toward the first her goal still asks for: protein, then energy, then carbohydrates, then fat (at most 60 g, 800 kcal, 100 g and 30 g in one meal). They never pass the energy her day has room for nor any other maximum of her goal. Only what is rich in the aim grows past her usual amount; for energy the whole plate does, to one and a half. A goal that only limits energy is counted down to that limit. Every figure she reads is the catalogue's. A pick that brings too little of the aim, does not fit or repeats answers `nothing-new`. Nothing left worth a meal (10 g of protein, 100 kcal, 15 g of carbohydrates or 5 g of fat), or less than a hundred kilocalories of room, asks no model and answers `nothing-left`; no food of the catalogue logged, `nothing-logged`. The ceiling is eight a day in her zone unless her plan declares a number; a failed or refused run takes no place. The model is the one `intelligence.model_routes` names for the role `meal-suggestion`, there only after its evaluation passed (ADR-057, decision 6): Claude Sonnet 4.6 since 26 December 2026. A suggestion is kept thirty days, and goes when she withdraws her consent or her account is erased. It does not change her goal. Reads go through `nutrition.read_my_goals`, `nutrition.read_daily_summaries` and `nutrition.read_my_logged_foods`, as herself. Story `HU-SP-135` |
+| **Fails closed** | While no model is routed for the role, or once the role spent what it may in a day, `503`, before anything is decided or read. Without a plan that opens it, `403 plan-limit-reached` naming `meal_suggestions` (`AF402`). Without the consent in force, `403 consent-required` (`AF432`). Over the ceiling, `429` with `renews_at`. An unknown zone, `422`. A model that does not answer, an answer that may not be shown, or a meal PostgreSQL will not keep, `503`, and nothing is kept. Sent again after its suggestion is gone, `410`. Another person, `403` |
+
+#### `OP-ITL-029` — Add a suggested meal as a meal of mine
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `POST /space/v1/intelligence/meal-suggestions/{suggestionId}/meal`, with the zone of the device |
+| **Actor** | `A2` |
+| **Required filters** | Own person, own suggestion |
+| **Transaction** | `intelligence.add_suggested_meal`, which records the meal through `nutrition.record_meal` as herself and marks the suggestion added |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`. The meal's id is the `Command-Id`: the same request again answers the same meal |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. The suggestion's row is locked: of two requests at once, one adds it and the other finds it added |
+| **Sensitive information** | The request names the suggestion and the zone, and nothing of what was eaten |
+| **Domain event** | Those of `OP-NUT-001`: it is a meal like any other |
+| **Rules** | The meal is recorded now, with the foods and the grams the suggestion kept and the nutrients the catalogue gives for them, origin `catalog`. The answer is the meal as `OP-NUT-001` answers it, with its `ETag` and `Location`, so she corrects or deletes it through `OP-NUT-003` and `OP-NUT-004`. A suggestion becomes a meal once, and only on the day it was put together for. Story `HU-SP-135` |
+| **Fails closed** | A suggestion of another person, or one that does not exist, `404`. Already added, another day, or a food the catalogue withdrew since, `409`. Sent again after she deleted the meal, `410`. An unknown zone, `422` |
+
+#### `OP-ITL-030` — Read what my device needs to advise in a session
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /space/v1/intelligence/session-tips/{executionId}` |
+| **Actor** | `A2` |
+| **Required filters** | Own person, own session, in progress |
+| **Transaction** | `intelligence.read_session_tips` |
+| **Idempotency** | N/A |
+| **Pagination and order** | The exercises of the session with a load lifted before, each with the sets of the last time in their order and at most thirty best sets, the heaviest first |
+| **Offline / concurrency** | Read once as the session opens, and again when an exercise is added. From then on the device advises with no signal |
+| **Sensitive information** | How she did each exercise of the session. What she declared that hurts never leaves the API: it answers the muscles whose exercises are not to go up, from the table the adjustment guide uses |
+| **Domain event** | None |
+| **Rules** | The advice is a rule on the device and no model is asked. `enabled` is false, with nothing else read, without the consent in force, with the assistant or her own level off, and in a session of a managed plan whose gym or attending professional turned it off; which one is not said. `managed` caps a suggested load at the one the routine asks. No plan is asked while the assistant is open to the team only. Story `HU-SP-136` |
+| **Fails closed** | A session of somebody else, one that does not exist or one that is over, `404`. Another person, `403`. A failed read costs the advice and nothing of the session |
+
+#### `OP-ITL-031` — Keep what was advised in a session and what I answered
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `PUT /space/v1/intelligence/session-tips/{executionId}`, with the whole list |
+| **Actor** | `A2`, with the AI consent in force |
+| **Required filters** | Own person, own session: in progress, or ended less than a day ago |
+| **Transaction** | `intelligence.keep_session_tips`, which locks the session and replaces its list |
+| **Idempotency** | `Idempotency-Key` and `Command-Id`; the request hash covers the method, the path and the body |
+| **Pagination and order** | In the order it was said, a hundred at most |
+| **Offline / concurrency** | The device sends it after each save of the session that lands, in order, and sends it again with the next one when it fails. It never holds back a set |
+| **Sensitive information** | The loads and repetitions each advice was about, and what she answered |
+| **Domain event** | None |
+| **Rules** | Six kinds: `start`, `raise`, `hold`, `lower`, `rest` and `record`. Only `start` and `raise` carry a higher load and only `lower` a lower one; the others carry none and have no answer. It changes neither the session nor the plan. It goes with the session, with her consent, with her account and at twelve months. Story `HU-SP-136` |
+| **Fails closed** | Without the consent in force, `403 consent-required` (`AF432`). A session of somebody else or ended before that day, `404`. A list with one that is not a tip, `400`, and none is kept |
+
+#### `OP-ITL-032` — Read what was advised to my client in a session
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /studio/v1/organizations/{organizationId}/clients/{personId}/intelligence/session-tips/{executionId}` |
+| **Actor** | `A3`: whoever may read that session |
+| **Required filters** | The organization, the client and the session of the path |
+| **Transaction** | `intelligence.list_client_session_tips`, through `execution.read_authorized_execution` |
+| **Idempotency** | N/A |
+| **Pagination and order** | In the order it was said |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | What the session already shows, and what she did with each advice |
+| **Domain event** | None. The `access_events` row of `OP-EXE-018`, allowed or denied, written before the answer |
+| **Rules** | The permission is that of the session and is decided by the same function, so the two never differ. Story `HU-STUDIO-096` |
+| **Fails closed** | She shares neither training category, `403 scope-required`, recorded as refused. A session this coach may not see, whatever the reason, `404` |
+
+#### `OP-ITL-033` — Read what the assistant spent
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /backoffice/v1/support/assistant-spend` |
+| **Actor** | `A10` with the base role and `view_platform_metrics` in force |
+| **Required filters** | None: it reads this month and the one before, by days of UTC |
+| **Transaction** | `support.read_assistant_spend`, under the scope `assistant_spend`, which only selects `intelligence.spend_days` |
+| **Idempotency** | N/A |
+| **Pagination and order** | The total, then a line for each role and model, what spent the most this month first, and the ceiling of every role |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | None: money and counts of requests |
+| **Domain event** | None, and no `access_events` row: there is nobody in a sum to have been read |
+| **Rules** | Amounts in dollars with six decimals, so that what costs less than a cent is not lost. The ceiling of `weekly-summary` is null: nothing stops a summary for what it costs. Food recognised from a photo is not counted until its requests leave a line of spend (TECH-344). Story `HU-BO-041` |
 | **Fails closed** | Without the role or the duty, or through the session of somebody else, `403` |
 
 ## 8. Catálogo de eventos de dominio

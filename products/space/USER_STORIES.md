@@ -742,8 +742,11 @@ ti— y esta dice **dónde y cómo** ocurre.
 La relación y los grants se deciden dentro de la misma confirmación, pero son
 decisiones distintas. **Aceptar la relación no concede por sí solo ninguna
 categoría.** Veo antes cada scope, su finalidad, versión y nivel de acceso, y
-acepto o rechazo cada uno de forma independiente. No me llegan solicitudes
-adicionales después.
+acepto o rechazo cada uno de forma independiente.
+
+Después, el profesional que me atiende puede **pedirme** algo más (`HU-SP-134`).
+Pedirlo no le da nada: decido yo, permiso por permiso, y mientras no responda
+todo sigue como estaba.
 
 Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera y
 **esconder** una sesión concreta.
@@ -809,6 +812,43 @@ Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera 
 > enterarse. El historial de la relación dice cuándo dejé de compartirla. El criterio 6
 > todavía no aplica: las consultas del historial de una relación terminada aún no existen,
 > así que no hay ninguna que cerrar. Al gimnasio no se le avisa.
+
+### HU-SP-134 — Decidir lo que un gimnasio me pide después
+
+**Como** persona que ya tiene una relación con un gimnasio
+**quiero** decidir yo cuando me piden compartir algo más
+**para** que nadie amplíe lo que ve de mí sin que yo lo acepte.
+
+`E-SP-04` · imprescindible
+
+**Criterios**
+
+1. Veo quién me lo pide, qué categoría y en qué nivel, con la misma claridad que en la invitación: qué incluye, para qué y si es lectura o también cambios a mi plan.
+2. Si ya comparto esa categoría en lectura, veo que lo que me piden es **subir el nivel**, no empezar a compartirla.
+3. Respondo cada permiso por separado, con un «Sí» o un «No» que elijo yo: **ninguno viene marcado**, y no puedo confirmar hasta haber respondido todos. Confirmo todas mis respuestas en una sola acción.
+4. **Mientras no responda, no cambia nada.** No responder nunca cuenta como aceptar.
+5. Si digo que no, lo que ya compartía sigue igual: rechazar un nivel más alto no me quita la lectura.
+6. Si digo que sí a un nivel más alto, el permiso que ya tenía sube. Si digo que sí a una categoría nueva, empieza a compartirse desde ese momento.
+7. Una solicitud que no respondo en siete días vence sola.
+8. Si rechazo algo, no me lo vuelven a pedir durante treinta días.
+9. Lo que acepté aquí lo puedo quitar después como cualquier otro permiso (`HU-SP-031`).
+10. Mi respuesta queda guardada con el texto exacto que se me presentó.
+11. Si dije que no, **puedo cambiarlo por un sí** mientras la solicitud siga viva (siete días desde que me la pidieron) y la relación siga activa. Vale lo mismo que haberlo aceptado la primera vez, y quedan guardadas mis dos respuestas. Un sí no lo cambio aquí: lo quito como cualquier otro permiso (`HU-SP-031`).
+
+> **Implemented (TECH-452).** `GET /space/v1/scope-requests` (`OP-PRV-028`) and `POST
+> /space/v1/scope-requests/{scopeRequestId}/decision` (`OP-PRV-029`). In Space a request
+> that waits is a row on «Hoy» and on «Tus gimnasios», and its screen takes an answer per
+> category and one confirmation. No notice reaches her phone: the request waits until she
+> opens Space. Seven and thirty days are defaults of the build, not yet a product decision.
+>
+> **Amended by TECH-454 (owner's order, 2026-12-26).** Criterion 3 said «lo que no acepto
+> queda rechazado», and the screen arrived with «No» chosen: the first request made in
+> production was declined eighteen seconds after it was asked, by confirming without
+> choosing, and nothing could undo it. Now no category arrives answered, the button stays
+> off until each has an answer, and the database refuses a first answer that leaves one out.
+> Criterion 11 is new: a request she answered with a no stays on «Tus gimnasios» until it
+> lapses and opens on those noes. Migration
+> `20270119090000_her_no_may_become_a_yes_while_the_request_lives.sql`; no new operation.
 
 ### HU-SP-032 — Ocultar una sesión propia para una organización
 
@@ -1476,6 +1516,9 @@ y no por la persona— y se retiró a su vez tres días después, cuando quedó 
 1. Cada indicador me dice con qué se calculó y desde cuándo es válido.
 2. Un progreso calculado con mi peso corporal **es** información corporal y se protege como tal.
 3. Un indicador que no se puede calcular no se muestra aproximado: no se muestra.
+4. *Añadido el 26 de diciembre de 2026.* **Progreso es una pestaña y reúne tres cosas en un orden**: el periodo —semana o mes, frente al anterior: sesiones, minutos, series, volumen y las cargas que subieron—, mi cuerpo —mi peso y cómo cambió, mis medidas y mis fotos— y mi historial —el mes en curso y mis últimas sesiones—. Cada bloque abre la pantalla que lo tiene entero: el análisis completo, Cuerpo, Historial.
+5. *Añadido el 26 de diciembre de 2026.* **Sin Pro la pestaña sigue siendo mía.** En el lugar del análisis por periodo veo mi semana y una sola tarjeta que dice qué abre Pro; mi peso y mi historial siguen ahí, y lo que queda detrás de un plan lo dice en su propia fila.
+6. *Añadido el 26 de diciembre de 2026.* **El asistente me habla aquí de mi entrenamiento**: su última nota sobre mi progreso, mientras sea noticia y no la haya respondido.
 
 ### HU-SP-062 — Ver correcciones que me proponen
 
@@ -1726,7 +1769,7 @@ y se pueden corregir.
 
 **Criterios**
 
-1. Antes de la primera foto que se reconoce, acepto un consentimiento que dice qué se envía, a quién y qué no se guarda. Sin aceptarlo, puedo seguir registrando con la búsqueda.
+1. Antes de la primera foto que se reconoce, acepto un aviso corto que dice que una inteligencia artificial externa la analiza, que no la guarda y que no se entrena con ella, y que abre la política de privacidad. Quien ya autorizó al asistente no lo ve (`HU-SP-124`). Sin aceptarlo, puedo seguir registrando con la búsqueda.
 2. Veo cada alimento reconocido con su porción y sus calorías, y sobre la foto, dónde está.
 3. Lo que Allfit no tiene claro me lo marca para que lo revise.
 4. Puedo cambiar el alimento, la cantidad o cualquier valor; si cambio la cantidad se recalcula todo, salvo lo que edité yo.
@@ -2106,6 +2149,15 @@ web a los gimnasios pertenece a Backoffice y no pasa por Space (`ADR-043`).
 12. **Las fotografías del carrusel muestran a alguien como yo cuando lo dije**, y una mezcla de las dos cuando preferí no decirlo. La mezcla es siempre la misma: no cambia de cara cada vez que abro la aplicación. **No se me pregunta otra vez ni se guarda nada nuevo por esto**: se usa lo que ya conté, y nada más.
 13. **Puedo girar la tarjeta** y ver el detalle sin salir de la pantalla ni elegir otra vista: qué músculos trabaja la rutina y cuántas series se lleva cada uno, y cómo me fue la última vez que la hice. Vuelvo a girarla y tengo otra vez la portada. Girar una tarjeta no gira las demás.
 14. **El reverso cuenta la última vez sólo si la hubo**: cuándo fue, cuánto duró, cuántas series registré y cuánto peso moví. Una rutina que nunca entrené me enseña los músculos y **calla** lo demás, en vez de decirme cero. Una rutina que no es de fuerza no me inventa un tonelaje. Y no cuenta como «la última vez» ni una sesión que anulé ni la que tengo abierta ahora mismo: la última vez es una que terminó.
+15. *Añadido el 26 de diciembre de 2026.* **La pantalla se llama Inicio y responde por el día, en un solo orden**: lo que sólo yo puedo contestar (una invitación, un permiso que me pidieron), lo que el asistente me anotó, la sesión, mi comida de hoy y mi semana. Mi historial ya no vive aquí: vive en Progreso (`HU-SP-061`).
+16. *Añadido el 26 de diciembre de 2026.* **Un programa que todavía no empieza me dice cuándo empieza**: el día, de quién es, cuánto dura y con qué sesión abre. No se me presenta como una semana libre, que es lo que leía quien aceptaba un jueves un programa que empieza el lunes.
+17. *Añadido el 26 de diciembre de 2026.* **La sesión que ya hice hoy me lo dice en su misma tarjeta**: cuánto duró, cuántas series registré, cuánto moví y los récords si los hubo, con el camino a su resumen. Debajo veo cuál sigue y qué día. No se me vuelve a ofrecer como si faltara. Si después entrené otra cosa, la tarjeta sigue contando la suya; y una sesión de hoy que no cierra ninguna de la semana —una libre en mi día de descanso— tiene su propia tarjeta.
+18. *Añadido el 26 de diciembre de 2026.* **Un día de descanso se me dice con palabras**, y nombra la sesión que sigue y su día. Ese día, y mientras el programa no empieza, entrenar libre queda justo debajo: es la única manera de entrenar hoy. Una sesión que dejé atrás en la semana sigue en Entrenamiento; Inicio no me la reclama en mi día de descanso.
+19. *Añadido el 26 de diciembre de 2026.* **Mi comida de hoy cabe en una línea**: la misma cifra con la que abre Comida —lo que me falta o cómo voy frente a mi meta— y el camino para registrar una comida. Sin meta veo lo que llevo y la invitación a fijarla. Si esa lectura no responde, la línea no aparece: no se me enseña un cero.
+20. *Añadido el 26 de diciembre de 2026.* **Lo último que el asistente me anotó aparece en Inicio** mientras sea noticia —una semana— y yo no lo haya respondido, y me lleva a donde se leen todas sus notas. Si no hay nada, no hay nada: Inicio nunca espera por él.
+21. *Añadido el 26 de diciembre de 2026.* **La sesión de hoy es la que la semana puso hoy**, no el día que escribió el programa. La primera semana espera en el día en que empieza el programa y mi entrenador puede mover una sesión dentro de su semana, así que quien toma un lunes, miércoles y viernes un martes ve ese martes la sesión que le espera, y no un día de descanso. Y el día es el de ahora: si la aplicación sigue abierta al pasar la medianoche, Inicio pasa al día nuevo.
+22. *Añadido el 26 de diciembre de 2026.* **«Ver el programa» abre el programa que tengo, sea de quien sea**: el que tomé de Allfit One, el que escribí yo o el que me asignó mi gimnasio. Veo su reparto completo antes de que empiece, el encabezado me dice de quién es y no se me ofrece tomarlo otra vez: me lleva a Entrenamiento. Lo leo **como me lo ajustó mi entrenador**: las series, las repeticiones y las cargas son las mías, las mismas que me pide mi semana.
+23. *Añadido el 26 de diciembre de 2026.* **Mi programa en curso está siempre en Entrenamiento**, también cuando esta semana no me pide nada. Si todavía no empieza me dice qué día empieza; si esta semana no toca, me lo dice con palabras; y en los dos casos puedo ver su contenido. Si me lo dio un gimnasio, lleva el nombre del gimnasio y no se me ofrece duplicarlo ni eliminarlo: no es mío.
 
 ### HU-SP-100 — Elegir mi primer programa
 
@@ -2171,6 +2223,9 @@ presenta con la tarjeta de Hoy, que es además lo que va a ver cada mañana si a
 1. Desde cualquier pantalla llego a lo principal: hoy, entrenar, mi historial, mi perfil.
 2. Si estoy entrenando, la sesión en curso está siempre a un toque, aunque me haya ido a otra parte.
 3. Lo que no tengo contratado o no aplica a mi caso **no aparece como una pantalla vacía**: simplemente no está.
+4. *Añadido el 26 de diciembre de 2026.* **La barra tiene cinco destinos, en este orden: Entrenamiento, Comida, Inicio, Progreso y Perfil.** Inicio va en el centro, lleva la marca de Allfit One y es donde abre la aplicación; «Atrás» desde cualquier otra pestaña vuelve a él.
+5. *Añadido el 26 de diciembre de 2026.* **La barra no lleva palabras.** Cada pantalla dice su nombre arriba, y ese nombre sigue llegando a quien usa un lector de pantalla.
+6. *Añadido el 26 de diciembre de 2026.* **El asistente no tiene un destino en la barra.** Habla dentro de las pantallas donde ya estoy —Inicio y Progreso enseñan su última nota— y sus notas completas se abren desde ahí.
 
 ### HU-SP-091 — Ver mis avisos
 
@@ -2446,22 +2501,27 @@ plan por terminar. Detectarlas es una regla con números, no la opinión de un m
 **Criterios**
 
 1. La primera vez que uso cualquier función del asistente veo un solo texto de autorización. Sin aceptarlo no se envía nada, y el resto de la aplicación funciona igual.
-2. El texto dice qué datos cubre: mi entrenamiento, mi nutrición, mis medidas corporales y mi contexto de salud. Dice a qué proveedor van y en qué país, que no se guardan allá y que no se usan para entrenar modelos.
+2. El texto dice qué datos cubre: mi entrenamiento, mi nutrición, mis medidas corporales y mi contexto de salud. Dice que lo necesario se envía a una inteligencia artificial externa, que no lo guarda y que no se entrena con ello. Cuál es y en qué país está lo dice la política de privacidad, que se abre desde el texto.
 3. El texto dice que nunca se envía mi nombre, correo, documento, teléfono, foto ni dirección.
 4. El texto dice que el asistente mira mis registros por su cuenta, sin que yo se lo pida cada vez, y cuánto tiempo guarda Allfit One lo que escribió.
 5. El texto dice que los profesionales que me atienden sabrán si no he autorizado (`HU-STUDIO-090`).
 6. Se registran la fecha y la versión del texto que acepté.
 7. Una sola autorización sirve para todas las funciones del asistente: las mías en Space y las de un profesional que me atiende, sobre lo que yo le comparto. No se me pregunta de nuevo por función.
 8. Si cambia el proveedor o lo que cubre, es un texto nuevo y se me pregunta otra vez. Mientras no lo acepte, no se envía nada.
-9. Puedo autorizar desde «Mis datos» sin tener Pro.
+9. Puedo autorizar desde «Privacidad», en mi perfil, sin tener Pro.
 10. Esta autorización no le da a ningún gimnasio ni profesional acceso a algo que yo no le comparta ya.
 11. Quien tiene esta autorización no ve otra ventana al reconocer una comida con foto (`HU-SP-113`).
 
 > **Por definir con la entrega:** cómo pasa a esta autorización quien solo había aceptado el
 > texto de la foto de comida.
 >
-> **Texto vigente:** versión `2026-12-23`, publicada el 24 de diciembre de 2026. Sus palabras
-> están en [ASSISTANT_CONSENT_TEXT.md](ASSISTANT_CONSENT_TEXT.md). Falta la pantalla que lo muestra.
+> **Decidido por el dueño el 26 de diciembre de 2026:** ni este texto ni el de la foto nombran
+> el modelo, la empresa ni el país; eso queda en la política de privacidad.
+>
+> **Texto vigente:** versión `2026-12-25` (allfitone#450). Es la primera, `2026-12-23`, con un solo
+> nombre cambiado: dice «Privacidad», como se llama el grupo en mi perfil. Sus palabras están en
+> [ASSISTANT_CONSENT_TEXT.md](ASSISTANT_CONSENT_TEXT.md). La pantalla que lo muestra está
+> construida (allfitone#449) y aún no se ha visto en un teléfono.
 
 ### HU-SP-125 — Retirar mi autorización al asistente
 
@@ -2473,7 +2533,7 @@ plan por terminar. Detectarlas es una regla con números, no la opinión de un m
 
 **Criterios**
 
-1. En «Mis datos» veo si tengo la autorización, desde cuándo y con qué versión del texto.
+1. En «Privacidad», en mi perfil, veo si tengo la autorización, desde cuándo y con qué versión del texto.
 2. La retiro cuando quiera, sin dar motivo y sin importar mi plan.
 3. Desde ese momento ninguna función del asistente mira ni envía datos míos, ni en Space ni para un profesional.
 4. Las propuestas pendientes sobre mí se cancelan, y se borran las notas del asistente y lo que guardaba para escribirlas.
@@ -2501,6 +2561,8 @@ plan por terminar. Detectarlas es una regla con números, no la opinión de un m
 8. Si el asistente no responde, veo mi semana como siempre, sin resumen y sin un texto inventado. Puedo intentarlo después.
 9. Sin Pro veo qué es y que viene con Pro (`HU-SP-084`); no se envía nada.
 10. Hay un límite de usos por plan. Al alcanzarlo se me dice cuándo vuelvo a tener, y no se envía nada.
+
+Nota del 25 de diciembre de 2026: mientras el asistente solo esté abierto al equipo de Allfit One, antes de invitar al primer gimnasio, no se pide plan para el resumen. Basta la autorización vigente (`HU-SP-124`) y el límite es uno por semana. Los criterios 9 y 10 vuelven a aplicar desde ese momento.
 
 ### HU-SP-127 — Ver y borrar mis resúmenes
 
@@ -2620,6 +2682,59 @@ plan por terminar. Detectarlas es una regla con números, no la opinión de un m
 4. Si dejo un gimnasio o cambio de profesional, esto sigue conmigo.
 5. Al borrar mi cuenta se borra todo.
 
+### HU-SP-135 — Pedir una comida para llegar a mi meta del día
+
+**Como** persona que autorizó al asistente
+**quiero** que me arme una comida con lo que suelo comer
+**para** llegar a mi meta de hoy sin tener que pensarla.
+
+`E-SP-18` · después · HU-SP-124, HU-SP-068, HU-SP-071
+
+**Criterios**
+
+1. En Comida, en el día de hoy, veo una línea del asistente con lo primero que le falta a mi meta y la oferta de armarme la comida de esta hora. Mira toda mi meta, en este orden: proteína (desde 10 g), calorías (desde 100 kcal), carbohidratos (desde 15 g) y grasa (desde 5 g). Si mi meta solo pone un máximo de calorías, cuenta lo que queda hasta ese máximo. Aparece solo si autoricé al asistente, no lo tengo apagado y a mi día le caben al menos 100 kcal.
+2. La pido yo, al tocar la línea. No se arma sola ni para todos cada día.
+3. Se arma solo con alimentos del catálogo que yo ya registré. La plataforma no guarda alergias ni lo que no como, así que nunca me sugiere algo que no haya elegido antes.
+4. Un modelo elige cuáles de mis alimentos van juntos y cómo se llama la comida. No escribe ninguna cifra: las cantidades salen de lo que suelo comer de cada alimento, y todo lo que aporta la comida lo calcula la plataforma con el catálogo.
+5. Apunta a eso primero que me falta, hasta lo que cabe en una sola comida: 60 g de proteína, 800 kcal, 100 g de carbohidratos o 30 g de grasa. Nunca supera las calorías que le quedan a mi día ni ningún otro máximo de mi meta. Tiene entre uno y cuatro alimentos. Para llegar crece lo que aporta lo que me falta y lo demás se queda en la cantidad que suelo comer; si lo que faltan son calorías, crece todo el plato, hasta una vez y media.
+6. Veo el nombre de la comida, a qué comida del día corresponde, qué aporta de lo que me falta y cuántas calorías, y cada alimento con sus gramos.
+7. «Agregar» la registra como una comida mía de hoy, igual a cualquier otra: la corrijo, la borro o la deshago al instante. Una sugerencia se agrega una sola vez, y solo el día para el que se armó.
+8. «Dame otra opción» pide otra. No me repite una combinación que ya me ofreció hoy.
+9. No cambia mi meta, ni la mía ni la que me propuso un profesional.
+10. Si ya llegué a mi meta o no me quedan calorías, se me dice y no se envía nada a ningún modelo. Lo mismo si no he registrado alimentos del catálogo.
+11. Si el asistente no responde, o su respuesta no se puede mostrar, se me dice que no pudo armarla. No se inventa una comida y el intento no cuenta para mi límite. Si con lo que he registrado ya no sale otra comida que se ajuste a mi meta, se me dice eso y se me ofrece registrar otros alimentos, no volver a intentarlo.
+12. Hay un límite de comidas sugeridas al día: ocho, o el que declare mi plan. Al alcanzarlo se me dice y no se envía nada.
+13. Sin mi autorización vigente no se lee ni se envía nada (`HU-SP-124`). Si la retiro, las sugerencias guardadas se borran; las comidas que ya agregué son mías y se quedan.
+14. Una sugerencia se guarda 30 días. Al borrar mi cuenta se borran todas.
+15. Al modelo no se le envía mi nombre, ninguna fecha ni ningún identificador: solo qué comida del día es, cuánto me falta y cuánto me cabe de cada parte de mi meta y, de cada alimento, su nombre, cuánto suelo comer y qué aporta.
+
+Nota del 26 de diciembre de 2026: mientras el asistente solo esté abierto al equipo de Allfit One no se pide plan para las comidas sugeridas, igual que con el resumen semanal (`HU-SP-126`). Las sugerencias no aparecen en «Lo que Spot sabe de ti» (`HU-SP-133`).
+
+### HU-SP-136 — Recibir un consejo entre serie y serie
+
+**Como** persona que autorizó al asistente
+**quiero** que me diga qué hacer en la siguiente serie
+**para** entrenar con la carga que me toca sin tener que calcularla.
+
+`E-SP-18` · después · HU-SP-124, HU-SP-100, HU-SP-132
+
+**Criterios**
+
+1. Mientras entreno, al marcar una serie de trabajo aparece sobre el descanso, como mucho, un consejo. Si la serie salió como se pedía, el asistente no dice nada.
+2. Si me sobran 2 repeticiones o más y no la marqué como muy dura (RPE 9 o 10), me sugiere subir un salto: 2,5 kg o 5 lb. Si ese salto pasa del 5 % de la carga, no lo sugiere.
+3. Si cumplo lo pedido con mucho esfuerzo (RPE 9 o 10), me dice que me quede en esa carga. Lo dice una vez por ejercicio.
+4. Si me faltan 2 repeticiones o más, me sugiere bajar entre 5 y 10 %, a un múltiplo de 2,5 kg o 5 lb. Si me faltan 4 o más, baja hasta donde puede. Si no hay un múltiplo en ese margen, no sugiere nada.
+5. Si me faltan repeticiones y descansé menos de dos tercios de lo que pide la rutina, me dice que descanse completo y repita con la misma carga. Lo dice una vez por ejercicio.
+6. Si quedo a una repetición de mi mejor serie con esa carga, o la igualo, me dice cuántas repeticiones la superan. Lo dice una vez por ejercicio.
+7. Al abrir un ejercicio, si la última vez, hace 14 días o menos, cumplí todas las series con la misma carga, me sugiere empezar con un salto más.
+8. Cuando sugiere otra carga, yo decido con dos botones: usarla o seguir con la que traía. Si la uso, se pone en las series que me faltan de ese ejercicio, menos en las que tienen otra carga. Si sigo igual, no me la vuelve a sugerir en esa sesión.
+9. No opina sobre calentamientos, series descendentes ni al fallo, ni sobre una serie que pide otras repeticiones u otra carga: ese es mi plan.
+10. Si declaré una molestia vigente, nunca me sugiere subir en los ejercicios de esa zona, ni en ninguno si no dije dónde.
+11. Si un profesional gestiona mi plan, nunca me sugiere pasar de la carga que puso en la rutina. Mi plan no cambia por usar un consejo.
+12. Funciona sin señal: el consejo se calcula en el teléfono y ningún modelo interviene.
+13. Aparece solo si autoricé al asistente y no lo tengo apagado. En una sesión de un plan gestionado tampoco aparece si el gimnasio o mi profesional lo apagó.
+14. Lo que me aconsejó y lo que decidí se guarda con la sesión y lo ve quien puede ver esa sesión (`HU-STUDIO-096`). Se borra con la sesión, al retirar mi autorización, al borrar mi cuenta y a los 12 meses.
+
 ---
 
 ## Resumen
@@ -2630,7 +2745,7 @@ plan por terminar. Detectarlas es una regla con números, no la opinión de un m
 | `E-SP-01` Registro y onboarding | `HU-SP-006` – `HU-SP-015`, `HU-SP-096` – `HU-SP-099`, `HU-SP-101` | 12 de 15 |
 | `E-SP-02` Invitaciones y relaciones | `HU-SP-016` – `HU-SP-020`, `HU-SP-095` | 3 de 6 |
 | `E-SP-03` Perfil, cuerpo y salud | `HU-SP-021` – `HU-SP-028` | 2 de 8 |
-| `E-SP-04` Mis datos y quién los ve | `HU-SP-029` – `HU-SP-036` | 6 de 8 |
+| `E-SP-04` Mis datos y quién los ve | `HU-SP-029` – `HU-SP-036`, `HU-SP-134` | 7 de 9 |
 | `E-SP-05` Agenda y asignaciones | `HU-SP-037` – `HU-SP-041` | 5 de 5 |
 | `E-SP-06` Contenido de entrenamiento propio | `HU-SP-042` – `HU-SP-050`, `HU-SP-102` – `HU-SP-107`, `HU-SP-110` | 5 de 16 |
 | `E-SP-07` Registro de ejecución | `HU-SP-051` – `HU-SP-056`, `HU-SP-111` | 6 de 7 |
@@ -2644,8 +2759,8 @@ plan por terminar. Detectarlas es una regla con números, no la opinión de un m
 | `E-SP-15` Allfit Pro | `HU-SP-084` – `HU-SP-088` | 5 de 5 |
 | `E-SP-16` Hoy y navegación | `HU-SP-089` – `HU-SP-094`, `HU-SP-100` | 4 de 7 |
 | `E-SP-17` Lista de espera y lanzamiento | `HU-SP-115` – `HU-SP-123` | 9 de 9 |
-| `E-SP-18` Asistente | `HU-SP-124` – `HU-SP-133` | 0 de 10 |
-| **Total** | **131 historias** | **69 imprescindibles** |
+| `E-SP-18` Asistente | `HU-SP-124` – `HU-SP-133`, `HU-SP-135` – `HU-SP-136` | 0 de 12 |
+| **Total** | **134 historias** | **70 imprescindibles** |
 
 El camino mínimo para lanzar es: crear cuenta y entrar, activar el Fitness ID,
 ver qué toca hoy, entrenar y registrarlo aunque no haya señal, ver el historial,
