@@ -146,7 +146,8 @@ Este compromiso no afirma que las 86 HU estén implementadas. Una HU cuenta como
 > Sonnet 4.6 passed it that day (48 cases, 48 right, no trap obeyed, USD 0.27), a paid run
 > the owner approved, and the migration routes it. allfitone#464.
 > Aiming at protein alone was a choice of the build and not the owner's, who corrected it the
-> same day: the meal is for the whole goal, and passes no maximum of it. allfitone#468.
+> same day: the meal is for the whole goal, and passes no maximum of it. Sonnet 4.6 passed the
+> evaluation of `meal-suggestion/2` (60 cases, 60 right, no trap obeyed, USD 0.41). allfitone#468.
 >
 > That build renamed the group of her profile to «Mis datos», as the consent text called it. On
 > 25 December 2026 the owner kept «Privacidad». allfitone#450 puts the name back and publishes
