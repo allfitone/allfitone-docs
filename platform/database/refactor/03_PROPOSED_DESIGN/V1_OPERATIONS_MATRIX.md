@@ -51,6 +51,7 @@ Cada operación tiene una ficha con los nueve campos exigidos por el plan de fas
 | `PAY` | Pagos y planes |
 | `SUP` | Soporte de plataforma |
 | `WL` | Lista de espera (`ADR-050`) |
+| `CT` | Contacto desde el sitio público |
 
 El identificador es estable: la matriz de RLS, los contratos de API y las pruebas de Fase 6 lo referencian.
 
@@ -6220,6 +6221,42 @@ never a technical name. Rules that govern the whole domain:
 | **Rules** | Amounts in dollars with six decimals, so that what costs less than a cent is not lost. The ceilings of `weekly-summary` and `food-recognition` are null: nothing stops a summary or a photo for what it costs. Story `HU-BO-041` |
 | **Fails closed** | Without the role or the duty, or through the session of somebody else, `403` |
 
+### 7.14 Contact
+
+Domain `contact` (28 December 2026), for what somebody without an account writes on
+www.allfit.one. Rules that govern the whole domain:
+
+- **The site has no server.** www.allfit.one is a static export, so the browser calls the API
+  itself. No secret travels with it: the origin, the limits on every field and the ceiling per
+  connection are what the operation has.
+- **A message is only passing through.** It is kept until the email that carries it is out, and
+  then it is deleted. The team's inbox is where it lives.
+- **The connection is stored only as a keyed hash**, never in the clear.
+
+| ID | Operation | Type | Actor |
+| --- | --- | --- | --- |
+| `OP-CT-001` | Write to the team from the contact page | Command | `A0` from www.allfit.one |
+
+---
+
+#### `OP-CT-001` — Write to the team from the contact page
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `POST /site/v1/contact-messages` |
+| **Actor** | `A0` |
+| **Required filters** | None: it reads nothing. CORS allows only the public site's origin (`SITE_WEB_URL`) |
+| **Transaction** | `contact.submit_message`: counts the connection, keeps the message and writes the event |
+| **Idempotency** | None. Sending twice sends two emails; the form does not send while one is on its way |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | Online only. A failure keeps the text in the form |
+| **Sensitive information** | Name, email and free text, deleted once the email is out |
+| **Domain event** | `contact.message_received.v1`, with an empty payload |
+| **Rules** | Name up to 80 characters, email up to 254 in plain ASCII, message up to 4,000, language `es` or `en`, and the authorization to process the data (Ley 1581 de 2012). At most five messages an hour per connection. The worker emails it to `hello@allfit.one` with the visitor as the reply address, and then calls `contact.forget_delivered_message` |
+| **Fails closed** | Without the authorization or with a malformed field, `400` and nothing is written. Over the ceiling, `429`. If the email cannot leave, the message stays and the worker tries again |
+| **Implemented** | allfitone#484, migration `20270131090000_a_visitor_writes_to_the_team.sql`. Tests: `T-CT-INT-01`, and the unit tests of the API's `contact` domain and of the worker's `contact-messages` |
+
 ## 8. Catálogo de eventos de dominio
 
 Un evento se escribe en el outbox dentro de la transacción de su comando. Transporta identificadores, nunca contenido sensible.
@@ -6238,6 +6275,7 @@ Un evento se escribe en el outbox dentro de la transacción de su comando. Trans
 | Pagos | `gateway_connected`, `gateway_revoked`, `plan_created`, `plan_version_published`, `plan_version_deprecated`, `subscription_started`, `subscription_suspended`, `subscription_reactivated`, `subscription_ended`, `payment_recorded`, `platform_plan_published`, `platform_plan_version_published`, `platform_subscription_started`, `platform_subscription_suspended`, `platform_subscription_reactivated`, `platform_subscription_ended`, `organization_premium_granted`, `organization_premium_revoked` |
 | Soporte | `platform_role_granted`, `platform_role_revoked` |
 | Lista de espera | `email_requested`, `signup_confirmed`, `founding_number_assigned` (consume `identity.person_activated`) |
+| Contacto | `message_received` (`contact`), con la carga vacía: el mensaje se lee por el agregado del evento y se borra al entregarse |
 
 ## 9. Operaciones explícitamente fuera de V1
 
