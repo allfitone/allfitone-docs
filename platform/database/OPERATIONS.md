@@ -3053,3 +3053,29 @@ Tests:
 - API: `handlers/space.test.ts`.
 - Backoffice: `waitlist-review.test.ts` for what the screen says, and
   `e2e/waitlist-review.spec.ts` for the screen.
+
+## A visitor writes to the team from www.allfit.one (allfitone#484)
+
+The contact page of www.allfit.one posts to `POST /site/v1/contact-messages` (`OP-CT-001`), and the
+worker emails the message to `hello@allfit.one` with the visitor as the reply address.
+
+`20270131090000_a_visitor_writes_to_the_team.sql` creates the `contact` schema: `messages`, which
+holds a message until its email is out, `rate_windows`, which counts messages per connection, and
+the three functions that are the only way to either.
+
+**Deploying it.** In this order:
+
+1. Merge allfitone#484. The API and the worker roll out.
+2. Dispatch «Deploy database». Until it runs, the operation answers an error.
+3. Merge the page, in allfitone-landing-page. Published earlier, its form fails every time.
+
+**Configuration.** Nothing new in production. `SITE_WEB_URL` names the site the browser may call
+from, and defaults to `https://www.allfit.one`. The connection is hashed with
+`WAITLIST_FINGERPRINT_KEY`, under a use of its own, so its hashes never match the waitlist's.
+
+**Switches.** The email goes out only with `STAFF_INVITATION_DELIVERY_ENABLED=true`, the worker's
+general switch for every email. While it is off, messages wait in the database.
+
+**Checking it.** Send one message from the page: it reaches the inbox, replying goes to the
+sender's address, and `contact.messages` is empty afterwards. A message that stays there is one
+whose email has not left.
