@@ -163,6 +163,13 @@ Este compromiso no afirma que las 86 HU estén implementadas. Una HU cuenta como
 > 25 December 2026 the owner kept «Privacidad». allfitone#450 puts the name back and publishes
 > version `2026-12-25` of the text, the first with that one name changed, as the API's text in
 > force (`HU-SP-124`, `HU-SP-125`).
+>
+> **TECH-455 (2026-12-30).** Charly, testing the app, asked for the training to live in
+> Entrenamiento; the owner approved the drawings that day. Inicio sums up the whole day —a line
+> for training, a line for food and the week of both— and the week's cards, free training and
+> the choice of a first programme move to Entrenamiento. `HU-SP-089` criteria 1, 4, 8, 10 and
+> 15–19 are amended and 24–25 are new; `HU-SP-090` criterion 2 and `HU-SP-100` criterion 6 are
+> amended. No operation, table or contract changes. allfitone#487.
 
 ## 2. Reglas de clasificación
 
