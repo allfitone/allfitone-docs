@@ -94,6 +94,12 @@ other than Studio's exact one with `403` before the provider is called.
 - **Step-up.** `GET /studio/v1/auth/start?reauthenticate=true` keeps the hosted
   screen, because only there does WorkOS honour `max_age=0`.
 
+Signing in, creating an account and recovering the password exist in Spanish and
+English, under `/es` and `/en`, and each one carries a switch that opens the same
+screen in the other language. The switch is absent while the person types the
+emailed code and once a recovery link was requested: those steps live in memory,
+and loading the other page would lose them. The workspace speaks only Spanish.
+
 No route creates a person, an access account, an organization or a membership.
 Studio never creates a credential for an invitee or for anyone other than the
 person submitting the form.
