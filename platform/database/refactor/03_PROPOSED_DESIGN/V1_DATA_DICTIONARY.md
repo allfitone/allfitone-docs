@@ -557,7 +557,7 @@ migration `20261122150000_the_worker_sweeps_photo_disposals.sql` (code branch
 
 ### 5.2 `organizations.organization_types`
 
-- **Propósito:** clasificación gobernada de la actividad principal (práctica, gimnasio, estudio…).
+- **Propósito:** clasificación gobernada: una persona sola (`professional_practice`) o un equipo (`gym`, «Equipo»). `studio`, `academy` y `clinic` están inactivos (allfitone#489).
 - **Dominio / fuente de verdad:** Organizaciones (catálogo).
 - **Clasificación:** `operational`.
 - **Columnas:** `id` · `code text` · `name text`.
@@ -577,7 +577,7 @@ migration `20261122150000_the_worker_sweeps_photo_disposals.sql` (code branch
 - **Clasificación:** `operational`.
 - **Columnas:** `from_type_code text` · `to_type_code text` · `status text` (`active`, `inactive`) · `created_at timestamptz`.
 - **FKs y borrado:** ambos códigos → `organization_types(code) RESTRICT`.
-- **Uniques y checks:** PK `(from_type_code, to_type_code)`; códigos distintos; V1 publica únicamente `professional_practice → gym` y `professional_practice → studio`.
+- **Uniques y checks:** PK `(from_type_code, to_type_code)`; códigos distintos; desde allfitone#489 la única activa es `professional_practice → gym`.
 - **Actores:** lectura autenticada; escritura solo migraciones/gobernanza de plataforma.
 - **RLS:** lectura abierta; sin DML de runtime.
 - **Consultas:** por `(from_type_code, to_type_code, status)`.

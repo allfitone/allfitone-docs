@@ -354,6 +354,13 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 5. No existe una marca permanente de "independiente": esta misma organización puede incorporar equipo después sin cambiar de identidad ni migrar nada.
 6. Reintentar no crea una segunda organización.
 7. *Añadido el 18 de diciembre de 2026 (TECH-403).* **Mi organización nace esperando a Allfit One.** Puedo armar mi catálogo, mis programas, mis sedes y mi equipo desde el primer día, pero no puedo invitar clientes hasta que Allfit One la active desde Backoffice: un cliente recibe Pro por mí y me comparte sus datos, y por eso alguien de Allfit revisa primero que la organización sea real. Si intento invitar antes, Studio me dice que la están revisando.
+8. *Añadido el 31 de diciembre de 2026 (allfitone#489).* **Creo mi espacio en cuatro preguntas**, una por pantalla: cómo trabajo (por mi cuenta o con un equipo), cómo se llama, quién soy y a quién traigo primero. Al lado, una ventana con las pantallas reales de Studio se va escribiendo con lo que respondo; al final se abre y es mi espacio. La ventana es una imagen para quien usa lector de pantalla y no pide nada al servidor.
+9. **Studio no me pregunta qué tipo de negocio tengo.** Un gimnasio, un box, un estudio o un club son un equipo. Lo que decide mi respuesta es si trabajo solo o con otros, y el tipo no se muestra ni se cambia en «Organización».
+10. **Si trabajo por mi cuenta, soy propietario y coach desde el primer momento**, y puedo asignar programas sin darme el rol en «Equipo».
+11. **La cuarta pregunta depende de la primera.** Por mi cuenta, dejo el correo de mi primer cliente; con un equipo, el de mi primer coach. Puedo hacerlo después. Al coach se le escribe enseguida. Al cliente todavía no: su invitación queda lista, veo antes el correo que recibirá, y sale cuando Allfit One activa el espacio. Mientras tanto puedo cambiar el correo.
+12. **Allfit One me escribe cuando mi espacio queda activo**, y me dice si la invitación de mi primer cliente ya salió.
+13. **El primer día, Inicio me muestra una sola cosa por hacer** —crear mi primera sesión— y lo que ya va en camino, en lugar de un tablero en ceros. Dejo de verlo cuando tengo una sesión o un cliente.
+14. Si espero la invitación de un equipo, lo digo en la primera pregunta. Studio me dice a qué correo debe llegar y puedo volver a comprobarlo.
 
 ### HU-STUDIO-008 — Actualizar los datos de la organización
 
@@ -368,7 +375,7 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 1. El `PATCH` es cerrado: solo permite modificar `display_name`, `legal_name` y `type_code`.
 2. `responsible_party`, `id`, `status`, timestamps, `purpose` y `responsible_party_schema_version` son inmutables en autoservicio.
 3. Todo cambio queda registrado con el valor anterior y el nuevo.
-4. Cambiar el tipo de organización solo es posible si la transición está publicada en `organization_type_transitions`. Inicialmente solo se admiten `professional_practice → gym` y `professional_practice → studio`.
+4. Cambiar el tipo de organización solo es posible si la transición está publicada en `organization_type_transitions`. Desde el 31 de diciembre de 2026 la única es `professional_practice → gym`, y Studio no ofrece cambiarlo.
 5. Incorporar personal **no** cambia el tipo automáticamente.
 6. Toda lectura devuelve una revisión y un ETag fuerte `"organization:{id}:r{revision}"`. El `PATCH` exige `If-Match`: si falta devuelve `428`; si la revisión quedó atrás devuelve `409 stale-draft` sin perder cambios en silencio.
 

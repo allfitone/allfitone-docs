@@ -1446,6 +1446,7 @@ Regla que gobierna todo el dominio: **una membresía no concede acceso al Fitnes
 | `OP-ORG-024` | Suspender un gimnasio | Comando | `A10` |
 | `OP-ORG-025` | Reactivar un gimnasio suspendido | Comando | `A10` |
 | `OP-ORG-026` | Activar una organización creada en Studio | Comando | `A10` |
+| `OP-ORG-027` | See how far a new organization is from its first client | Query | A live member |
 
 ---
 
@@ -1463,7 +1464,7 @@ Regla que gobierna todo el dominio: **una membresía no concede acceso al Fitnes
 | **Offline / concurrencia** | Falla cerrada |
 | **Información sensible** | Datos de la parte responsable. Ningún dato fitness |
 | **Evento de dominio** | `organization.created.v1`, `organization.membership_created.v1` |
-| **Reglas** | El onboarding `solo_professional` crea una organización de tipo `professional_practice`: es una **frontera operativa**, no necesariamente una persona jurídica. No existe una bandera permanente de "independiente": la misma organización incorpora equipo después sin cambiar de identidad. Toda organización activa conserva exactamente un `owner` activo. **Nace esperando a Allfit** (TECH-403): arma catálogo, programas, sedes y equipo, pero no invita clientes —y por eso no da Pro ni pide datos— hasta `OP-ORG-026` |
+| **Reglas** | Desde allfitone#489 los tipos que se ofrecen son dos, `professional_practice` y `gym` («Equipo»), y quien crea una `professional_practice` nace con los roles `owner` y `coach`, porque `owner` administra y no asigna programas ni ve entrenamiento. El onboarding `solo_professional` crea una organización de tipo `professional_practice`: es una **frontera operativa**, no necesariamente una persona jurídica. No existe una bandera permanente de "independiente": la misma organización incorpora equipo después sin cambiar de identidad. Toda organización activa conserva exactamente un `owner` activo. **Nace esperando a Allfit** (TECH-403): arma catálogo, programas, sedes y equipo, pero no invita clientes —y por eso no da Pro ni pide datos— hasta `OP-ORG-026` |
 | **Falla cerrada** | Sin persona activa o con tipo fuera del catálogo, rechazo |
 
 #### `OP-ORG-002` — Actualizar datos de la organización
@@ -1480,7 +1481,7 @@ Regla que gobierna todo el dominio: **una membresía no concede acceso al Fitnes
 | **Offline / concurrencia** | Exige `If-Match: "organization:{id}:r{revision}"`. Si falta devuelve `428 precondition-required`; si quedó atrás, `409 stale-draft`. El éxito incrementa `revision_number` y devuelve el nuevo ETag fuerte |
 | **Información sensible** | `legal_name` puede ser `identity_pii`; el comando no lee ni escribe el JSON de la parte responsable |
 | **Evento de dominio** | `organization.updated.v1` |
-| **Reglas** | El `PATCH` es cerrado. `responsible_party`, `id`, `status`, timestamps, `purpose` y `responsible_party_schema_version` son inmutables en autoservicio. Cambiar `type_code` exige una fila activa en `organization_type_transitions`; inicialmente solo existen `professional_practice → gym` y `professional_practice → studio`. Incorporar personal **no** cambia el tipo automáticamente |
+| **Reglas** | El `PATCH` es cerrado. `responsible_party`, `id`, `status`, timestamps, `purpose` y `responsible_party_schema_version` son inmutables en autoservicio. Cambiar `type_code` exige una fila activa en `organization_type_transitions`; desde allfitone#489 la única activa es `professional_practice → gym`. Incorporar personal **no** cambia el tipo automáticamente. Studio ya no muestra el tipo ni ofrece cambiarlo; el contrato no cambia |
 | **Falla cerrada** | Transición de tipo no permitida, rechazo |
 
 #### `OP-ORG-003` — Crear sede
@@ -1721,7 +1722,7 @@ relationship's pending nutrition goal proposals at the same instant.
 | **Paginación y orden** | Sin paginación. Orden gobernado por código |
 | **Información sensible** | Ninguna |
 | **Evento de dominio** | Ninguno |
-| **Reglas** | Devuelve únicamente los tipos activos `professional_practice`, `gym` y `studio`. `professional_practice` se presenta como “Profesional independiente”. `academy` y `clinic` permanecen gobernados pero inactivos hasta que un caso real V1 sea aprobado. El cliente nunca inventa ni persiste tipos libres |
+| **Reglas** | Devuelve únicamente los tipos activos: `professional_practice`, que se presenta como “Profesional independiente”, y `gym`, como “Equipo”. Desde allfitone#489 `studio` está inactivo y sus organizaciones son `gym`, y Studio ya no lee este catálogo: pregunta si se trabaja solo o con un equipo. `studio`, `academy` y `clinic` permanecen gobernados pero inactivos hasta que un caso real V1 sea aprobado. El cliente nunca inventa ni persiste tipos libres |
 | **Falla cerrada** | Sin persona activa, rechazo |
 
 #### `OP-ORG-020` — Resolver el contexto de entrada de Studio
@@ -1819,6 +1820,7 @@ Regla que gobierna todo el dominio: **una relación no es autorización de datos
 | `OP-REL-018` | Refuse a termination request | Command | `A4`, `A5` |
 | `OP-REL-019` | Open the card of a client | Query | `A3` attending her; a former attendant for thirty days |
 | `OP-REL-020` | See what needs attention today | Query | `A3`–`A6`, by capability |
+| `OP-REL-021` | Leave the first client's invitation ready while the organization waits | Command | `invite_clients` |
 
 ---
 
@@ -1946,8 +1948,27 @@ Added with TECH-403. Built in migrations `20261219170000_a_studio_organization_w
 | **Paginación y orden** | Not applicable |
 | **Offline / concurrencia** | `no-store`. The organization row is locked first, then the waiting row |
 | **Información sensible** | Ninguna |
-| **Evento de dominio** | None: the event contracts are closed, nothing consumes one, and the row keeps who and when |
+| **Evento de dominio** | `organization.activated.v1` (`organization_id` and whether a client invitation went), since allfitone#489. The worker emails the owner, at the address they verified and in their language; it asks `organizations.activation_notice` where the email goes, so the event carries no contact. An organization that was not waiting records none |
 | **Reglas** | Only an organization created from Studio (`OP-ORG-001`) waits; the ones Allfit creates in Backoffice (`OP-ORG-018`) and every organization older than TECH-403 never did. While it waits, guards on `identity.invitation_intents` (kind `service_relationship`) and `relationships.service_relationships` refuse with `AF423`, so it gains no client: no Pro and no data, which only a client relationship brings. It still builds its catalogue, programs, sites and team. Backoffice sees the waiting ones in the attention panel (`awaiting_activation`), the directory (`status=awaiting_activation`) and the organization file (`activation`) |
+
+#### `OP-ORG-027` — See how far a new organization is from its first client
+
+Added with Studio's sign-up in four questions (allfitone#489), migration `20270202090000_the_first_client_invitation_waits_for_allfit.sql`.
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /studio/v1/organizations/{organizationId}/setup` (`getStudioOrganizationSetup`), `200 OrganizationSetup` |
+| **Actor** | Any live member of the organization |
+| **Mandatory filters** | Token person = caller, with a live membership in the organization |
+| **Transaction** | None: `organizations.read_studio_setup(person, organization)` |
+| **Idempotency** | N/A |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | `private, no-store` |
+| **Sensitive information** | The masked address of the held invitation, only for whoever left it and for whoever may see the whole directory. For anybody else it is `null`, as when there is none |
+| **Domain event** | None |
+| **Rules** | `awaiting_activation` says whether Allfit One still has to activate the organization. `first_day` is true while it has no session template and has never had a client: Studio's home then offers the one thing to do instead of a dashboard of zeros. Studio treats a failed read as «no setup» and shows the usual home |
+| **Fail closed** | Without a live membership, `403` |
 
 #### `OP-REL-001` — Invitar a una persona como cliente
 
@@ -2284,6 +2305,28 @@ Added with TECH-403. Built in migrations `20261219170000_a_studio_organization_w
 | **Fail closed** | No capability at all is `403`; the training part never runs without a request id to record under |
 | **Implemented (STUDIO-74)** | `relationships.read_studio_today(person, organization)`, migration `20261118120000_a_studio_member_sees_what_needs_attention_today.sql` (pull request allfitone#204, merged and deployed on 9 November 2026); `cookieAuth`, exact Studio `Origin`, `200 StudioToday {organization_id, generated_at, empty, notices}`. **Notices:** `client_invitations` (`invite_clients`; client invitations awaiting an answer or lapsed in the last seven days, newest first, contact masked, only the caller's own without `view_directory`; `count`, `awaiting`, `lapsed`); `unassigned_relationships` (`assign_professionals`; live, no holder in effect, a cover does not count; oldest first); `termination_requests` (`terminate_relationships`; pending, oldest first); `team_invitations` (`invite`; as for clients, with `proposed_role_code`); `team` (`manage_memberships`; members with a role in force, `by_role`); `new_relationships` (`view_directory`; live, begun in the last seven days, newest first); `training` (`observe_training`). **Links** (`TODAY_LINKS` in `client-card.ts`): `listStudioOrganizationClients` with `status=invited` or `status=active`, `assignRelationshipHolder`, `terminateRelationship`, `listStudioTeamInvitations`, `listStudioOrganizationMemberships` and, for training, `getStudioClientCard`. **Training:** `relationships.today_training(organization, now)` visits each active relationship where `access_control.can_access(relationship, 'relationship_training', 'read')` holds, so only clients the caller attends who share that category. For each it writes one `privacy.access_events` row (`live`, `allowed`, resource `relationships.studio_today`, purpose `studio_attention_today`, her grant and its version), opens `session_screening` for that relationship, counts the planned sessions of her last closed week (Monday to Sunday in each session's timezone, ADR-032) in assignments with an open management period of the relationship, cancelled and paused ones excluded, logged only with a completed, non-annulled execution, and counts what she completed inside the relationship in the last 48 hours, never an autonomous session; then closes the scope. She is listed when something is unlogged or recent, the most unlogged first, with `closed_week {week_starts_on, planned, not_logged}` (null when nothing was due) and `recent_results {count, last_ended_at}`. A client listed or not is recorded alike; a client without an active grant is neither. **Errors:** no live membership, or none of the seven capabilities, `42501` → `403`; with `observe_training` and no `app.request_id`, `22023` (the API always sends one). Tests: `T-REL-TODAY-01` (24), `T-REL-TODAY-02` (17), `T-REL-TODAY-API-01..03`, `relationships/infrastructure/card-and-today.test.ts` |
 | **Indicators (allfitone#286)** | Migration `20261211090000_today_also_says_how_the_gym_is_doing.sql` replaces `relationships.read_studio_today(person, organization)` without changing its signature; `StudioToday` gains the optional `indicators`, which a database that predates the migration omits. **`training_adherence`** (`observe_training`): `relationships.today_training(organization, now)` now returns one row per client evaluated, listed in the notice or not, with `closed_through` (the last week closed where her programs run) and `weeks` (planned and logged for each closed week of the last ten); the notice lists the rows with something unlogged or recent, exactly as before. `relationships.today_adherence(evaluated, now)` sums those weeks over the clients and answers `{clients, weeks[8] {week_starts_on, planned, logged}}`, oldest first, ending at the latest week closed for every client evaluated, or at the last one closed in UTC when there is nobody to say. A week with nothing due says 0 and 0. Logged is what the screening scope shows as a completed, non-annulled execution, so a session she hid from the relationship is not logged. No access event beyond the one per client the notice writes. **`relationship_changes`** (`view_directory`, and the viewer's timezone in `app.viewer_timezone`, which the API sets from `?timezone=`): `relationships.today_relationship_changes(organization, timezone, now)` counts the relationships whose `started_at` or `ended_at` falls in each of the last six months of that timezone, `{months[6] {month, started, ended}}`, this month last; absent without a timezone. **`professional_load`** (`assign_professionals`): `{count, unassigned, items}`, one item per active member with the coach role in force, `{membership_id, display_name, clients}`, where `clients` counts the live relationships he holds today (a cover holds nobody), most first, at most twelve listed; `unassigned` is the count of the `unassigned_relationships` notice. **Errors:** a timezone the API's pattern refuses is `422` before anything is read; one PostgreSQL does not know is `22023` → `422`. Tests: `T-REL-TODAY-03` (27), `T-REL-TODAY-API-04..06`, `relationships/infrastructure/card-and-today.test.ts` |
+
+#### `OP-REL-021` — Leave the first client's invitation ready while the organization waits
+
+Added with Studio's sign-up in four questions (allfitone#489), migration `20270202090000_the_first_client_invitation_waits_for_allfit.sql`.
+
+| Field | Value |
+| --- | --- |
+| **Type** | Command |
+| **Surface** | `PUT /studio/v1/organizations/{organizationId}/held-client-invitation` (`holdStudioClientInvitation`), `200 HeldClientInvitation` |
+| **Actor** | A live member with `invite_clients` |
+| **Mandatory filters** | The organization still waits for Allfit One (`OP-ORG-026`). Every scope offered is published, and each is offered once |
+| **Transaction** | `identity.hold_client_invitation(...)` writes the organization's one row in `identity.held_client_invitations`; a second request replaces it, which is how a mistyped address is corrected |
+| **Idempotency** | `Idempotency-Key` and `Command-Id` |
+| **Pagination and order** | N/A |
+| **Offline / concurrency** | `no-store` |
+| **Sensitive information** | The email address of somebody who has not been told yet. The answer carries it masked. The row is deleted when it is sent, dropped or replaced, and when the organization closes |
+| **Domain event** | None when it is left. When it is sent, `relationship.client_invited.v1`, as any invitation |
+| **Rules** | Held is not invited: it is a row of its own and not an invitation in a new state, so the guards of TECH-403 stay as they are and there is no email to send by mistake. `OP-ORG-026` turns it into a normal invitation in the same transaction, with its seven days counted from then, after checking again what inviting checks: whoever left it may still invite, a guest place is left and the scopes are still published. If anything fails it is dropped, and the owner's email does not say it went |
+| **Fail closed** | Without the capability, `403`; when the organization no longer waits, `409`, and the person is invited with `OP-REL-001` |
+
+**Open point.** Nothing expires a held invitation: if Allfit One never activates an organization
+and nobody closes it, the address stays. A term, and the job that applies it, are to be decided.
 
 ### 7.4 Privacidad
 
@@ -6264,7 +6307,7 @@ Un evento se escribe en el outbox dentro de la transacción de su comando. Trans
 | Dominio | Eventos |
 | --- | --- |
 | Identidad | `onboarding_attempt_started`, `eligibility_evaluated`, `person_activated`, `contact_changed`, `contact_verified`, `profile_claim_declared`, `profile_claim_revised`, `body_progress_recorded`, `health_context_declared`, `invitation_intent_decided`, `invitation_revoked`, `invitation_expired`, `professional_profile_updated`, `professional_credential_declared`, `professional_credential_revised`, `professional_credential_retired`, `professional_credential_verified`, `professional_credential_verification_revoked` |
-| Organizaciones | `created`, `created_unclaimed`, `updated`, `site_created`, `site_updated`, `membership_created`, `membership_terminated`, `membership_resigned`, `role_granted`, `role_revoked`, `staff_invited`, `ownership_transferred`, `closed` |
+| Organizaciones | `created`, `created_unclaimed`, `updated`, `site_created`, `site_updated`, `membership_created`, `membership_terminated`, `membership_resigned`, `role_granted`, `role_revoked`, `staff_invited`, `ownership_transferred`, `closed`, `activated` (allfitone#489) |
 | Relaciones | `client_invited`, `professional_assigned`, `professional_reassigned`, `substitution_proposed`, `substitution_decided`, `substitution_ended`, `substitution_expired`, `termination_requested`, `terminated` |
 | Privacidad | `grant_created`, `grant_rejected`, `grant_frozen`, `grant_revoked`, `grant_review_due`, `scope_definition_published`, `session_visibility_denied`, `session_visibility_restored`, `erasure_requested`, `erasure_resolved`, `disposition_case_opened`, `disposition_executed`, `disposition_reapplied`, `legal_hold_applied`, `legal_hold_released`. As implemented (STUDIO-54..56): also `historical_access_case_opened` and `historical_access_case_closed`, with identifiers, purpose and instants and never the justification; there is no `historical_access_case_expired` |
 | Catálogo | `private_movement_created`, `private_movement_updated`, `private_movement_archived`, `result_contract_published` |

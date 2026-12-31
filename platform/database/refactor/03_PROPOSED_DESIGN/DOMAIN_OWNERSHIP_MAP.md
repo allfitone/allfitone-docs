@@ -418,7 +418,7 @@ flowchart TD
 
 1. Añadir o retirar integrantes no cambia el tipo.
 2. Una transición real de actividad se ejecuta mediante comando explícito.
-3. La transición debe estar activa en `organizations.organization_type_transitions`; inicialmente solo se admiten `professional_practice → gym` y `professional_practice → studio`.
+3. La transición debe estar activa en `organizations.organization_type_transitions`; desde allfitone#489 la única activa es `professional_practice → gym`.
 4. Se conservan valor anterior/nuevo, actor, motivo y fecha efectiva.
 5. El `PATCH` de autoservicio solo modifica `display_name`, `legal_name` y `type_code`; datos de la parte responsable, identidad, estado y timestamps son inmutables por esa vía.
 6. El cambio no crea otra organización ni migra su identidad.

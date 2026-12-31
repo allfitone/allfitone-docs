@@ -788,6 +788,8 @@ Modelar al “coach independiente” y al “gimnasio” como raíces incompatib
 
 Los tipos activos iniciales `professional_practice`, `gym` y `studio` describen la clase principal de operación; no crean modelos raíz separados. `academy` y `clinic` permanecen gobernados pero inactivos hasta que exista un caso real aprobado. `solo_professional` no es un tipo de organización, sino una modalidad de onboarding.
 
+**Enmienda del 31 de diciembre de 2026 (allfitone#489).** Quedan dos tipos activos: `professional_practice` («Profesional independiente») y `gym`, que ahora se llama «Equipo». `studio` pasa a inactivo y sus organizaciones pasan a `gym`: nada en el producto distinguía un gimnasio de un estudio, así que Studio pregunta lo que sí cambia algo, si la persona trabaja sola o con un equipo. Un box, un club o un estudio de pilates es un equipo, y lo que es lo dice su nombre.
+
 ### Invariantes
 
 1. El perfil profesional pertenece a la persona, no a una organización.
