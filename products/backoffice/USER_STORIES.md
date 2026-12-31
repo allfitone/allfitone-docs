@@ -136,7 +136,9 @@ ni el contenido consultado. Si la auditoría falla, la lectura no ocurre.
 2. Repetir el cierre, cerrar una sesión ya ausente o usar `manual`, `inactivity` o `recovery` produce el mismo resultado seguro y no redirige a Hosted AuthKit.
 3. The session expires on its own after 60 minutes of inactivity or 12 hours (ADR-046), and the worker retries any partial external revocation.
 4. Retirar el rol base, recuperar el factor o cambiar la contraseña corta también las sesiones Backoffice y los intentos pendientes.
-5. El navegador desmonta inmediatamente el contenido autenticado, sincroniza el cierre entre pestañas y revalida al recuperar visibilidad o restaurar el historial. Si no puede confirmar el cierre, muestra una recuperación segura sin datos del operador.
+5. El navegador desmonta inmediatamente el contenido autenticado, sincroniza el cierre entre pestañas y revalida al recuperar visibilidad o restaurar el historial. Si el cierre queda sin confirmar, el Backoffice lo termina solo: no hay una pantalla que me pida completarlo.
+6. Cuando la sesión termina sin que yo la cierre en esa pestaña, el acceso dice por qué: por inactividad, porque la cerré en otra pestaña o porque el acceso anterior terminó. El límite de 12 horas no se presenta como inactividad.
+7. Si el servicio no confirma el cierre tras varios intentos, el acceso muestra un aviso con «Reintentar», sin datos del operador, y no envía ninguna contraseña hasta que la sesión anterior quede cerrada.
 
 ### HU-BO-003 — Recuperar mi contraseña
 
