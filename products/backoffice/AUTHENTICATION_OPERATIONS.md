@@ -27,9 +27,18 @@ The Backoffice does not use Hosted AuthKit to sign in. The API combines password
   identifiers for a safe retry of the same code.
 - Tabs share only state and technical deadlines. Activity is refreshed at most once a
   minute.
-- A manual or inactivity sign-out unmounts the authenticated view at once. If it cannot
-  be confirmed, “Tu sesión está protegida” appears with no operator name or data, and
-  with actions to complete the sign-out or retry.
+- A manual or inactivity sign-out unmounts the authenticated view at once. If it is not
+  confirmed, the access screen finishes it by itself with `recovery`: up to three
+  attempts, each one abandoned after 8 seconds without an answer. A tab that finds a
+  close less than 2 seconds old waits first, so the tab that ended the session closes it.
+- The sign-in says why it opened: inactivity, a sign-out in another tab, or an access
+  that ended (the 12-hour limit, a withdrawn session, deadlines it cannot read). The
+  reason is kept in `sessionStorage`, one word per tab, and is read once.
+- If the three attempts fail, the sign-in shows “No pudimos cerrar tu sesión anterior.”
+  with “Reintentar”. Signing in closes the earlier session first and sends no password
+  while that fails. A reload keeps the notice.
+- If the session cannot be checked and nobody ended it, the screen offers only to check
+  again. It never offers to close a session that may still be valid.
 
 The access screen once ended on “Acceso confirmado”, with the name, the AAL2 evidence,
 the deadlines and a sign-out, because `HU-BO-004` did not exist yet. Inicio now shows
