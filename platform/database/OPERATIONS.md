@@ -3079,3 +3079,52 @@ general switch for every email. While it is off, messages wait in the database.
 **Checking it.** Send one message from the page: it reaches the inbox, replying goes to the
 sender's address, and `contact.messages` is empty afterwards. A message that stays there is one
 whose email has not left.
+
+## A space opens in four questions, and there are two organization types (allfitone#489)
+
+Studio's sign-up asks how the person works, what the space is called, who they are and who comes
+first. Two migrations support it:
+
+- **`20270201090000_an_organization_is_one_person_or_a_team.sql` (`OP-ORG-001`, `OP-ORG-002`,
+  `OP-ORG-019`).** `gym` keeps its code and is now named «Equipo». `studio` becomes inactive, as
+  `academy` and `clinic` are, and its organizations become `gym`, each with one
+  `organization.updated.v1` that has no member as its author. The only active transition is
+  `professional_practice → gym`. Whoever creates a `professional_practice` is born with the roles
+  `owner` and `coach`. Existing ones are not touched: their owners keep the roles they have.
+- **`20270202090000_the_first_client_invitation_waits_for_allfit.sql` (`OP-REL-021`,
+  `OP-ORG-026`, `OP-ORG-027`).** `identity.held_client_invitations` keeps one client address for
+  each organization that waits for Allfit One. The table is owner-only with forced row security,
+  and `allfit_api` reaches it through functions. Activating the organization sends the invitation
+  and records `organization.activated.v1`, which the worker turns into an email to the owner.
+
+**Deploying it.** Merging rolls out the API, the worker and the webs; «Deploy database» is
+dispatched afterwards. In between:
+
+- Creating a space works. Studio sends only `professional_practice` and `gym`, which both catalogues
+  accept.
+- Studio's read of `/setup` fails and it shows the usual home.
+- Leaving the first client's address fails, and the question says so. It can be skipped.
+
+**Moving organizations cannot be undone by the schema.** After the migration, which organizations
+were `studio` is only in the `before_snapshot` of their `organization.updated.v1`. Count them before
+dispatching:
+
+```sql
+select type_code, count(*) from organizations.organizations group by type_code;
+```
+
+**Switches.** The owner's email follows `STAFF_INVITATION_DELIVERY_ENABLED`, the worker's general
+switch. The client's invitation also needs `CLIENT_INVITATION_DELIVERY_ENABLED=true`. With only the
+first one on, the owner reads that the invitation went and the client receives nothing: turn on the
+second before activating an organization that holds one.
+
+**Checking it.** Create a space, leave an address, activate the organization in Backoffice. The
+owner's email arrives, `identity.held_client_invitations` has no row for the organization, and
+`identity.invitations` has one that expires in seven days.
+
+**Open point.** A held address has no term. It goes when it is sent, dropped, replaced or when the
+organization closes, but not if Allfit One never activates it.
+
+Tests: `T-REL-HOLD-01`, `T-ORG-INT-01`, `T-ORG-COMMANDS-01`; `organization-activations.test.ts` in
+the worker, `organization-activated-email.test.ts` in the emails and `e2e/studio-setup.spec.ts` in
+Studio.

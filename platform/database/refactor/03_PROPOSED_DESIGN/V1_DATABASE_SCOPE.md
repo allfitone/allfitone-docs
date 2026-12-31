@@ -159,19 +159,17 @@ Para prestar servicios, gestionar clientes, asignar programas o realizar cualqui
 V1 usa una raíz organizacional común y mantiene activos inicialmente estos tipos:
 
 - `professional_practice`, presentado como “Profesional independiente”;
-- `gym`, presentado como “Gimnasio”;
-- `studio`, presentado como “Estudio”.
+- `gym`, presentado como “Equipo”: un gimnasio, un box, un estudio o un club con varios coaches.
 
-`academy` y `clinic` permanecen gobernados pero inactivos hasta que exista un caso real V1 aprobado. El catálogo de onboarding no los devuelve y la creación de organizaciones los rechaza mientras permanezcan inactivos.
+`studio` dejó de ofrecerse el 31 de diciembre de 2026 (allfitone#489): nada lo distinguía de `gym`, y sus organizaciones pasaron a `gym`. `studio`, `academy` y `clinic` permanecen gobernados pero inactivos hasta que exista un caso real V1 aprobado. El catálogo de onboarding no los devuelve y la creación de organizaciones los rechaza mientras permanezcan inactivos.
 
 El tipo describe la actividad principal, no el tamaño.
 Las transiciones explícitas viven en `organizations.organization_type_transitions`.
-El catálogo inicial permite únicamente `professional_practice → gym` y
-`professional_practice → studio`; incorporar equipo nunca cambia `type_code`.
+La única activa es `professional_practice → gym`; incorporar equipo nunca cambia `type_code`.
 
 ### 6.3 Práctica inicialmente unipersonal
 
-El onboarding `solo_professional` crea una organización `professional_practice` y la membresía propietaria inicial.
+El onboarding `solo_professional` crea una organización `professional_practice` y la membresía propietaria inicial, que desde allfitone#489 nace también con el rol `coach`: `owner` administra y no asigna programas.
 
 - La organización puede incorporar staff y otros profesionales sin cambiar de identidad.
 - El número de integrantes se deriva de membresías activas.
