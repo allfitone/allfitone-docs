@@ -8,6 +8,6 @@
     "check:markdown": "markdownlint-cli2 \"**/*.md\" \"#node_modules\""
   },
   "devDependencies": {
-    "markdownlint-cli2": "0.23.2"
+    "markdownlint-cli2": "0.24.2"
   }
 }
