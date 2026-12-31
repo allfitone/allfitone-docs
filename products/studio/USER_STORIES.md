@@ -235,6 +235,7 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 5. Si creo la cuenta desde Studio y todavía no tengo una persona vinculada, completo personalmente la acreditación adulta, las aceptaciones legales y mis datos identificativos básicos antes de acceder a cualquier operación profesional.
 6. Studio nunca completa ese registro en nombre de otra persona. Solo crea la credencial de quien escribe su propio correo y contraseña y luego confirma su correo con un código; nunca la de un invitado ni la de nadie más (ADR-055).
 7. Tras completar el registro, una membresía activa entra directamente al workspace y varias membresías presentan un selector de organización.
+8. En las pantallas de entrar, crear cuenta y recuperar contraseña elijo español o inglés sin salir de la que estoy. El selector no aparece mientras escribo el código del correo ni después de pedir el enlace, porque cambiar de idioma ahí perdería ese paso.
 
 ### HU-STUDIO-002 — Cerrar sesión
 
