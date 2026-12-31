@@ -308,7 +308,7 @@ base rechazaría mañana un valor histórico que fue legítimo cuando se declar�
 
 1. Registro peso y estatura, y elijo si los quiero en kilos o libras, centímetros o pies.
 2. Estos datos son **míos**: quedan como mi primer registro de progreso y puedo actualizarlos cuando quiera.
-3. Las dos medidas se responden, en una sola pantalla y con el mismo control. *Precisado el 23 de diciembre de 2026 (TECH-430).* Mientras falte una, la pantalla dice cuál, porque el valor que trae la rueda al abrir no es una respuesta mía.
+3. Las dos medidas se responden, en una sola pantalla y con el mismo control. *Precisado el 30 de diciembre de 2026 (TECH-457).* El valor que trae la rueda al abrir no es una respuesta mía hasta que yo lo diga: si dejo una sin mover, al continuar la aplicación me pregunta por ese valor («¿Mides 170 cm?») y con mi sí se guarda. Antes esperaba a que moviera las dos, y quien ya medía 170 tenía que mover la rueda y devolverla.
 
 **Alcance del lanzamiento inicial.** Decidido el 29 de agosto de 2026: **el paso deja de
 poder saltarse.** El criterio 3 decía «puedo saltarme este paso; la aplicación funciona sin
@@ -1044,6 +1044,7 @@ Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera 
 3. Los objetivos de cada paso deben corresponder al tipo de actividad; si no, no se acepta.
 4. Este trabajo requiere conexión: no hay modo local para editar contenido.
 5. *Enmendado el 29 de septiembre de 2026 (`ADR-033`).* **Al planificar no se pide esfuerzo.** El esfuerzo es lo que se siente al hacer la serie, así que se registra mientras entreno (`HU-SP-055` criterio 8), no cuando armo la rutina.
+6. *Añadido el 30 de diciembre de 2026 (TECH-459).* Al buscar qué ejercicio añadir, mantener uno presionado me lo muestra en movimiento, con lo que trabaja y lo que necesita, mientras no suelte. Soltar no lo elige.
 
 ### HU-SP-102 — Retomar el borrador que dejé a medias
 
