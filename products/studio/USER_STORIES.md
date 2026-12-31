@@ -360,7 +360,7 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 11. **La cuarta pregunta depende de la primera.** Por mi cuenta, dejo el correo de mi primer cliente; con un equipo, el de mi primer coach. Puedo hacerlo después. Al coach se le escribe enseguida. Al cliente todavía no: su invitación queda lista, veo antes el correo que recibirá, y sale cuando Allfit One activa el espacio. Mientras tanto puedo cambiar el correo.
 12. **Allfit One me escribe cuando mi espacio queda activo**, y me dice si la invitación de mi primer cliente ya salió.
 13. **El primer día, Inicio me muestra una sola cosa por hacer** —crear mi primera sesión— y lo que ya va en camino, en lugar de un tablero en ceros. Dejo de verlo cuando tengo una sesión o un cliente.
-14. Si espero la invitación de un equipo, lo digo en la primera pregunta. Studio me dice a qué correo debe llegar y puedo volver a comprobarlo.
+14. Si espero la invitación de un equipo, lo digo en la primera pregunta. Studio me explica que se entra por el enlace de ese correo, y puedo comprobar si ya hago parte del equipo o volver a la pregunta.
 
 ### HU-STUDIO-008 — Actualizar los datos de la organización
 
