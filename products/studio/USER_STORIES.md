@@ -248,17 +248,18 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 **Criterios**
 
 1. Al cerrar sesión no queda nada consultable sin volver a entrar.
-2. La sesión caduca sola tras un tiempo de inactividad.
+2. La sesión caduca sola a los 30 minutos sin uso, aunque la pestaña esté en
+   segundo plano, y Studio me lleva a iniciar sesión con el motivo.
 3. Desde que se solicita el cierre, Studio desmonta el workspace y no vuelve a
    mostrar nombres, organizaciones ni datos protegidos durante la comprobación.
 4. Si el navegador recuerda un cierre pero la cookie aún es válida, no recupera
-   la sesión automáticamente: muestra una pantalla segura y exige completar el
-   cierre antes de permitir un nuevo acceso.
+   la sesión: Studio completa el cierre sin preguntarme y me lleva a iniciar
+   sesión. Si estaba en la landing, me quedo en ella.
 5. Si la API confirma que la sesión ya no existe, vuelvo al acceso normal. Si no
-   puede comprobarlo, permanezco bloqueado y puedo reintentar sin que se monte
-   el workspace.
-6. Completar la recuperación borra la cookie, conserva la idempotencia del
-   logout y me obliga a pulsar de nuevo **Entrar a Studio**.
+   puede comprobarlo, la pantalla de inicio de sesión me lo dice y puedo
+   reintentar, sin que se monte el workspace.
+6. Mientras un cierre siga pendiente, entrar con Google lo completa primero.
+   Entrar con contraseña reemplaza la cookie anterior.
 7. El cierre manual, por inactividad o desde otra pestaña mantiene cualquier
    invitación de equipo pendiente solo en esa pestaña para poder cambiar de
    cuenta sin perderla.
