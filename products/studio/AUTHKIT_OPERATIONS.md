@@ -113,17 +113,26 @@ that the server cookie was revoked.
 
 When an unconfirmed ended record exists, Studio checks `GET /studio/v1/session`
 without mounting protected children. A `401` confirms the close and exposes the
-normal access landing. A `200`, `503`, or network failure keeps Studio locked;
-the recovery view contains no person, organization, membership, or workspace
-data. Failure to verify also offers a retry.
+normal access landing. On a `200`, Studio finishes the close by itself: it posts
+`reason=recovery` to `POST /studio/v1/auth/logout`, once per ended session, and
+the person lands on the sign-in screen, which names the reason when it is known.
+A visitor on a public page returns to that page.
 
-**Completar cierre** posts `reason=recovery` to
-`POST /studio/v1/auth/logout`. The browser does not clear the ended record
-before the API deletes the cookie and begins hosted logout. After the redirect,
-the user must explicitly select **Entrar a Studio**. Logout remains idempotent when
-the cookie is absent or the local session was already revoked. Manual logout,
-inactivity, account switching, recovery, cross-tab synchronization, reload, and
-browser Back must preserve a tab-scoped pending invitation token.
+A `503`, a network failure, or a close the API did not complete leaves the
+record in place and opens the sign-in screen with a notice and a retry. No
+protected child is mounted. **Continuar con Google** finishes the pending close
+before it leaves for the provider; a password sign-in replaces the cookie.
+
+The 30-minute inactivity close verifies the session first and then posts
+`reason=inactivity`. It never waits for an animation frame, which a browser
+withholds from a background tab, and it waits for the network when there is none.
+
+The browser does not clear the ended record before the API deletes the cookie and
+begins hosted logout. Signing in again is always explicit. Logout remains
+idempotent when the cookie is absent or the local session was already revoked.
+Manual logout, inactivity, account switching, recovery, cross-tab
+synchronization, reload, and browser Back must preserve a tab-scoped pending
+invitation token.
 
 ## Password recovery and webhook
 
@@ -170,22 +179,24 @@ configuration or Studio authentication changes:
 6. Confirm logout revokes the local Studio session, clears its cookie, reaches
    hosted logout, and returns to the configured Studio URL.
 7. Confirm Space remains authenticated after ending a Studio session.
-8. Leave Studio without deliberate interaction for 30 minutes. Confirm the
-   current tab is covered, every other Studio tab is covered, and the next
-   request requires authentication. Repeat at the 12-hour absolute limit.
+8. Leave Studio without deliberate interaction for 30 minutes, once in front and
+   once behind another tab. Confirm every Studio tab ends on the sign-in screen
+   with the reason and the next request requires authentication. Repeat at the
+   12-hour absolute limit.
 9. After logout, reload and use browser Back. No previous workspace, account,
    membership, or onboarding content may become visible.
 10. Simulate unavailable local session persistence. Confirm the opaque cookie is
     still deleted and Studio returns with the recoverable partial-close notice.
-11. Create a legacy local `ended` record while its cookie is still valid.
-    Confirm **Tu sesión está protegida** is visible, the protected workspace is
-    absent from the DOM, and **Completar cierre** posts `reason=recovery` before
-    returning to the normal access landing.
+11. Create a local `ended` record with the `inactivity` reason while its cookie
+    is still valid and open a workspace address. Confirm Studio posts
+    `reason=recovery` without asking, the protected workspace is absent from the
+    DOM, and the sign-in screen says **Tu sesión terminó por inactividad.**
 12. Repeat with an already absent server session. A `401` must open the normal
     access landing without a blank or recovery screen.
 13. Make session verification return `503` and then fail at the network layer.
-    Recovery must remain visible, no protected child may be mounted, and retry
-    must work when the API becomes available.
+    The sign-in screen must say the previous session could not be closed, no
+    protected child may be mounted, and retry must work when the API becomes
+    available.
 14. Repeat manual logout, inactivity, recovery, and account switching with a
     pending team invitation. Confirm its tab-scoped token survives every flow
     and is never copied to local storage, a URL, or a log.
