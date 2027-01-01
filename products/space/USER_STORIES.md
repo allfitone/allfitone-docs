@@ -2636,6 +2636,8 @@ Nota del 25 de diciembre de 2026: mientras el asistente solo esté abierto al eq
 7. Si declaré una molestia vigente, no se me propone subir carga ni volumen en esa zona.
 8. Si me asignan un profesional, dejo de recibir propuestas y las que tenía pendientes se cancelan.
 9. Tres semanas después se me dice cómo me fue con el cambio.
+10. Lo que ya decidí cuenta. Si digo «ahora no», pasan 14 días antes de que se me proponga otro cambio en ese ejercicio. Si digo que no estoy de acuerdo, ese tipo de cambio no vuelve en ocho semanas.
+11. La siguiente propuesta tiene en cuenta cómo me fue con la anterior: si bajar la carga no ayudó, se me propone otra cosa cuando la hay. Nunca se me reclama lo que decidí.
 
 ### HU-SP-131 — Entender un cambio que hizo mi profesional
 

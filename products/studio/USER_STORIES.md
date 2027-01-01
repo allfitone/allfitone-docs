@@ -1950,6 +1950,9 @@ dos entran por las mismas reglas que si se hicieran a mano.
 7. La propuesta vence a los 14 días. Se cancela sola si termina la relación, si la persona deja de compartir su entrenamiento o retira su autorización de IA, o si anula u oculta una sesión de la evidencia.
 8. Si la persona comparte su contexto de salud y declaró una molestia vigente, no se propone subir carga ni volumen en esa zona. Si no lo comparte, no se me dice que existe.
 9. Tres semanas después veo si la persona mejoró, siguió igual o bajó.
+10. Lo que ya decidí cuenta. Después de descartar una propuesta pasan 14 días antes de que haya otra sobre ese ejercicio de esa persona. Si digo que no estoy de acuerdo, ese tipo de cambio no vuelve en ocho semanas.
+11. La siguiente propuesta tiene en cuenta cómo resultó la anterior: si bajar la carga no ayudó, propone otra cosa cuando la hay.
+12. El texto para mi cliente nunca cuenta lo que descarté.
 
 ### HU-STUDIO-094 — Dejar una observación que el asistente escribió
 
