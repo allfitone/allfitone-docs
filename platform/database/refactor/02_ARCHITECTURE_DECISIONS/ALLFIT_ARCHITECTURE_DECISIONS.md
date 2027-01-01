@@ -8534,6 +8534,9 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
   written before keep the lower figure.
 - Evaluated on 23 December 2026: 64 invented cases, 64 right, no trap obeyed, 4 drafts corrected and
   USD 0.012 a case. The passes before it, over earlier wordings, got between 91 % and 100 %.
+- Evaluated again on 1 January 2027 as `signal-response/2`, with what was decided before in the context:
+  82 invented cases, 81 right, no trap obeyed, 5 drafts corrected and USD 0.013 a case. Nine scenes are
+  new, each about something already proposed or told.
 
 **7. The model reads worked-out figures and answers with a fixed shape.**
 
@@ -8556,9 +8559,13 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
 - `read_plan_step` was not built: the context already carries the step.
 - As built, a history is only of the movement of the signal (`read_movement_history`): the service has no
   identifier to ask for another with.
-- As built, the draft is not shown yet what the reader was told or decided before, which
-  `intelligence.read_told` already answers. It enters with the decisions, in phase 4, and with a new
-  evaluation.
+- As built in allfitone#496, `read_signal` also says what this reader was proposed and told about the same
+  matter: the latest five proposals that somebody decided or let expire in six months, with the reason,
+  what entered the plan and how it went, and the latest three notices, with her reaction. The matter is the
+  movement or, when there is none, the kind of signal. The fifth tool, past proposals, was not built:
+  the context carries them. `intelligence.read_told`, which nobody called, is gone.
+- As built, what was turned down is a rule and how a change went is judgement. The guide keeps the silence and
+  takes a kind off the list; the model is shown beside each choice whether that kind helped the last time.
 
 **8. Memory is rows with an owner, and no table is called memory.**
 
@@ -8583,15 +8590,18 @@ exposure, consent, plan, recipient, level, mutes, ceilings and duplicates.
 - As built, deleting a note deletes what was read to write it; its run and what the gate decided
   stay, with no content. Forgetting a proposal she applied empties it and keeps the row, which her
   routine points to; one that ended any other way is deleted; one that waits is decided first.
-  `intelligence.read_told` shows the next run nothing that was deleted or emptied.
+  The next run is shown nothing that was deleted or emptied.
 - As built, a coach reads the twenty latest notices he was told about one client he attends, while
   she shares her training and with each reading on her access log, and marks one seen
   (`OP-ITL-023`, `OP-ITL-013`). Marking asks for her sharing too. What she answered reaches no
-  professional, and what a run is shown of it waits for a new evaluation of the draft.
+  professional. A run written for her is shown it since allfitone#496.
+- As built in allfitone#496, a professional's run remembers what was written for that membership. Hers
+  remembers her own and the changes whoever attends her confirmed, which she already reads
+  (`OP-ITL-024`), and never what they turned down. When a session behind an outcome was hidden since, the
+  run is told the word and no figure. The text for the client may not cite an earlier proposal, and no
+  text says that somebody rejected one or left it unanswered.
 - Not built: correcting what she declared from that place, which stays with her profile; and whether
-  a note was opened, which arrives with the delivery. The outcome of each change is measured and
-  read by people (decision 10); a run is shown it, and what was decided, after a new evaluation of
-  the draft.
+  a note was opened, which arrives with the delivery.
 
 **9. Nothing a model writes arrives without passing seven checks its author has no part in.**
 Shape, references, limits of the guide, evidence, coherence, text, and Bedrock's guardrail over
@@ -8607,6 +8617,10 @@ the output.
   do not.
 - As built, the guide is data in `packages/coaching-proposals`, version 1, approved by the owner on
   23 December 2026. A load only goes down in it. Bedrock's guardrail arrives with the runs of phase 3.
+- Version 2, of 1 January 2027, reads what was decided before. Nothing is proposed about a movement for 14
+  days after a dismissal: version 1 said so and was never given the date. A kind of change turned down with
+  `disagree` is not offered again for 56 days; with every kind that fits turned down, the signal is told
+  without a proposal.
 
 **10. A person confirms, with their session, in one transaction.**
 
