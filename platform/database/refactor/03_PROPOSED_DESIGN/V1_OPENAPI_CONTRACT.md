@@ -92,6 +92,7 @@ generado son el inventario exhaustivo.
 | Stop showing it | `DELETE /space/v1/body-photos/{photoId}/shares/{relationshipId}` | `OP-IDN-062` | path | `BodyPhotoShare` | `no-store` |
 | Listar lo que comparto | `GET /space/v1/consents` | `OP-PRV-013` | sin body | `SpaceConsentList` | `private, no-store` |
 | Revocar consentimiento | `POST /space/v1/consents/{grantId}/revocation` | `OP-PRV-005` | sin body | `ConsentRevocation` | `no-store` |
+| Read my Fitness ID | `GET /space/v1/fitness-id` | `OP-EXE-033` | query `timezone` | `SpaceFitnessId` | `no-store` |
 | Read who read my data | `GET /space/v1/access-events` | `OP-PRV-015` | query `limit`, `cursor`, `scope_code` | `MyAccessEventPage` | `private, no-store` |
 | Registrar/listar comidas | `POST/GET /space/v1/nutrition/meals` | `OP-NUT-001/002` | `NutritionMealCreate` / query | `NutritionMeal` / `NutritionMealPage` | `no-store` |
 | Revisar/eliminar comida | `PATCH/DELETE /space/v1/nutrition/meals/{mealId}` | `OP-NUT-003/004` | `NutritionMealPatch` / sin body | `NutritionMeal` / `204` | `no-store` |
@@ -246,6 +247,14 @@ allfitone#204, merged and deployed on 9 November 2026.
     read for: `assistant_for_person` or `assistant_for_professional`. It is null for a read by
     a person. In `AccessEvent`, the auditor's, `actor_person_id` is null for the assistant.
   - `MyAccessEventPage` is `{data, page {has_more, next_cursor}}`.
+- **Her Fitness ID (`OP-EXE-033`).** `getMyFitnessId`, tag *Space Execution*, `bearerAuth`, the
+  required query `timezone`; `200`, `400`, `401` and `403`.
+  - `SpaceFitnessId` carries `sessions {total, imported, recorded}`, a nullable `training_since`,
+    a nullable `sessions_per_week`, `sets` and `marks`. It does not say who she is, which
+    `GET /space/v1/me` answers.
+  - `SpaceFitnessIdMark` carries `movement_id`, `name`, `first_kg`, `best_kg` and `sessions`.
+    `movement_id` is null for an imported exercise with no movement, whose `name` is then the one
+    its source gave it.
 - **Studio's cancel reason (`OP-EXE-020`).** `ProposedCorrection.cancel_reason` is now
   `ProposedCorrectionCancelReason`: `target_changed`, `session_unavailable`,
   `relationship_terminated` or null. Space's `CorrectionProposal` keeps
