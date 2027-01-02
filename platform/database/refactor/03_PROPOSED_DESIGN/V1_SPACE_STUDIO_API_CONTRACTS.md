@@ -283,6 +283,7 @@ Sujeto implícito: la persona autenticada. Ningún endpoint recibe un `person_id
 | `PUT` | `/planned-sessions/{id}/primary-execution` | `OP-EXE-008` | Solo la persona |
 | `GET` | `/executions` · `/executions/{id}` | `OP-EXE-014/015` | |
 | `GET` | `/progress` | `OP-EXE-016` | Derivados con algoritmo y versión |
+| `GET` | `/fitness-id` | `OP-EXE-033` | Her whole training added up, on any plan; query `timezone` (HU-SP-137) |
 | `GET` | `/correction-proposals` | `OP-EXE-020` | What was proposed to her, in every state, soonest to expire first; query `status`, `limit`, `cursor`. One past its thirty days reads as expired before the sweep (HU-SP-062) |
 | `POST` | `/correction-proposals/{id}/decision` | `OP-EXE-013` | Only her; `{decision: accept \| reject}`. Accepting writes the same set and a revision naming the proposal. Decided, cancelled or past its thirty days is `409` (HU-SP-063) |
 

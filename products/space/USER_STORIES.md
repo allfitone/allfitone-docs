@@ -46,6 +46,10 @@ De ahí salen tres reglas que atraviesan todas las historias:
 2. **Nadie ve sus datos sin que ella lo autorice.** Dentro de la misma confirmación decide la relación y cada categoría de forma independiente, viendo antes qué comparte; en cualquier momento puede quitar una categoría o esconder una sesión concreta.
 3. **Terminar con un gimnasio no le quita nada.** Conserva su historial completo.
 
+**Dónde vive el Fitness ID** (decidido el 1 de enero de 2027). Es privado y se abre dentro de
+Space, con mi sesión (`HU-SP-137`). `id.allfit.one` queda reservado para los enlaces que una
+persona decida compartir, con un código al azar y nunca con su usuario. Hoy no hay ninguno.
+
 ## 3. Vocabulario
 
 Tres palabras que significan cosas distintas y no deben mezclarse:
@@ -735,6 +739,33 @@ ti— y esta dice **dónde y cómo** ocurre.
 4. Solo puedo declarar tipos del catálogo reducido de V1: dolor, limitación y recuperación.
 5. Puedo declarar sin conexión.
 
+### HU-SP-137 — Ver mi Fitness ID
+
+**Como** persona que entrena
+**quiero** ver en un solo lugar quién soy entrenando, lo que he hecho y quién lo ve
+**para** tener mi historia conmigo, entrene donde entrene.
+
+`E-SP-03` · importante · HU-SP-008, HU-SP-030
+
+**Criterios**
+
+1. En Perfil está mi tarjeta, y al tocarla se abre «Mi Fitness ID», con la misma tarjeta. Dice mi nombre, mi usuario y una línea: mi número de Founding Member; si no lo tengo, desde qué mes entreno; y antes de mi primera sesión, «Empieza hoy». No lleva foto, cifras ni gráficas.
+2. Debajo veo mi objetivo, mi ritmo, mis sesiones y cuánto tiempo llevo entrenando. El ritmo es el promedio por semana de las últimas ocho semanas, o de las que han pasado desde mi primera sesión si son menos.
+3. Lo que no dije o no tengo no aparece: ni vacío, ni con un guion, ni en cero.
+4. Veo mis marcas: de cada ejercicio, mi mejor carga, en cuál empecé y cuánto he subido. Están de la más alta a la más baja; veo tres y puedo abrirlas todas. Un calentamiento no es una marca, y una serie sin peso tampoco.
+5. Cuenta todo lo que entrené y terminé, también lo que traje de otras apps, sin importar de cuál. Lo anulado no cuenta, y deshacer una importación quita lo suyo de todas las cifras.
+6. **Las cifras y las marcas son de todo mi historial, en Gratis y en Pro.** «Todas tus sesiones» abre el historial, que conserva el límite de mi plan.
+7. Veo quién lo ve: cada gimnasio con lo que le comparto, y quién fue la última persona que abrió algo mío. Si no comparto nada con nadie, dice «Solo tú».
+8. Si dejé un gimnasio y todavía conserva algo, lo dice y desde ahí se lo puedo quitar (`HU-SP-031`).
+9. Antes de mi primera sesión, en vez de cifras en cero tengo dos caminos: registrar mi primera sesión o traer mi historial.
+10. Desde ahí puedo cambiar mi nombre, mi usuario y mi perfil fitness.
+11. Si una parte no carga, veo las demás y esa parte me deja intentarlo otra vez.
+12. Solo yo lo veo. Ninguna parte de «Mi Fitness ID» es un enlace que otra persona pueda abrir.
+
+> **Implemented as (TECH-469, TECH-470).** `OP-EXE-033` adds up the training; who she is comes
+> from `OP-IDN-012`, her goal from `OP-IDN-013`, what she shares from `OP-PRV-013` and who opened it
+> from `OP-PRV-015`. The card is `IdentityCard`, of the design system (TECH-468).
+
 ---
 
 ## E-SP-04 · Mis datos y quién los ve
@@ -929,6 +960,48 @@ Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera 
 1. Veo la resolución **por categoría**, no un estado global.
 2. De lo que se conserva veo con qué finalidad y hasta cuándo.
 3. Lo suspendido por una obligación aparece como suspendido, con motivo y vigencia.
+
+### HU-SP-138 — Ver quién ha abierto mis datos
+
+**Como** persona que comparte sus datos
+**quiero** ver quién abrió algo mío, qué fue y cuándo
+**para** saber que se usa como yo lo autoricé.
+
+`E-SP-04` · importante · HU-SP-030
+
+**Criterios**
+
+1. Veo cada lectura de mis datos hecha por otra persona o por el asistente en los últimos 24 meses, lo más reciente primero y agrupada por día. Mis propias lecturas no están.
+2. Cada línea dice quién, qué abrió y a qué hora, en la hora de mi teléfono.
+3. Cada categoría tiene el mismo nombre que en «Lo que compartes», nunca un código.
+4. Lo que una misma persona abrió en el mismo minuto es una sola línea que nombra todo lo que abrió.
+5. Un intento rechazado se distingue de una lectura: «Intentó abrir tu historial previo».
+6. El asistente aparece con su nombre, para qué leyó, qué leyó y, si fue para un profesional, de qué gimnasio (`HU-SP-128`).
+7. Si entró alguien del equipo de Allfit One, dice que es del equipo y cómo se llama.
+8. Al final veo quién puede abrirlo, con cada gimnasio y desde cuándo, y desde ahí llego a «Lo que compartes».
+9. Si nadie ha abierto nada, lo dice.
+10. Es gratis siempre: no tiene candado ni ofrece Pro.
+
+> **Implemented as (TECH-471).** It reads `OP-PRV-015`, which existed since STUDIO-76 with no
+> screen in Space.
+
+### HU-SP-139 — Descargar mi historial de entrenamiento
+
+**Como** persona que entrena
+**quiero** llevarme un archivo con todo lo que he entrenado
+**para** que sea mío también fuera de Allfit.
+
+`E-SP-04` · importante · HU-SP-137
+
+**Criterios**
+
+1. Desde «Mi Fitness ID» descargo un archivo CSV con todas mis series, también las que traje de otras apps.
+2. **Trae todo mi historial, en Gratis y en Pro.** No hay una parte que solo salga pagando.
+3. Antes de descargar veo cuántas sesiones y cuántas series trae.
+4. El archivo es mío y solo yo lo puedo pedir. Ningún gimnasio lo descarga.
+5. Si no he entrenado, no se me ofrece.
+
+> **Not built.** TECH-472 and TECH-473, with `OP-EXE-034`.
 
 ---
 
@@ -2025,8 +2098,14 @@ La regla que gobierna la épica: **nunca se cobra por controlar los propios
 datos.** Privacidad, permisos, registro de accesos, portabilidad y supresión son
 gratuitos siempre. Pro cobra por profundidad y volumen, no por control.
 
-Y un límite **nunca borra nada**: quien baja a gratis conserva todo su historial
-y lo sigue viendo.
+Y un límite **nunca borra nada**: quien baja a gratis conserva todo su historial.
+
+**Qué ve de él en cada plan** (decidido el 1 de enero de 2027, `TECH-476`). El resumen y las
+marcas de mi Fitness ID (`HU-SP-137`) y el archivo con mi historial (`HU-SP-139`) son completos
+en Gratis y en Pro. Abrir en la aplicación una sesión de hace más de un mes es de Pro.
+
+Ana lleva 17 meses entrenando y está en Gratis: ve sus 206 sesiones sumadas y sus 24 marcas, y
+descarga las 206. En el historial abre las del último mes; las demás vuelven a abrirse con Pro.
 
 **Dos planes y dos vías.** En V1 existen solo los planes de Allfit: el **gratuito** y
 **Pro**. A Pro se llega de dos formas:
@@ -2104,7 +2183,7 @@ web a los gimnasios pertenece a Backoffice y no pasa por Space (`ADR-043`).
 
 **Criterios**
 
-1. **No se borra ni un solo dato mío.** Conservo mi historial completo y lo sigo viendo; lo que cambia son los límites.
+1. *Enmendado el 1 de enero de 2027 (TECH-476).* **No se borra ni un solo dato mío.** Conservo mi historial completo: lo veo sumado en mi Fitness ID y lo puedo descargar entero. Lo que cambia son los límites: en la aplicación abro las sesiones del último mes.
 2. Si además tengo una relación vigente con un gimnasio activo, **lo conservo por esa vía**.
 3. Cancelar no afecta mi relación con ningún gimnasio ni ninguno de mis permisos.
 4. Cancelo desde la gestión de suscripciones de la tienda donde pagué, que la aplicación me abre; la tienda no permite hacerlo de otra forma.
@@ -2124,10 +2203,10 @@ web a los gimnasios pertenece a Backoffice y no pasa por Space (`ADR-043`).
 
 1. Si el gimnasio termina la relación conmigo desde Studio, o la termino yo, el Pro que venía de él **baja a gratis de inmediato**.
 2. Lo mismo pasa si el gimnasio deja de estar activo para Allfit: sus invitados pasan a gratis.
-3. **Conservo todos mis datos.** Los sigo viendo completos; solo se limitan algunas funciones.
+3. *Enmendado el 1 de enero de 2027 (TECH-476).* **Conservo todos mis datos**, y el resumen, las marcas y la descarga siguen completos. Se limitan algunas funciones, entre ellas abrir en la aplicación las sesiones de hace más de un mes.
 4. Si vuelvo a tener una relación vigente con un gimnasio activo, Pro vuelve **solo**, sin que yo haga nada.
 5. Puedo recuperarlo antes pagándole directamente a Allfit, y entonces deja de depender del gimnasio.
-6. Mi privacidad, mis permisos y mi historial **nunca** se ven afectados por esto.
+6. *Enmendado el 1 de enero de 2027 (TECH-476).* Mi privacidad y mis permisos **nunca** se ven afectados por esto, y de mi historial no se borra nada.
 
 ---
 
@@ -2757,8 +2836,8 @@ Nota del 26 de diciembre de 2026: mientras el asistente solo esté abierto al eq
 | `E-SP-00` Entrar a la aplicación | `HU-SP-001` – `HU-SP-005` | 4 de 5 |
 | `E-SP-01` Registro y onboarding | `HU-SP-006` – `HU-SP-015`, `HU-SP-096` – `HU-SP-099`, `HU-SP-101` | 12 de 15 |
 | `E-SP-02` Invitaciones y relaciones | `HU-SP-016` – `HU-SP-020`, `HU-SP-095` | 3 de 6 |
-| `E-SP-03` Perfil, cuerpo y salud | `HU-SP-021` – `HU-SP-028` | 2 de 8 |
-| `E-SP-04` Mis datos y quién los ve | `HU-SP-029` – `HU-SP-036`, `HU-SP-134` | 7 de 9 |
+| `E-SP-03` Perfil, cuerpo y salud | `HU-SP-021` – `HU-SP-028`, `HU-SP-137` | 2 de 9 |
+| `E-SP-04` Mis datos y quién los ve | `HU-SP-029` – `HU-SP-036`, `HU-SP-134`, `HU-SP-138` – `HU-SP-139` | 7 de 11 |
 | `E-SP-05` Agenda y asignaciones | `HU-SP-037` – `HU-SP-041` | 5 de 5 |
 | `E-SP-06` Contenido de entrenamiento propio | `HU-SP-042` – `HU-SP-050`, `HU-SP-102` – `HU-SP-107`, `HU-SP-110` | 5 de 16 |
 | `E-SP-07` Registro de ejecución | `HU-SP-051` – `HU-SP-056`, `HU-SP-111` | 6 de 7 |
@@ -2773,7 +2852,7 @@ Nota del 26 de diciembre de 2026: mientras el asistente solo esté abierto al eq
 | `E-SP-16` Hoy y navegación | `HU-SP-089` – `HU-SP-094`, `HU-SP-100` | 4 de 7 |
 | `E-SP-17` Lista de espera y lanzamiento | `HU-SP-115` – `HU-SP-123` | 9 de 9 |
 | `E-SP-18` Asistente | `HU-SP-124` – `HU-SP-133`, `HU-SP-135` – `HU-SP-136` | 0 de 12 |
-| **Total** | **134 historias** | **70 imprescindibles** |
+| **Total** | **137 historias** | **70 imprescindibles** |
 
 El camino mínimo para lanzar es: crear cuenta y entrar, activar el Fitness ID,
 ver qué toca hoy, entrenar y registrarlo aunque no haya señal, ver el historial,

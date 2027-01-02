@@ -212,6 +212,7 @@ Una arista `A → B` significa que la historia `A` **depende directamente de** `
 | `HU-STUDIO-093` | `HU-STUDIO-049`, `HU-STUDIO-089` |
 | `HU-STUDIO-094` | `HU-STUDIO-057`, `HU-STUDIO-089` |
 | `HU-STUDIO-096` | `HU-STUDIO-055` |
+| `HU-STUDIO-097` | `HU-STUDIO-035`, `HU-STUDIO-083` |
 | `HU-STUDIO-095` | `HU-STUDIO-027`, `HU-STUDIO-035` |
 
 ---
@@ -1823,6 +1824,25 @@ estado de pago de una persona no es un dato de entrenamiento.
 > read what, for which organization, and when. The Studio screen is `STUDIO-148`; the Space
 > screen is front work too. See ADR-047.
 
+### HU-STUDIO-097 — Ver el Fitness ID de una persona que atiendo
+
+**Como** coach con asignación vigente
+**quiero** ver en una pantalla quién es mi cliente entrenando y de dónde viene
+**para** empezar a trabajar con lo que ya trae y no desde cero.
+
+`E-STUDIO-14` · importante · HU-STUDIO-083, HU-STUDIO-035
+
+**Criterios**
+
+1. Es la primera pestaña de la ficha de mi cliente (`HU-STUDIO-083`), con su tarjeta y las mismas cifras que la persona ve en la suya (`HU-SP-137`).
+2. Solo veo lo que me autorizó. Con su entrenamiento con nosotros, las cifras son de lo que hizo aquí; con su historial previo, también de lo que trajo.
+3. Lo que no me autorizó **no aparece como vacío ni como bloqueado**: no aparece.
+4. El nombre de usuario de la persona no viaja al gimnasio, ni en la pantalla ni en la respuesta.
+5. Abrirlo queda en el registro de la persona, que ve «Tu Fitness ID» con mi nombre y la hora (`HU-SP-138`).
+6. No puedo descargar su historial: el archivo es de la persona (`HU-SP-139`).
+
+> **Not built.** TECH-474 and TECH-475, with `OP-EXE-035`.
+
 ### HU-STUDIO-084 — Entender por qué dejé de ver algo
 
 **Como** coach que antes veía algo de un cliente y ya no
@@ -2006,9 +2026,9 @@ dos entran por las mismas reglas que si se hicieran a mano.
 | `E-STUDIO-11` Catálogo privado de movimientos | `HU-STUDIO-064` – `HU-STUDIO-067` | 0 de 4 |
 | `E-STUDIO-12` Nutrición | `HU-STUDIO-068` – `HU-STUDIO-072` | 0 de 5 |
 | `E-STUDIO-13` Planes y cobro | `HU-STUDIO-073` – `HU-STUDIO-080`, `HU-STUDIO-088` | 5 de 9 |
-| `E-STUDIO-14` Resumen del día | `HU-STUDIO-081` – `HU-STUDIO-084` | 3 de 4 |
+| `E-STUDIO-14` Resumen del día | `HU-STUDIO-081` – `HU-STUDIO-084`, `HU-STUDIO-097` | 3 de 5 |
 | `E-STUDIO-15` Asistente | `HU-STUDIO-089` – `HU-STUDIO-091`, `HU-STUDIO-093` – `HU-STUDIO-094`, `HU-STUDIO-096` | 0 de 6 |
-| **Total** | **96 historias** | **46 imprescindibles** |
+| **Total** | **97 historias** | **46 imprescindibles** |
 
 El camino mínimo para lanzar es: entrar, crear el gimnasio con su equipo,
 invitar a una persona dentro del cupo, armar un programa y asignárselo, y ver

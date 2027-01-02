@@ -3738,6 +3738,9 @@ Reglas que gobiernan todo el dominio:
 | `OP-EXE-030` | Listar y consultar mis importaciones de historial | Consulta | `A2` |
 | `OP-EXE-031` | Say which movement an imported exercise name is | Command | `A2` |
 | `OP-EXE-032` | List my imported exercise names without a movement | Query | `A2` |
+| `OP-EXE-033` | Read my Fitness ID: my whole training added up | Query | `A2` |
+| `OP-EXE-034` | Download my training history as a file | Query | `A2` |
+| `OP-EXE-035` | Read the Fitness ID of a client who authorized it | Query | `A3`, `A7` |
 
 ---
 
@@ -4309,6 +4312,60 @@ Reglas que gobiernan todo el dominio:
 | **Rules** | One row per source and name, across every import still in the history, with the name as it came, how many sessions have it and how many sets. A name leaves the list once `OP-EXE-031` says which movement it is |
 | **Fails closed** | Another person's names are never listed |
 | **Implemented** | `execution.list_imported_names` (same migration); `T-EXE-IMP-47..49`, `T-EXE-API-34` |
+
+#### `OP-EXE-033` — Read my Fitness ID: my whole training added up
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | `GET /space/v1/fitness-id?timezone=` |
+| **Actor** | `A2` |
+| **Required filters** | Own executions, finished and not annulled |
+| **Transaction** | None |
+| **Idempotency** | N/A |
+| **Pagination and order** | One answer, no pages. Marks by their best load, heaviest first, then by name |
+| **Offline / concurrency** | N/A |
+| **Sensitive information** | Own training aggregates |
+| **Domain event** | None |
+| **Rules** | Sessions, split into the ones brought from another app and the ones recorded here; the day of the first one and the sessions a week, in the zone asked for; every set; and, for each exercise weighed, the heaviest work set of its first session, the heaviest of all and in how many sessions it was weighed, in kilograms. The rhythm is over the last eight weeks, or over the ones since the first session when they are fewer. A warm-up is not a mark and a set without a load is not a zero. An imported exercise with no movement is grouped by the name its source gave it. **`training_history_months` does not apply:** the figures cover the whole history on every plan (`E-SP-15`) |
+| **Fails closed** | Another person, or nobody, is refused. Before the first session it answers zeros, an empty list and no dates, never an error |
+| **Implemented** | `execution.read_training_summary` (migration `20270206090000_her_fitness_id_adds_up_all_her_training.sql`); `T-EXE-SUMMARY-01` (23), `T-EXE-API-54`, `T-EXE-API-55` |
+
+#### `OP-EXE-034` — Download my training history as a file
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | Defined with TECH-472 |
+| **Actor** | `A2` |
+| **Required filters** | Own executions, finished and not annulled |
+| **Transaction** | None |
+| **Idempotency** | N/A |
+| **Pagination and order** | One file, sessions by date and sets by order |
+| **Offline / concurrency** | Online only |
+| **Sensitive information** | Own training, set by set |
+| **Domain event** | None |
+| **Rules** | A CSV with one row per set, imported sessions included. It covers the whole history on every plan (`HU-SP-139`) |
+| **Fails closed** | Only the person asks for her file; no organization downloads it |
+| **Implemented** | Not built |
+
+#### `OP-EXE-035` — Read the Fitness ID of a client who authorized it
+
+| Field | Value |
+| --- | --- |
+| **Type** | Query |
+| **Surface** | Defined with TECH-474 |
+| **Actor** | `A3`, `A7` |
+| **Required filters** | A live relationship, an effective attending assignment and the scope that covers each part |
+| **Transaction** | Records the read in the same transaction as the answer |
+| **Idempotency** | N/A |
+| **Pagination and order** | As `OP-EXE-033` |
+| **Offline / concurrency** | N/A |
+| **Sensitive information** | Training of somebody else |
+| **Domain event** | None |
+| **Rules** | The figures of `OP-EXE-033` over the sessions the scopes cover: `relationship_training` for what she did with the gym, `prior_training_history` for what came before. A session she hid does not count. Her username is not in the answer. The read is in her access log (`OP-PRV-015`) |
+| **Fails closed** | Without a scope, its part is absent rather than empty. If the read cannot be recorded, there is no answer |
+| **Implemented** | Not built |
 
 ### 7.11 Pagos y planes
 
