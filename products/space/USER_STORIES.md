@@ -994,6 +994,9 @@ Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera 
 5. Nadie administra esta asignación: no tiene profesional a cargo.
 6. Ninguna organización la ve, salvo que yo comparta explícitamente esa categoría.
 7. Si se solapa con otro programa activo, se me advierte pero no se me bloquea.
+8. *Añadido el 1 de enero de 2027 (TECH-428).* **Si tomo un programa mientras sigo otro mío, se me pregunta «¿Lo cambias?»** antes de hacer nada: veo cuál sale y cuál entra, y lo cambio en un solo paso. Cambiar uno por otro no depende de mi plan y no me lleva a Pro. Si mi plan me deja seguir varios, también puedo «Llevar los dos». El programa de un gimnasio nunca es el que sale: no es mío para terminarlo.
+9. *Añadido el 1 de enero de 2027 (TECH-428).* **Cambiar de programa no borra lo que entrené**: se queda en mi historial. Salen de mi agenda las sesiones que no hice. Si el que sale era una copia de Allfit que nunca toqué, se va con sus rutinas, igual que al eliminarlo (`HU-SP-106`); si lo escribí yo, o le cambié algo a él o a una de sus rutinas, sólo dejo de seguirlo y sus rutinas siguen entre las mías.
+10. *Añadido el 1 de enero de 2027 (TECH-428).* **Un programa termina** cuando tiene fecha de fin y ni esta semana ni las que siguen me guardan una sesión por hacer. Un programa terminado no ocupa lugar en mi plan. **Lo puedo repetir**: empieza otra vez desde su primera semana sobre la misma copia, sin que aparezca dos veces en mi lista, y lo que hice la primera vez sigue en mi historial.
 
 ### HU-SP-041 — Decidir qué pasa con mi plan cuando termina la relación
 
@@ -2161,6 +2164,7 @@ web a los gimnasios pertenece a Backoffice y no pasa por Space (`ADR-043`).
 23. *Añadido el 26 de diciembre de 2026.* **Mi programa en curso está siempre en Entrenamiento**, también cuando esta semana no me pide nada. Si todavía no empieza me dice qué día empieza; si esta semana no toca, me lo dice con palabras; y en los dos casos puedo ver su contenido. Si me lo dio un gimnasio, lleva el nombre del gimnasio y no se me ofrece duplicarlo ni eliminarlo: no es mío.
 24. *Añadido el 30 de diciembre de 2026 (TECH-455).* **Mi semana, en Inicio, son los mismos siete días dos veces**: los que entrené y los que registré comida, con cuántas sesiones llevo de las que me tocan. Una semana sin comida registrada no se me presenta como una falta.
 25. *Añadido el 30 de diciembre de 2026 (TECH-455).* **Una sesión que empiezo en una pestaña está empezada en la otra**: Inicio y Entrenamiento leen el mismo día y no se contradicen.
+26. *Añadido el 1 de enero de 2027 (TECH-428).* **Cuando termino mi programa se me celebra, y se me dice cómo seguir**: Inicio dice «Terminaste» con su nombre, y Entrenamiento abre con él, con cuántas sesiones hice, y me ofrece «Repetir» o «Elegir otro» (`HU-SP-040` criterio 10). Antes leía «Semana libre» para siempre. Una semana sin sesiones en mitad de un programa sigue siendo una semana libre, y el día en que hago la última sesión Inicio cuenta primero esa sesión. Si sigo otro programa que no ha terminado, mi semana es la suya, y el terminado queda entre mis otros programas con «Terminado».
 
 ### HU-SP-100 — Elegir mi primer programa
 

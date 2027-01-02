@@ -3128,3 +3128,26 @@ organization closes, but not if Allfit One never activates it.
 Tests: `T-REL-HOLD-01`, `T-ORG-INT-01`, `T-ORG-COMMANDS-01`; `organization-activations.test.ts` in
 the worker, `organization-activated-email.test.ts` in the emails and `e2e/studio-setup.spec.ts` in
 Studio.
+
+## A programme ends and gives way to the next (TECH-428)
+
+Migration `20270204090000_a_programme_ends_and_gives_way_to_the_next.sql` lets
+Space say that a programme is over, take it again, and change one for another in
+one step (`OP-PLN-011`, `OP-PLN-016`). It recreates `planning.read_week_plan` and
+`planning.read_my_programs` with a `finished` column,
+`planning.read_current_assignment`, `planning.is_program_in_force`,
+`planning.remove_my_program` and `planning.self_assign_program`, which gains an
+optional eighth argument. It adds no table, no column and no row policy, and
+writes no existing row.
+
+**The order of the two deploys does not matter.** The API in production before it
+keeps working against the migrated database, because the new argument is optional
+and the new column is ignored. The new API works against a database without the
+migration: nothing reads as over, and taking a programme calls the old signature.
+Only changing one programme for another needs the migration, and only a Space
+release newer than it asks for that. **Apply it before that release reaches the
+stores.**
+
+On the day it is applied, every person whose programme had already ended stops
+having it counted in her plan's limit, and the next Space release tells her that
+she finished it.
