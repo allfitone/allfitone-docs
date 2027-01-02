@@ -3144,6 +3144,7 @@ Reglas que gobiernan todo el dominio:
 | `OP-PLN-034` | Eliminar mi programa | Comando | `A2` |
 | `OP-PLN-035` | Duplicar mi programa | Comando | `A2` |
 | `OP-PLN-037` | Consultar la prescripción de una asignación | Consulta | `A3`, `A7` |
+| `OP-PLN-038` | Consultar mis programas guardados | Consulta | `A2` |
 
 ---
 
@@ -3286,6 +3287,7 @@ Reglas que gobiernan todo el dominio:
 | **Evento de dominio** | `planning.program_version_published.v1` |
 | **Reglas** | Un programa v1 fijado a la plantilla v1 sigue en v1 aunque exista v2 de la plantilla: adoptar la nueva exige **publicar otra versión de programa**. Una versión publicada nunca se edita. **Que el programa no tenga fecha de fin es parte de lo que se publica**, no de cómo se presenta: dos versiones que sólo difieren en `repeats_forever` proponen entrenamientos distintos y no comparten hash. `content_schema_version` sigue siendo `1`, porque una clave opcional con valor por defecto no cambia la forma del contenido. **En Space, publicar muda la asignación de quien ya lo sigue** (`planning.restate_assignment_onto`): cada sesión entrenada o abierta se conserva y responde por una sola sesión de la versión nueva —la misma rutina el mismo día; si no, la misma rutina otro día; si no, ese día con otra rutina—, y las demás quedan pendientes. Una sesión cuyos intentos se descartaron sigue pendiente, con lo que diga la versión nueva |
 | **Falla cerrada** | Posición apuntando a versión no publicada, rechazo |
+| **Implemented (Space, all of it or none of it, TECH-429)** | In Space, publishing, moving the agenda already on the programme (`planning.restate_my_program_assignment`) and starting it (`OP-PLN-011`) are **one transaction**. They used to be three: a plan with room for one programme refused the last one, and the programme stayed published, started by nobody and in no list. Now the refusal (`403 plan-limit-reached`, naming `active_personal_programs`) publishes nothing and leaves the draft as it was, with the same etag. The optional body `SpaceProgramPublication` says what publishing does when the person does not follow the programme yet: `start` (default `true`, which is what an app that sends no body gets) and `replaces_assignment_id`, the assignment it takes the place of, by the rules of `OP-PLN-011`. With `start: false` it only publishes, which is how an edit is saved. Naming one to replace without starting is `400 invalid-request`. The server decides between moving and starting, and never does both. `planning.restate_assignment_onto` ignores a run that ended (migration `20270205090000_a_programme_she_left_can_be_taken_again.sql`): it took the first of the person's order whatever its state, so an edit of a programme repeated or left could rewrite the run that was over. Tests: `T-PLN-UNIT-24..28`, `T-PLN-API-112`, `T-PLN-API-196..198`, `T-PLN-RESTATE-01` (`RESTATE-13..15`) |
 
 #### `OP-PLN-009` — Deprecar una versión de programa
 
@@ -3672,6 +3674,24 @@ queda en `OP-PLN-025`.
 | **Reglas** | Responde la versión **asignada**, nunca una posterior. Cada paso lleva su `planned_step_id`, el que recibe `OP-PLN-013`, y los ajustes vigentes: el último de cada tipo. El paso se lee como se publicó; un ajuste no lo reescribe |
 | **Falla cerrada** | Sin grant vigente, ninguna fila |
 | **Implemented** | `planning.read_assignment_prescription` (migration `20261209090000_a_coach_reads_the_prescription_she_adjusts.sql`, HU-STUDIO-049). `200` with `AssignmentPrescription` `{assignment_id, program_version_id, routines[{template_version_id, title, steps[{planned_step_id, step, adjustments}]}]}`, `private, no-store`. Before it, `OP-PLN-013` could not be sent for a step never adjusted: a published routine is read without the ids of its steps, and `OP-PLN-018` names a step only once it carries an adjustment. Same readers and grant as `OP-PLN-018`, the holder or an accepted cover with `relationship_training` at `read`, so nobody new reads the person's training; anyone else in the organization, administrators and owners included, gets `404`, and somebody outside it `403`. The assignment's relationship is resolved through the contract scope `assignment_administration` and the formula is applied to it afterwards, so a missing grant answers `403 scope-required` naming `relationship_training:read`. An access event with grant and scope version is written under `planning.program_assignments` before anything is returned; without `app.request_id` the read does not happen. It follows the relationship, not the management period: a detached or cancelled assignment is still read, and after termination it answers `404`. `step` comes from `planning.session_version_projection`, the projection a published version is read with. Tests: `T-PLN-MANAGE-01` (`API-04`, `INT-57..64`, `RLS-37..48`, `RLS-51`), `T-PLN-API-186..188` |
+
+#### `OP-PLN-038` — Consultar mis programas guardados
+
+| Campo | Valor |
+| --- | --- |
+| **Tipo** | Consulta |
+| **Superficie** | `GET /space/v1/programs/saved` |
+| **Actor** | `A2` |
+| **Filtros obligatorios** | Programas cuya dueña es la persona, no archivados, con una versión publicada o un borrador, y **sin ninguna asignación suya que no esté en `ended`** |
+| **Transacción** | Ninguna |
+| **Idempotencia** | N/A |
+| **Paginación y orden** | Sin paginación. Primero el último que tocó |
+| **Offline / concurrencia** | `no-store` |
+| **Información sensible** | Contenido de entrenamiento |
+| **Evento de dominio** | Ninguno |
+| **Reglas** | `OP-PLN-020` parte de las asignaciones, así que un programa propio que la persona dejó, o que su plan no le dejó empezar, existía y no estaba en ninguna lista. Esta responde justo esos. Uno publicado trae la versión que se toma con `OP-PLN-011`, que es la última; un borrador que nunca se publicó trae `program_version_id` nulo, porque todavía no hay nada que tomar, y se abre en el editor. Un programa terminado que aún sigue no sale aquí: está entre los suyos hasta que lo cambie |
+| **Falla cerrada** | Preguntar por otra persona responde una lista vacía |
+| **Implemented** | `planning.read_my_saved_programs` (migration `20270205090000_a_programme_she_left_can_be_taken_again.sql`, TECH-429), answered as `SpaceSavedProgram[]`. No table, column or row policy is new: the function answers only the person who asks. `editable` follows the rule of `SpaceMyProgram`, and `weeks` is null for a programme without an end date (`ADR-032`). A copy of Allfit's that the person never changed is not here after a change, because `OP-PLN-011` archives it; it is taken again from the catalogue. Tests: `T-PLN-SAVED-01` (`SAVED-01..12`, `SAVED-RLS-01..02`), `T-PLN-UNIT-23`, `T-PLN-API-199..200` |
 
 ### 7.7 Ejecución
 

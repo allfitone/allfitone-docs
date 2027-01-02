@@ -3151,3 +3151,25 @@ stores.**
 On the day it is applied, every person whose programme had already ended stops
 having it counted in her plan's limit, and the next Space release tells her that
 she finished it.
+
+## A programme she left can be taken again (TECH-429)
+
+Migration `20270205090000_a_programme_she_left_can_be_taken_again.sql` adds
+`planning.read_my_saved_programs` (`OP-PLN-038`), which lists the programmes of a
+person's own that she does not follow, and recreates
+`planning.restate_assignment_onto` so that publishing an edit never rewrites a run
+that ended (`OP-PLN-008`). It adds no table, no column and no row policy, and
+writes no existing row.
+
+**The order of the two deploys does not matter.** The API in production before it
+never calls the new function. The new API works against a database without the
+migration: publishing and starting are already one transaction there, because the
+API is what joins them. Only the list of saved programmes needs the migration,
+and only a Space release newer than it asks for that list; until then the request
+fails and Space shows nothing in its place. **Apply it, with the one of TECH-428
+before it, before that release reaches the stores.**
+
+**Programmes already published and never started come back by themselves.** They
+were left by the three separate transactions this replaces. Nothing has to be
+repaired: they are in the list from the day the migration and the release are
+both out.

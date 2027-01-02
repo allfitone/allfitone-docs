@@ -997,6 +997,7 @@ Lo que conservo es lo importante: puedo **quitar** una categoría cuando quiera 
 8. *Añadido el 1 de enero de 2027 (TECH-428).* **Si tomo un programa mientras sigo otro mío, se me pregunta «¿Lo cambias?»** antes de hacer nada: veo cuál sale y cuál entra, y lo cambio en un solo paso. Cambiar uno por otro no depende de mi plan y no me lleva a Pro. Si mi plan me deja seguir varios, también puedo «Llevar los dos». El programa de un gimnasio nunca es el que sale: no es mío para terminarlo.
 9. *Añadido el 1 de enero de 2027 (TECH-428).* **Cambiar de programa no borra lo que entrené**: se queda en mi historial. Salen de mi agenda las sesiones que no hice. Si el que sale era una copia de Allfit que nunca toqué, se va con sus rutinas, igual que al eliminarlo (`HU-SP-106`); si lo escribí yo, o le cambié algo a él o a una de sus rutinas, sólo dejo de seguirlo y sus rutinas siguen entre las mías.
 10. *Añadido el 1 de enero de 2027 (TECH-428).* **Un programa termina** cuando tiene fecha de fin y ni esta semana ni las que siguen me guardan una sesión por hacer. Un programa terminado no ocupa lugar en mi plan. **Lo puedo repetir**: empieza otra vez desde su primera semana sobre la misma copia, sin que aparezca dos veces en mi lista, y lo que hice la primera vez sigue en mi historial.
+11. *Añadido el 1 de enero de 2027 (TECH-429).* **Un programa mío que no estoy siguiendo no se pierde**: está en Entrenamiento, en «Programas guardados», y lo retomo desde ahí. Ahí quedan el que dejé al cambiar por otro, el que mi plan no me dejó empezar y el que tengo en borrador, que se abre para seguir escribiéndolo. También lo puedo duplicar o eliminar; al eliminarlo desde ahí sus rutinas se quedan. La copia de un programa de Allfit que dejé sin tocar no está ahí: la vuelvo a tomar del catálogo.
 
 ### HU-SP-041 — Decidir qué pasa con mi plan cuando termina la relación
 
@@ -1269,6 +1270,9 @@ y no por la persona— y se retiró a su vez tres días después, cuando quedó 
 2. La versión publicada queda fija; adoptar una plantilla nueva exige publicar otra versión del programa.
 3. Publicar necesita al menos una posición.
 4. **Publicar un cambio no toca lo que ya entrené ni borra lo que me falta.** Cada sesión hecha o abierta se queda como está, en el orden en que las haya hecho, y las demás siguen pendientes con lo que diga la versión nueva.
+5. *Añadido el 1 de enero de 2027 (TECH-429).* **Publicar un programa nuevo y empezarlo ocurren juntos**: o se guardan los dos, o ninguno. Publicar un cambio de uno que no sigo no lo empieza.
+6. *Añadido el 1 de enero de 2027 (TECH-429).* **Si mi plan no me deja seguir otro programa, me lo dice antes de armarlo**, con el nombre del que saldría. Al guardar se me pregunta «¿Lo cambias?», igual que al tomar uno (`HU-SP-040` criterio 8). Vale también para el que dupliqué.
+7. *Añadido el 1 de enero de 2027 (TECH-429).* **Si digo que no, o si mi plan lo rechaza, lo que armé queda como borrador** y se me dice la causa: nunca que falló la conexión.
 
 ### HU-SP-049 — Retirar una versión de mi programa
 
